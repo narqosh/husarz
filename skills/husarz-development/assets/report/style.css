@@ -286,28 +286,34 @@ h2 { font-size: var(--text-heading); letter-spacing: -.035em; line-height: 1.25;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   gap: 12px;
 }
+[data-event="decision"] {
+  --event-background: var(--navy);
+  --event-accent: var(--blue);
+}
+[data-event="change"] {
+  --event-background: #352449;
+  --event-accent: #d3acff;
+}
 .events li {
   padding: 16px;
-  background: var(--paper);
+  background: var(--event-background, var(--paper));
   border: 1px solid var(--line);
   border-radius: 10px;
 }
 .events small {
   display: block;
-  color: var(--red);
+  color: var(--event-accent, var(--red));
   font-size: var(--text-small);
   font-weight: 650;
   margin-bottom: 8px;
 }
 
-[data-event="decision"] .events li { background: var(--navy); }
-[data-event="decision"] .events small { color: var(--blue); }
-[data-event="decision"] .event-number {
+:is([data-event="decision"], [data-event="change"]) .event-number {
   display: inline-block;
   padding: .1em .45em;
   border-radius: .3em;
-  background: var(--blue);
-  color: var(--navy);
+  background: var(--event-accent);
+  color: var(--event-background);
   font-size: 1rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
