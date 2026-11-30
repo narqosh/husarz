@@ -42,12 +42,12 @@ class ReportTest(unittest.TestCase):
             with self.subTest(title=title):
                 self.plan.write_text(
                     f"# {title}\n\nRevision 2 — approved\n\n## Implementation steps\n\nprivate-code-details\n"
-                    "\n## Report plan\n\n| Revision | Step |\n|---|---|\n| 2 | Verify legacy export. |\n"
+                    "\n## Report plan\n\n| Revision | Step |\n|---|---|\n| 2 | Verify `export()`. |\n"
                 )
                 report.build(self.task)
                 self.assertIn("Choose A | B &lt;example&gt;", self.page())
                 self.assertIn(f'<summary>{report.section_icon("plan")}Plan v2</summary>', self.page())
-                self.assertIn("Verify legacy export.", self.page())
+                self.assertIn("Verify <code>export()</code>.", self.page())
                 self.assertNotIn("Inspect current behavior", self.page())
                 self.assertNotIn("private-branch", self.page())
                 self.assertNotIn("private-code-details", self.page())
@@ -81,6 +81,37 @@ class ReportTest(unittest.TestCase):
             with self.subTest(content=content):
                 self.assertIn(content, page)
         self.assertNotIn("plan-status:", page)
+
+    def test_report_styles_names_and_code_in_public_text(self):
+        self.progress.write_text(
+            self.progress.read_text()
+            .replace("Order export", "**Common** and `SMB`")
+            .replace("| Goal | |", "| Goal | Inspect SocketException. |")
+            + "| 1 | decision | Keep `<old> & new` for **A & B**. |\n"
+        )
+        self.plan.write_text(
+            "# Plan v1\n\n<!-- plan-status: approved -->\n\n## Changes in **Common**\n\n"
+            "Call SmbFileService.ConnectAndLoginToServer.\n\n"
+            "- SMBLibrary returns false for SMB.\n\n1. Keep `bool` and InnerException.\n\n"
+            "Plain sentence with <example> and an unmatched `tick."
+        )
+
+        report.build(self.task)
+        page = self.page()
+
+        for expected in (
+            "<title>Common and SMB · Husarz</title>",
+            '<h1 id="report-title"><strong>Common</strong> and <code>SMB</code></h1>',
+            '<p class="subtitle">Inspect <code>SocketException</code>.</p>',
+            "<p>Keep <code>&lt;old&gt; &amp; new</code> for <strong>A &amp; B</strong>.</p>",
+            "Changes in <strong>Common</strong></h3>",
+            "<p>Call <code>SmbFileService.ConnectAndLoginToServer</code>.</p>",
+            "<li><code>SMBLibrary</code> returns <code>false</code> for <code>SMB</code>.</li>",
+            "<li>Keep <code>bool</code> and <code>InnerException</code>.</li>",
+            "<p>Plain sentence with &lt;example&gt; and an unmatched `tick.</p>",
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, page)
 
     def test_revision_signal_changes_only_for_public_changes(self):
         report.build(self.task)
@@ -179,7 +210,7 @@ class ReportTest(unittest.TestCase):
         self.assertNotIn("Gather requirements", self.page())
         self.assertEqual(self.page().count('aria-label="Completed"><svg'), 9)
         self.assertNotIn("<small>Completed</small>", self.page())
-        self.assertIn('data-status="skipped"><span class="step">09</span>', self.page())
+        self.assertIn('data-status="skipped"><span class="step">9</span>', self.page())
         self.assertIn("<small>Skipped</small>", self.page())
         self.assertNotIn("9/10", self.page())
         self.assertNotIn("<progress", self.page())

@@ -14,6 +14,18 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
 h1, h2, h3, p, ol, ul { margin: 0; }
+code {
+  padding: .08em .3em;
+  border-radius: .25em;
+  background: var(--paper);
+  color: #ffd1d3;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: .92em;
+  letter-spacing: normal;
+  text-transform: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 svg { display: block; }
 .section-icon {
   display: inline-block;
@@ -86,13 +98,13 @@ h2 { font-size: clamp(1.12rem, 2vw, 1.4rem); letter-spacing: -.035em; line-heigh
   grid-template-columns: 26px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  padding: 12px 2px;
+  padding: 12px 6px;
   border-radius: 7px;
 }
 .stages li::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 14px;
+  inset: 0 auto 0 18px;
   width: 2px;
   background: var(--line);
 }
@@ -124,6 +136,33 @@ h2 { font-size: clamp(1.12rem, 2vw, 1.4rem); letter-spacing: -.035em; line-heigh
 .stages li:is([data-status="active"], [data-status="waiting"], [data-status="blocked"]) { background: var(--red-tint); }
 .stages li:is([data-status="active"], [data-status="waiting"], [data-status="blocked"]) .step { color: var(--paper); background: var(--red); border-color: var(--red); }
 .stages li:is([data-status="active"], [data-status="waiting"], [data-status="blocked"]) small { color: var(--red); font-weight: 650; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .stages li[data-status="active"] .step::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 2px solid #ff7178;
+    border-radius: 50%;
+    animation: stage-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes stage-pulse {
+    from {
+      transform: scale(1);
+      opacity: 0;
+    }
+    45% {
+      transform: scale(1.32);
+      opacity: .75;
+    }
+    to {
+      transform: scale(1.45);
+      opacity: 0;
+    }
+  }
+}
+
 .content {
   min-width: 0;
   display: grid;

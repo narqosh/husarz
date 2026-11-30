@@ -16,6 +16,9 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets" / "report"
 STATES = ("pending", "active", "waiting", "blocked", "done", "skipped")
 EVENTS = ("decision", "change", "accepted-risk")
 
+INLINE_MARKUP = r"(?<!`)`([^`\n]+)`(?!`)|(?<!\*)\*\*([^*\n]+)\*\*(?!\*)"
+INLINE_TOKEN = re.compile(INLINE_MARKUP + r"|\b[^\W\d]\w*(?:\.[^\W\d]\w*)*(?:\(\))?")
+
 ICON_PATHS = {
     "report": "M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6",
     "workflow": "M4 4h5v5H4z M15 15h5v5h-5z M6.5 9v8.5H15",
@@ -116,12 +119,35 @@ def read_task(task):
     return info, states, events, fields(progress, "labels")
 
 
+def inline_text(value):
+    def format_token(match):
+        code, name = match.groups()
+        if code is not None:
+            return f"<code>{code}</code>"
+        if name is not None:
+            return f"<strong>{name}</strong>"
+
+        # Older records contain bare symbols. Leave ambiguous words to the author.
+        word = match[0]
+        if (
+            word in {"true", "false", "null", "bool"}
+            or "_" in word
+            or word.endswith("()")
+            or (len(word) > 1 and word.isupper())
+            or re.search(r"[a-z\d][A-Z]|[A-Z]{2}[a-z]", word)
+        ):
+            return f"<code>{word}</code>"
+        return word
+
+    return INLINE_TOKEN.sub(format_token, escape(value))
+
+
 def plan_body(markdown):
     blocks = []
     for block in re.split(r"\n[ \t]*\n+", markdown.strip()):
         heading = re.fullmatch(r"## (.+)", block)
         if heading:
-            blocks.append(f'<h3>{section_icon("plan-section")}{escape(heading[1])}</h3>')
+            blocks.append(f'<h3>{section_icon("plan-section")}{inline_text(heading[1])}</h3>')
             continue
 
         lines = block.splitlines()
@@ -129,10 +155,10 @@ def plan_body(markdown):
         ordered = [re.fullmatch(r"[1-9][0-9]*\. (.+)", line) for line in lines]
         if lines and (all(unordered) or all(ordered)):
             tag, items = ("ul", unordered) if all(unordered) else ("ol", ordered)
-            items_html = "".join(f"<li>{escape(item[1])}</li>" for item in items)
+            items_html = "".join(f"<li>{inline_text(item[1])}</li>" for item in items)
             blocks.append(f'<{tag} class="items">{items_html}</{tag}>')
         elif block:
-            blocks.append(f"<p>{escape(block)}</p>")
+            blocks.append(f"<p>{inline_text(block)}</p>")
     return "".join(blocks)
 
 
@@ -163,7 +189,7 @@ def render_plan(path, label):
     if len(revisions) > 1 or any(not re.fullmatch(r"[1-9][0-9]*", rev) or not step for rev, step in steps):
         raise ValueError("Report plan must contain steps from one numbered plan")
     if steps:
-        items = "".join(f"<li>{escape(step)}</li>" for _, step in steps)
+        items = "".join(f"<li>{inline_text(step)}</li>" for _, step in steps)
         return (
             f'<details class="card plan" id="report-plan"><summary>{icon}Plan v{steps[0][0]}</summary>'
             f'<div class="plan-body"><ol class="items">{items}</ol></div></details>'
@@ -190,7 +216,7 @@ def render(task):
     def event_card(kind):
         entries = list(enumerate(events[kind], start=1))
         items = "".join(
-            f'<li><small>#{number} · {label("stage" + str(n))}</small><p>{escape(summary)}</p></li>'
+            f'<li><small>#{number} · {label("stage" + str(n))}</small><p>{inline_text(summary)}</p></li>'
             for number, (n, summary) in reversed(entries)
         )
         content = f'<ol class="events" reversed>{items}</ol>' if items else f'<p class="empty">{label("empty-" + kind)}</p>'
@@ -221,7 +247,7 @@ def render(task):
             )
             status = ""
         else:
-            marker = f'<span class="step">{n:02}</span>'
+            marker = f'<span class="step">{n}</span>'
             status = f'<small>{label(state)}</small>'
 
         return (
@@ -231,18 +257,19 @@ def render(task):
 
     stage_list = "".join(stage_item(n) for n in range(1, 11))
     plan_html = render_plan(task / "plan.md", label)
+    tab_title = re.sub(INLINE_MARKUP, lambda match: match[1] or match[2], info["Title"])
 
     rider = (ASSETS / "wings.svg").read_text(encoding="utf-8")
     css = (ASSETS / "style.css").read_text(encoding="utf-8")
     body = f'''<!doctype html>
 <html lang="{escape(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer"><title>{escape(info["Title"])} · Husarz</title><style>{css}</style></head>
+<meta name="referrer" content="no-referrer"><title>{escape(tab_title)} · Husarz</title><style>{css}</style></head>
 <body><main class="layout"><aside class="rail"><div class="brand">{rider}<span>Husarz</span></div>
 <h2 class="rail-heading">{section_icon("workflow")}{label("workflow")}</h2>
 <ol class="stages" tabindex="0">{stage_list}</ol>
 </aside><div class="content" tabindex="0"><header class="summary" aria-labelledby="report-title">
 <p class="eyebrow">{section_icon("report")}{label("report")}</p>
-<h1 id="report-title">{escape(info["Title"])}</h1><p class="subtitle">{escape(info.get("Goal", ""))}</p></header>
+<h1 id="report-title">{inline_text(info["Title"])}</h1><p class="subtitle">{inline_text(info.get("Goal", ""))}</p></header>
 {plan_html}{event_card("decision")}{event_card("change")}{event_card("accepted-risk")}
 </div></main>'''
     # The generated page and the tiny revision signal survive agent restarts.
