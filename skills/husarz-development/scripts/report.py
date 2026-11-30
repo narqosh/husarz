@@ -288,13 +288,12 @@ def render(task):
         return escape(labels[key])
 
     def event_card(kind):
-        entries = list(enumerate(events[kind], start=1))
         items = "".join(
             f'<li><small><span class="event-number">#{number}</span> · {label("stage" + str(n))}</small>'
             f'<p>{report_prose(summary)}</p></li>'
-            for number, (n, summary) in reversed(entries)
+            for number, (n, summary) in enumerate(reversed(events[kind]), start=1)
         )
-        content = f'<ol class="events" reversed>{items}</ol>' if items else f'<p class="empty">{label("empty-" + kind)}</p>'
+        content = f'<ol class="events">{items}</ol>' if items else f'<p class="empty">{label("empty-" + kind)}</p>'
 
         return f'<section class="card" data-event="{kind}"><h2>{section_icon(kind)}{label(kind)}</h2>{content}</section>'
 
