@@ -102,13 +102,15 @@ class ReportTest(unittest.TestCase):
     def test_startup_requests_the_browser_once_after_the_report_is_saved(self):
         def verify_saved(uri):
             self.assertEqual(uri, (self.task / "report.html").resolve().as_uri())
-            self.assertIn("Gather requirements", self.page())
+            self.assertIn("Inspect current behavior", self.page())
             self.assertTrue((self.task / "report-version.js").is_file())
             return True
 
         with patch.object(report.webbrowser, "open", side_effect=verify_saved) as open_browser:
             self.run_report("--open-on-create")
-            self.progress.write_text(self.progress.read_text().replace("Gather requirements", "Check behavior"))
+            self.progress.write_text(
+                self.progress.read_text().replace("Inspect current behavior", "Check behavior")
+            )
             self.run_report()
             self.run_report("--open-on-create")
 
@@ -120,13 +122,13 @@ class ReportTest(unittest.TestCase):
             output, errors = self.run_report("--open-on-create")
         self.assertEqual(output.strip(), str((self.task / "report.html").resolve()))
         self.assertIn("Could not open the report", errors)
-        self.assertIn("Gather requirements", self.page())
+        self.assertIn("Inspect current behavior", self.page())
 
     def test_regular_checkpoint_builds_missing_report_without_opening_it(self):
         with patch.object(report.webbrowser, "open") as open_browser:
             self.run_report()
         open_browser.assert_not_called()
-        self.assertIn("Gather requirements", self.page())
+        self.assertIn("Inspect current behavior", self.page())
 
     def test_incomplete_edit_keeps_last_valid_report(self):
         report.build(self.task)
@@ -156,9 +158,19 @@ class ReportTest(unittest.TestCase):
                 self.assertEqual(signal_path.read_text(), signal)
 
     def test_completed_and_skipped_stages_are_distinct(self):
-        self.progress.write_text(self.progress.read_text().replace("active |", "done |").replace(
-            "pending |", "done |").replace("| 9 | done |", "| 9 | skipped |"))
+        self.progress.write_text(
+            self.progress.read_text()
+            .replace("active |", "done |")
+            .replace("pending |", "done |")
+            .replace("| 9 | done |", "| 9 | skipped |")
+        )
         report.build(self.task)
-        self.assertIn("Task completed", self.page())
+
+        self.assertNotIn("Task completed", self.page())
+        self.assertNotIn("Gather requirements", self.page())
+        self.assertEqual(self.page().count('aria-label="Completed"><svg'), 9)
+        self.assertNotIn("<small>Completed</small>", self.page())
+        self.assertIn('data-status="skipped"><span class="step">09</span>', self.page())
+        self.assertIn("<small>Skipped</small>", self.page())
         self.assertIn("9/10", self.page())
         self.assertNotIn('aria-current="step"', self.page())

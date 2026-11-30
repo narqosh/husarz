@@ -2,7 +2,6 @@
 
 import argparse
 import hashlib
-from datetime import datetime
 from html import escape
 from pathlib import Path
 import json
@@ -155,10 +154,7 @@ def render(task):
     lang = info["Language"].lower().strip()
     catalog = json.loads((ASSETS / "labels.json").read_text(encoding="utf-8"))
     base = catalog.get(lang.split("-")[0])
-    required_labels = {
-        key for key in catalog["en"]
-        if not key.endswith("-description") and not key.startswith("plan-")
-    }
+    required_labels = {key for key in catalog["en"] if not key.startswith("plan-")}
     if not base and not overrides.keys() >= required_labels:
         raise ValueError("Provide localized Report labels for this language (see report.md)")
     labels = dict(base or {})
@@ -170,51 +166,69 @@ def render(task):
         return escape(labels[key])
 
     def event_card(kind):
-        items = "".join(f'<li><small>{label("stage" + str(n))}</small><p>{escape(summary)}</p></li>'
-                        for n, summary in reversed(events[kind]))
-        content = f'<ul class="events">{items}</ul>' if items else f'<p class="empty">{label("empty-" + kind)}</p>'
+        entries = list(enumerate(events[kind], start=1))
+        items = "".join(
+            f'<li><small>#{number} · {label("stage" + str(n))}</small><p>{escape(summary)}</p></li>'
+            for number, (n, summary) in reversed(entries)
+        )
+        content = f'<ol class="events" reversed>{items}</ol>' if items else f'<p class="empty">{label("empty-" + kind)}</p>'
+
         return f'<section class="card"><h2>{label(kind)}</h2>{content}</section>'
+
+    current_stage = next(
+        (n for n, state in states.items() if state in ("active", "waiting", "blocked")),
+        None
+    )
+    highlighted_stage = current_stage or max(
+        (n for n, state in states.items() if state == "done"),
+        default=None
+    )
 
     def stage_item(n):
         key = f"stage{n}"
         state = states[n]
-        current = ' aria-current="step"' if state in ("active", "waiting", "blocked") else ''
-        description = labels.get(f"{key}-description")
-        detail = f'<p>{escape(description)}</p>' if description else ''
-        return (f'<li data-status="{state}"{current}><span class="step">{n:02}</span>'
-                f'<div><div class="stage-title"><strong>{label(key)}</strong><small>{label(state)}</small></div>'
-                f'{detail}</div></li>')
+        current = ' aria-current="step"' if n == current_stage else ''
+        title_tag = "strong" if n == highlighted_stage else "span"
+
+        if state == "done":
+            marker = (
+                f'<span class="step" role="img" aria-label="{label(state)}">'
+                '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">'
+                '<path d="m2.5 8 3.75 3.75 7.25-7.5" fill="none" stroke="currentColor" '
+                'stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+            )
+            status = ""
+        else:
+            marker = f'<span class="step">{n:02}</span>'
+            status = f'<small>{label(state)}</small>'
+
+        return (
+            f'<li data-status="{state}"{current}>{marker}'
+            f'<div class="stage-title"><{title_tag}>{label(key)}</{title_tag}>{status}</div></li>'
+        )
 
     stage_list = "".join(stage_item(n) for n in range(1, 11))
     complete = sum(s == "done" for s in states.values())
-    current = next((n for n, s in states.items() if s in ("active","waiting","blocked")), None)
-    focus = label("stage" + str(current)) if current else label("complete")
     plan_html = render_plan(task / "plan.md", label)
 
     rider = (ASSETS / "wings.svg").read_text(encoding="utf-8")
-    wordmark = (ASSETS / "wordmark.svg").read_text(encoding="utf-8")
     css = (ASSETS / "style.css").read_text(encoding="utf-8")
     body = f'''<!doctype html>
 <html lang="{escape(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>{escape(info["Title"])} · Husarz</title><style>{css}</style></head>
-<body><header class="mast"><div class="wrap"><div class="brand">{wordmark}</div>
-<span class="stamp">{label("updated")} <time>__REPORT_TIME__</time></span></div></header>
-<main class="wrap"><section class="hero"><div class="hero-copy"><p class="eyebrow">{label("report")}</p>
-<h1>{escape(info["Title"])}</h1><p class="subtitle">{escape(info.get("Goal", ""))}</p></div>
-<div class="hero-mark">{rider}</div></section><div class="layout">
-<aside class="rail"><h2>{label("workflow")}</h2><p class="count">{complete}/10 {label("done-count")}</p>
-<progress value="{complete}" max="10" aria-label="{label("done-count")}"></progress><ol class="stages">{stage_list}</ol></aside>
-<div class="content"><section class="card focus"><h2><svg viewBox="0 0 84 76" aria-hidden="true" focusable="false">
-<use href="#covert" x="22" y="29"/><use href="#covert" x="1" y="5"/><use href="#covert" x="43" y="5"/></svg>{focus}</h2><p class="lead">{escape(info["Current"])}</p>
-<h3>{label("next")}</h3><p>{escape(info["Next"])}</p></section>
+<body><main class="layout"><aside class="rail"><div class="brand">{rider}<span>Husarz</span></div>
+<div class="rail-heading"><h2>{label("workflow")}</h2><p class="count">{complete}/10 {label("done-count")}</p></div>
+<progress value="{complete}" max="10" aria-label="{label("done-count")}"></progress><ol class="stages" tabindex="0">{stage_list}</ol>
+</aside><div class="content" tabindex="0"><header class="summary" aria-labelledby="report-title">
+<div><p class="eyebrow">{label("report")}</p>
+<h1 id="report-title">{escape(info["Title"])}</h1><p class="subtitle">{escape(info.get("Goal", ""))}</p></div>
+<section class="next-action"><h2>{label("next")}</h2><p>{escape(info["Next"])}</p></section></header>
 {plan_html}{event_card("decision")}{event_card("change")}{event_card("accepted-risk")}
-</div></div></main>'''
+</div></main>'''
     # The generated page and the tiny revision signal survive agent restarts.
     script = (ASSETS / "refresh.js").read_text(encoding="utf-8")
     version = hashlib.sha256((body + script).encode()).hexdigest()
-    timestamp = datetime.now().astimezone().isoformat(timespec="seconds").replace("T", " ")
-    html = body.replace("<time>__REPORT_TIME__</time>", f"<time>{timestamp}</time>", 1)
-    html += "<script>" + script.replace("__REPORT_VERSION__", version) + "</script></body></html>\n"
+    html = body + "<script>" + script.replace("__REPORT_VERSION__", version) + "</script></body></html>\n"
     return version, html
 
 

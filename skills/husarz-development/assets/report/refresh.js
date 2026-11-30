@@ -1,6 +1,19 @@
 (() => {
   const current = "__REPORT_VERSION__";
 
+  const stages = document.querySelector(".stages");
+  const currentStage = stages.querySelector("[aria-current]");
+
+  new ResizeObserver(() => {
+    if (stages.scrollHeight <= stages.clientHeight) return;
+
+    if (currentStage) {
+      currentStage.scrollIntoView({ block: "nearest" });
+    } else {
+      stages.scrollTop = stages.scrollHeight;
+    }
+  }).observe(stages);
+
   const plan = document.getElementById("report-plan");
   if (plan) {
     plan.open = location.hash === "#plan";
