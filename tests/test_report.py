@@ -70,7 +70,7 @@ class ReportTest(unittest.TestCase):
             page,
         )
         for content in (
-            f'<h3>{report.section_icon("plan-section")}Wymagania użytkownika</h3>',
+            f'<h3>{report.section_icon("requirements")}Wymagania użytkownika</h3>',
             "Zachowaj Łódź i znaki &lt; &gt; &amp;.",
             '<span class="source-note"><strong>Źródło:</strong> <code>src/export.py:42</code>.</span>',
             "Brak założeń.",
@@ -118,7 +118,7 @@ class ReportTest(unittest.TestCase):
     def test_report_styles_names_and_code_in_public_text(self):
         self.progress.write_text(
             self.progress.read_text()
-            .replace("Order export", "**Common** and `SMB`")
+            .replace("Order export", "**Common**, CSV and `SMB`")
             .replace("| Goal | |", "| Goal | Inspect SocketException. |")
             + "| 1 | decision | Keep `<old> & new` for **A & B**. |\n"
         )
@@ -133,13 +133,13 @@ class ReportTest(unittest.TestCase):
         page = self.page()
 
         for expected in (
-            "<title>Common and SMB · Husarz</title>",
-            '<h1 id="report-title"><strong>Common</strong> and <code>SMB</code></h1>',
+            "<title>Common, CSV and SMB · Husarz</title>",
+            '<h1 id="report-title"><strong>Common</strong>, CSV and <code>SMB</code></h1>',
             '<p class="subtitle">Inspect <code>SocketException</code>.</p>',
             "<p>Keep <code>&lt;old&gt; &amp; new</code> for <strong>A &amp; B</strong>.</p>",
             "Changes in <strong>Common</strong></h3>",
             "<p>Call <code>SmbFileService.ConnectAndLoginToServer</code>.</p>",
-            "<li><code>SMBLibrary</code> returns <code>false</code> for <code>SMB</code>.</li>",
+            "<li><code>SMBLibrary</code> returns <code>false</code> for SMB.</li>",
             "<li>Keep <code>bool</code> and <code>InnerException</code>.</li>",
             "<p>Plain sentence with &lt;example&gt; and an unmatched `tick.</p>",
         ):
@@ -156,9 +156,10 @@ class ReportTest(unittest.TestCase):
         _, details = page.split('<details class="card plan" id="report-plan">')
         plan_body = details.split("</summary>", 1)[1].split("</details>", 1)[0]
         self.assertTrue(plan_body.startswith(
-            f'<div class="plan-body"><section class="plan-tldr"><h3>{report.section_icon("plan-section")}TL;DR</h3>'
+            f'<div class="plan-body"><section class="plan-section plan-tldr"><h3>{report.section_icon("brief")}TL;DR</h3>'
         ))
         summary, remaining = plan_body.split("</section>", 1)
+        self.assertNotIn("plan-tldr", remaining)
         self.assertIn("User requirements</h3>", remaining)
         self.assertIn("<li>Export <code>orders.csv</code>.</li>", summary)
         self.assertIn("<li>Keep &lt;filters&gt;.</li>", summary)

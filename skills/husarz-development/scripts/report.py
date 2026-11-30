@@ -38,6 +38,12 @@ ICON_PATHS = {
     "report": "M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6",
     "workflow": "M4 4h5v5H4z M15 15h5v5h-5z M6.5 9v8.5H15",
     "plan": "M4 6l1.5 1.5L9 4 M12 6h8 M4 13l1.5 1.5L9 11 M12 13h8 M5 20h3 M12 20h8",
+    "brief": "M4 5h16v14H4z M7 9h10 M7 12h10 M7 15h6",
+    "requirements": "M8 5H5v16h14V5h-3 M9 3h6v4H9z M8 11h8 M8 15h6",
+    "findings": "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0z M15 15l6 6",
+    "assumptions": "M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8z M9 20h6 M11 22h2",
+    "steps": "M3 19h6v-6h6V7h6 M15 3h6v6",
+    "acceptance": "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0z M7.5 12l3 3 6-6",
     "plan-section": "M5 5v10h13m-4-4 4 4-4 4",
     "decision": "M12 2.5 21.5 12 12 21.5 2.5 12z M8 12l3 3 5-6",
     "change": "M3 7h17m-4-4 4 4-4 4 M21 17H4m4-4-4 4 4 4",
@@ -151,7 +157,6 @@ def inline_text(value, tokens=INLINE_TOKEN):
             or word in {"true", "false", "null", "bool"}
             or "_" in word
             or word.endswith("()")
-            or (len(word) > 1 and word.isupper())
             or re.search(r"[a-z\d][A-Z]|[A-Z]{2}[a-z]", word)
         ):
             return f"<code>{word}</code>"
@@ -177,19 +182,43 @@ def report_prose(value):
     return "".join(parts)
 
 
+PLAN_HEADINGS = (
+    ("accepted-risk", r"\b(?:risks?|ryzyk[oa])\b"),
+    ("acceptance", r"\b(?:acceptance criteria|kryteria odbioru)\b"),
+    ("assumptions", r"\b(?:assumptions?|założenia)\b"),
+    ("findings", r"\b(?:findings|ustalenia)\b"),
+    ("steps", r"\b(?:steps|kroki)\b"),
+    ("requirements", r"\b(?:requirements|wymagania)\b"),
+)
+
+
+def plan_section_header(title):
+    section_class = "plan-section"
+    if title == "TL;DR":
+        section_class += " plan-tldr"
+        icon = "brief"
+    else:
+        icon = "plan-section"
+        for key, pattern in PLAN_HEADINGS:
+            if re.search(pattern, title, re.I):
+                icon = key
+                break
+
+    return f'<section class="{section_class}"><h3>{section_icon(icon)}{inline_text(title)}</h3>'
+
+
 def plan_body(markdown):
     blocks = []
-    in_summary = False
+    has_section = False
+
     for block in re.split(r"\n[ \t]*\n+", markdown.strip()):
         heading = re.fullmatch(r"## (.+)", block)
         if heading:
-            if in_summary:
+            if has_section:
                 blocks.append("</section>")
-            in_summary = heading[1] == "TL;DR"
-            if in_summary:
-                blocks.append('<section class="plan-tldr">')
-            title = "TL;DR" if in_summary else inline_text(heading[1])
-            blocks.append(f'<h3>{section_icon("plan-section")}{title}</h3>')
+
+            has_section = True
+            blocks.append(plan_section_header(heading[1]))
             continue
 
         lines = block.splitlines()
@@ -201,8 +230,10 @@ def plan_body(markdown):
             blocks.append(f'<{tag} class="items">{items_html}</{tag}>')
         elif block:
             blocks.append(f"<p>{report_prose(block)}</p>")
-    if in_summary:
+
+    if has_section:
         blocks.append("</section>")
+
     return "".join(blocks)
 
 
