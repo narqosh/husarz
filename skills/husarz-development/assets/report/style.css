@@ -142,7 +142,7 @@ h2 { font-size: clamp(1.12rem, 2vw, 1.4rem); letter-spacing: -.035em; line-heigh
     content: "";
     position: absolute;
     inset: -1px;
-    border: 2px solid #ff7178;
+    border: 2px solid #fff;
     border-radius: 50%;
     animation: stage-pulse 2s ease-in-out infinite;
   }
@@ -154,7 +154,7 @@ h2 { font-size: clamp(1.12rem, 2vw, 1.4rem); letter-spacing: -.035em; line-heigh
     }
     45% {
       transform: scale(1.32);
-      opacity: .75;
+      opacity: .4;
     }
     to {
       transform: scale(1.45);
