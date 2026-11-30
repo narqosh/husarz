@@ -1,0 +1,224 @@
+"""Build a standalone, live-updating local task report from its Markdown tables."""
+
+import argparse
+import hashlib
+from datetime import datetime
+from html import escape
+from pathlib import Path
+import json
+import os
+import re
+import tempfile
+import time
+
+ASSETS = Path(__file__).resolve().parents[1] / "assets" / "report"
+STATES = ("pending", "active", "waiting", "blocked", "done", "skipped")
+EVENTS = ("decision", "change", "accepted-risk")
+
+
+def tables(path):
+    """Read only dedicated Report sections. Ignore private notes and fenced code."""
+    result = {}
+    if not path.is_file():
+        return result
+    heading = None
+    fence = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        marker = re.match(r"^(`{3,}|~{3,})", line)
+        if marker:
+            token = marker[1]
+            if fence is None:
+                fence = token
+            elif token[0] == fence[0] and len(token) >= len(fence) and line == token:
+                fence = None
+            continue
+        if fence:
+            continue
+        if re.match(r"^#{1,6}\s", line):
+            heading = line[3:] if line.startswith("## Report ") else None
+            if heading and heading in result:
+                raise ValueError(f"{path.name}: duplicate {heading}")
+            if heading:
+                result[heading] = []
+        elif heading and line.startswith("|") and line.endswith("|"):
+            row = [cell.strip().replace(r"\|", "|") for cell in re.split(r"(?<!\\)\|", line[1:-1])]
+            result[heading].append(row)
+    return result
+
+
+def rows(data, heading, columns):
+    table = data.get("Report " + heading, [])
+    if not table:
+        return []
+    if (table[0] != columns or len(table) < 2 or len(table[1]) != len(columns)
+            or any(not re.fullmatch(r":?-{3,}:?", cell) for cell in table[1])):
+        raise ValueError(f"Invalid Report {heading} table header; expected {columns}")
+    for row in table[2:]:
+        if len(row) != len(columns):
+            raise ValueError(f"Invalid Report {heading} row; escape literal pipes with a backslash")
+    return table[2:]
+
+
+def fields(data, name):
+    pairs = rows(data, name, ["Key", "Value"])
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError(f"Duplicate Report {name} key")
+    return dict(pairs)
+
+
+def stage_number(value):
+    if value not in [str(i) for i in range(1, 11)]:
+        raise ValueError(f"Invalid stage number: {value}")
+    return int(value)
+
+
+def read_task(task):
+    progress = tables(task / "progress.md")
+    info = fields(progress, "overview")
+    for name in ("Language", "Title", "Current", "Next"):
+        if not info.get(name):
+            raise ValueError(f"Fill 'Report overview / {name}' in progress.md before rendering")
+    states = {}
+    for number, state in rows(progress, "stages", ["Stage", "State"]):
+        n = stage_number(number)
+        if n in states or state not in STATES:
+            raise ValueError(f"Invalid or duplicate stage: {number}, {state}")
+        states[n] = state
+    if set(states) != set(range(1, 11)):
+        raise ValueError("Report stages must list all ten stages")
+    current = [n for n, state in states.items() if state in ("active", "blocked", "waiting")]
+    if len(current) != 1 and not (not current and all(s in ("done", "skipped") for s in states.values())):
+        raise ValueError("Mark one current stage, or mark every stage done or skipped")
+    events = {kind: [] for kind in EVENTS}
+    for number, kind, summary in rows(progress, "events", ["Stage", "Kind", "Summary"]):
+        if kind not in events or not summary:
+            raise ValueError("Report events require a kind and a public summary")
+        events[kind].append((stage_number(number), summary))
+    plan = tables(task / "plan.md")
+    steps = rows(plan, "plan", ["Revision", "Step"])
+    revisions = {rev for rev, step in steps}
+    if len(revisions) > 1 or any(not re.fullmatch(r"[1-9][0-9]*", rev) or not step for rev, step in steps):
+        raise ValueError("Report plan must contain steps from one numbered revision")
+    return info, states, events, steps, fields(progress, "labels")
+
+
+def render(task):
+    info, states, events, steps, overrides = read_task(task)
+    lang = info["Language"].lower().strip()
+    catalog = json.loads((ASSETS / "labels.json").read_text(encoding="utf-8"))
+    base = catalog.get(lang.split("-")[0])
+    required_labels = {key for key in catalog["en"] if not key.endswith("-description")}
+    if not base and not overrides.keys() >= required_labels:
+        raise ValueError("Provide localized Report labels for this language (see report.md)")
+    labels = dict(base or {})
+    labels.update(overrides)
+    def label(key):
+        return escape(labels[key])
+
+    def event_card(kind):
+        items = "".join(f'<li><small>{label("stage" + str(n))}</small><p>{escape(summary)}</p></li>'
+                        for n, summary in reversed(events[kind]))
+        content = f'<ul class="events">{items}</ul>' if items else f'<p class="empty">{label("empty-" + kind)}</p>'
+        return f'<section class="card"><h2>{label(kind)}</h2>{content}</section>'
+
+    def stage_item(n):
+        key = f"stage{n}"
+        state = states[n]
+        current = ' aria-current="step"' if state in ("active", "waiting", "blocked") else ''
+        description = labels.get(f"{key}-description")
+        detail = f'<p>{escape(description)}</p>' if description else ''
+        return (f'<li data-status="{state}"{current}><span class="step">{n:02}</span>'
+                f'<div><div class="stage-title"><strong>{label(key)}</strong><small>{label(state)}</small></div>'
+                f'{detail}</div></li>')
+
+    stage_list = "".join(stage_item(n) for n in range(1, 11))
+    complete = sum(s == "done" for s in states.values())
+    current = next((n for n, s in states.items() if s in ("active","waiting","blocked")), None)
+    focus = label("stage" + str(current)) if current else label("complete")
+    plan_items = "".join(f"<li>{escape(step)}</li>" for _, step in steps)
+    plan_html = (f'<p class="revision">{label("revision")} {escape(steps[0][0])}</p><ol class="items">{plan_items}</ol>'
+                 if steps else f'<p class="empty">{label("empty-plan")}</p>')
+
+    rider = (ASSETS / "wings.svg").read_text(encoding="utf-8")
+    wordmark = (ASSETS / "wordmark.svg").read_text(encoding="utf-8")
+    css = (ASSETS / "style.css").read_text(encoding="utf-8")
+    body = f'''<!doctype html>
+<html lang="{escape(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>{escape(info["Title"])} · Husarz</title><style>{css}</style></head>
+<body><header class="mast"><div class="wrap"><div class="brand">{wordmark}</div>
+<span class="stamp">{label("updated")} <time>__REPORT_TIME__</time></span></div></header>
+<main class="wrap"><section class="hero"><div class="hero-copy"><p class="eyebrow">{label("report")}</p>
+<h1>{escape(info["Title"])}</h1><p class="subtitle">{escape(info.get("Goal", ""))}</p></div>
+<div class="hero-mark">{rider}</div></section><div class="layout">
+<aside class="rail"><h2>{label("workflow")}</h2><p class="count">{complete}/10 {label("done-count")}</p>
+<progress value="{complete}" max="10" aria-label="{label("done-count")}"></progress><ol class="stages">{stage_list}</ol></aside>
+<div class="content"><section class="card focus"><h2><svg viewBox="0 0 84 76" aria-hidden="true" focusable="false">
+<use href="#covert" x="22" y="29"/><use href="#covert" x="1" y="5"/><use href="#covert" x="43" y="5"/></svg>{focus}</h2><p class="lead">{escape(info["Current"])}</p>
+<h3>{label("next")}</h3><p>{escape(info["Next"])}</p></section>
+<section class="card"><h2>{label("plan")}</h2>{plan_html}</section>{event_card("decision")}{event_card("change")}{event_card("accepted-risk")}
+</div></div></main>'''
+    # The generated page and the tiny revision signal survive agent restarts.
+    script = (ASSETS / "refresh.js").read_text(encoding="utf-8")
+    version = hashlib.sha256((body + script).encode()).hexdigest()
+    timestamp = datetime.now().astimezone().isoformat(timespec="seconds").replace("T", " ")
+    html = body.replace("<time>__REPORT_TIME__</time>", f"<time>{timestamp}</time>", 1)
+    html += "<script>" + script.replace("__REPORT_VERSION__", version) + "</script></body></html>\n"
+    return version, html
+
+
+def replace_file(path, text):
+    with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False) as temp:
+        try:
+            temp.write(text)
+            temp.close()
+            os.replace(temp.name, path)
+        finally:
+            if os.path.exists(temp.name):
+                os.unlink(temp.name)
+
+
+def build(task):
+    version, html = render(task)
+    page = task / "report.html"
+    revision = task / "report-version.js"
+    signal = f'window.husarzReportVersion = "{version}";\n'
+    if not (page.is_file() and revision.is_file() and revision.read_text(encoding="utf-8") == signal):
+        replace_file(page, html)
+        replace_file(revision, signal)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("task", type=Path)
+    parser.add_argument("--watch", action="store_true", help="Watch manual Markdown edits until interrupted.")
+    args = parser.parse_args()
+    previous = None
+    while True:
+        try:
+            signature = tuple(p.read_bytes() if p.is_file() else None for p in
+                              (args.task / "progress.md", args.task / "plan.md"))
+            if signature != previous:
+                build(args.task)
+                print(args.task.resolve() / "report.html", flush=True)
+            previous = signature
+        except (ValueError, OSError) as error:
+            if not args.watch:
+                parser.exit(1, f"{error}\n")
+            if str(error) != previous:
+                print(error, flush=True)
+            previous = str(error)
+        if not args.watch:
+            if os.environ.get("CODEX_THREAD_ID"):
+                from context_usage import check
+
+                print(json.dumps(check(args.task)), flush=True)
+            break
+        time.sleep(1)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass

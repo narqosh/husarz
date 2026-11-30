@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# macOS and local editor settings
+.DS_Store
+/.vscode/
+/.idea/
+
+# Local Husarz task records
+/.husarz/tasks/
