@@ -8,7 +8,7 @@
 | Branch and HEAD | |
 | Husarz skills and versions | |
 | Stage and status | |
-| Approved plan revision and user decision | |
+| Approved plan version and user decision | |
 | Last completed step | |
 | Work in progress, assignee, and relevant files | |
 | Blocker or open findings | |
@@ -16,7 +16,7 @@
 
 ## Decisions and results
 
-| When | Action or decision | Result, relevant files, or verified revision |
+| When | Action or decision | Result, relevant files, or verified version |
 |---|---|---|
 
 ## Report overview

@@ -1,5 +1,16 @@
 (() => {
   const current = "__REPORT_VERSION__";
+
+  const plan = document.getElementById("report-plan");
+  if (plan) {
+    plan.open = location.hash === "#plan";
+    plan.addEventListener("toggle", () => {
+      const url = new URL(location.href);
+      url.hash = plan.open ? "plan" : "";
+      history.replaceState(null, "", url);
+    });
+  }
+
   let pending = false;
   function check() {
     if (pending || document.hidden) return;

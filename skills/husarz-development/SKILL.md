@@ -7,13 +7,13 @@ metadata:
 
 # Husarz
 
-Own the workflow in the main chat. Spawn subagents, collect results, and advance the task. Before the user approves the current plan revision, inspect the project and write local task records. Wait for explicit approval before changing project code.
+Own the workflow in the main chat. Spawn subagents, collect results, and advance the task. Before the user approves the current `Plan vN`, inspect the project and write local task records. Wait for explicit approval before changing project code.
 
 ## Language
 
 - Set the conversation language from the first substantive user request for this task, ignoring the skill name, pasted code, paths, and logs. If the command contains only a skill name or identifier, use the existing conversation language until the first substantive request. Follow an explicit language preference.
-- Use that language for all user-facing messages, including the first response, questions, progress updates, the plan presented for approval, blockers, and the final report. Keep using it across turns and resumes unless the user requests a switch. Record the choice in `progress.md`.
-- Operate in English regardless of the conversation language. Write subagent briefs, handoffs, findings, internal plans, task slugs, journal entries, decision summaries, and review notes in English. Ask subagents to return results in English. Present the plan in the user's language when requesting approval and use the same revision number as the English plan on disk.
+- Use that language for all user-facing messages, including the first response, questions, progress updates, the canonical plan, blockers, and the final report. Use it for plan headings and content in the file, chat, and browser report. Keep using it across turns and resumes unless the user requests a switch. Record the choice in `progress.md`.
+- Operate in English regardless of the conversation language. Write subagent briefs, handoffs, internal findings, task slugs, technical journal entries, internal decision summaries, and review notes in English. Ask subagents to return results in English.
 - Preserve exact commands, paths, identifiers, error messages, and required product text. Express their surrounding explanations in the language appropriate to the audience.
 
 ## Local task state
@@ -26,7 +26,7 @@ Create `.husarz/tasks/dd-mm-yyyy-task-name/` using the local start date and a sh
 
 Create [progress.md](assets/progress.md) at stage 1 and [plan.md](assets/plan.md) at stage 3. The lead agent owns both files. Before delegating, record the assignment and expected result. After a decision, significant edit, check, subagent result, or blocker, record the outcome and next action. Keep only what another agent needs to resume.
 
-On resume, read the journal and any plan. Restore the recorded conversation language. For older records missing that field, use the original user request if available, otherwise the language of the resume request. Record the choice and continue new entries in English. Preserve historical entries, decisions, and revision numbers. Compare the saved branch, HEAD, working changes, and relevant files against the current checkout. Check interrupted operations before retrying. Repeat checks with missing results or whose inputs changed. Honor approval for the same revision. If approval was pending, return to that decision.
+On resume, read the journal and any plan. Restore the recorded conversation language. For older records missing that field, use the original user request if available, otherwise the language of the resume request. Record the choice and continue new technical entries in English. Preserve historical entries, decisions, and plan numbers. Compare the saved branch, HEAD, working changes, and relevant files against the current checkout. Check interrupted operations before retrying. Repeat checks with missing results or whose inputs changed. Honor approval for the same `Plan vN`. If approval was pending, return to that decision. Convert an older plan to the current format in the task language before publishing it. A format or language change alone preserves its number and approval.
 
 ## Context handoff
 
@@ -38,11 +38,21 @@ On `handoff` (strictly above 60%) with work remaining, finish collecting results
 
 ## Local report and interactive planning
 
-Follow [the report contract](references/report.md) when creating, updating, or resuming task records. Publish the local browser report at every checkpoint, including before waiting for a decision. The report tables are user-facing and use the task language. Technical records stay in English.
+Follow [the report contract](references/report.md) when creating, updating, or resuming task records. The startup command opens the first report of a new task in the system's default browser. Publish the local browser report at every checkpoint, including before waiting for a decision. The report tables and plan are user-facing and use the task language. Technical records stay in English.
 
 During requirements, planning, risk assessment, and plan approval, use the client's native Plan mode if a supported mode-switch control is exposed to the agent. When mode changes are user-controlled, proceed with the planning stages and offer the client’s Plan mode shortcut only if it is needed. Respect active mode restrictions on edits: if Plan mode prevents writing records or building a report, hold the pending checkpoint in chat and persist it when writes become available. Never claim a mode switch based on a chat message.
 
-For a meaningful user decision, use the native structured-choice tool available in the current mode (e.g. `request_user_input` in Plan mode, or `request_user_input_async` in Default when available). Give two or three concrete choices with tradeoffs, the recommended choice first, and allow free text. Group related questions. For stage 5, show the numbered plan first, then offer approval of that exact revision or a request for changes, subject to the client's tool rules. If no suitable tool is available, offer numbered options in chat. A recommendation, a preselected option, silence, leaving Plan mode, or a timeout is not approval. Wait for a submitted decision before dependent work.
+### Present each plan for approval
+
+Number plans `Plan v1`, `Plan v2`, and so on in every language and surface. For each approval request, including after feedback or a resume, present the current plan in chat under its exact title. Use [the canonical plan](assets/plan.md) as the source for both the chat and the browser report. Show the steps, acceptance criteria, risks, and open decisions, with these three distinct sections in the task language:
+
+- **User requirements.** State what the user asked for or explicitly decided.
+- **Verified repository findings.** State what Husarz checked and cite the file and line or named symbol for each finding. Use an equally specific source for evidence from version history or a check result.
+- **Assumptions to correct.** State each working assumption as a concrete proposal and invite corrections before approval. Explicitly say when any section has no entries.
+
+Ask the user to resolve a choice that materially changes the scope, product behavior, acceptance criteria, or accepted risk before asking for approval. Label an unresolved choice as open. For a meaningful user decision, use the native structured-choice tool available in the current mode (e.g. `request_user_input` in Plan mode, or `request_user_input_async` in Default when available). Give two or three concrete choices with tradeoffs, the recommended choice first, and allow free text. Group related questions. If no suitable tool is available, offer numbered options in chat.
+
+Set the plan to pending and refresh the report when presenting it for approval. Offer approval of that exact `Plan vN` or a request for changes, subject to the client's tool rules. A recommendation, a preselected option, silence, leaving Plan mode, or a timeout is not approval. Wait for a submitted decision before dependent work. On approval, record the explicit decision and mark that plan approved. If feedback changes the plan, publish and present the next numbered plan with all three sections again.
 
 ## Models and delegation
 
@@ -74,12 +84,12 @@ For review, use Astra at `high` for changes to user-visible behavior, API contra
 | 2. Repository analysis | Delegate to Sol at `medium` to trace behavior, dependencies, and tests. Use Luna at `low` for narrow lookups, Astra at `medium` for cross-service analysis, and higher effort for critical dependencies as described above. Read an obvious single file directly. |
 | 3. Plan | Map requirements to changes and checks. Inspect code again when evidence is missing. For .NET changes, use `$test-case-designer` to select scenarios from the code. |
 | 4. Risks | Cover material failure modes, handling, and verification. Resolve technical choices independently. Raise choices that change product behavior, scope, or accepted risk. |
-| 5. Approval | Present the numbered revision and wait. Record explicit approval against that revision. After feedback, revise the plan and present the new revision for approval. |
+| 5. Approval | Present `Plan vN` in chat with requirements, sourced findings, and assumptions to correct. Wait for explicit approval of that plan. Apply feedback and present the next version for approval. |
 | 6. Implementation | Delegate the approved scope using the implementation model rules above. Use `$dotnet-implementation` for C#/.NET. Resolve technical details within scope. Return to stages 3–5 for changes to behavior, scope, acceptance criteria, or accepted risk. |
 | 7. Testing | Have the implementer use `$unit-test-writer` for C# unit tests, then `$verify-simplify-unit-tests` for changed tests. Build and run relevant checks. Return implementation defects to stage 6. Distinguish verified results from outstanding checks. |
 | 8. Review | Give an independent reviewer the criteria, diff, and check results. Use the review model rules above. Return missing evidence to stage 7 and blocking findings to stage 9. On a clean review, proceed to final cleanup. |
 | 9. Fixes | Have the implementer fix findings, rerun relevant tests, and return changes to the reviewer. Recheck modified tests. If a defect recurs, revisit the diagnosis. Continue until the criteria pass and blocking findings are closed, or report a specific blocker. |
-| 10. Completion | Run `$clean-code-separations` as the final editing step across the task's code changes, including after a clean first review. Exclude Markdown from formatting. If cleanup changes code, inspect the final diff, build, run relevant checks, and have the reviewer verify the delta. Record and report the outcome once the final revision satisfies the criteria. |
+| 10. Completion | Run `$clean-code-separations` as the final editing step across the task's code changes, including after a clean first review. Exclude Markdown from formatting. If cleanup changes code, inspect the final diff, build, run relevant checks, and have the reviewer verify the delta. Record and report the outcome once the final changes satisfy the criteria. |
 
 Use `$ponytail` in `full` mode for code work and `$caveman` for communication according to user preferences. Follow the applicable `RTK.md`: run commands normally and use `rtk bypass` when condensed output is unusable. Include the relevant skill names in each assignment.
 
@@ -87,4 +97,4 @@ Use `$ponytail` in `full` mode for code work and `$caveman` for communication ac
 
 Each Husarz skill has its own SemVer in `SKILL.md` under `metadata.version` and a [changelog](CHANGELOG.md). Keep `0.1.0` for all work leading up to the first release. Record changes under `Unreleased`. At the first release, date the entry for `0.1.0`. Bump the version only for subsequent releases. Use PATCH for compatible fixes, MINOR for compatible extensions, and MAJOR for incompatible behavior or resume-format changes.
 
-Record the name and version of every Husarz skill used. On resume, retain its initial version and note any version change. If the new version is incompatible with the approved plan or saved state, preserve existing records and agree on how to continue. Number plan revisions independently of skill versions.
+Record the name and version of every Husarz skill used. On resume, retain its initial version and note any version change. If the new version is incompatible with the approved plan or saved state, preserve existing records and agree on how to continue. Number plans independently of skill versions.

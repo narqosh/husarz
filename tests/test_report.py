@@ -1,7 +1,10 @@
+from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
+from io import StringIO
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SKILL = Path(__file__).resolve().parents[1] / "skills" / "husarz-development"
 spec = importlib.util.spec_from_file_location("report", SKILL / "scripts/report.py")
@@ -24,27 +27,106 @@ class ReportTest(unittest.TestCase):
     def page(self):
         return (self.task / "report.html").read_text()
 
+    def run_report(self, *flags):
+        output, errors = StringIO(), StringIO()
+        with patch.object(report.sys, "argv", ["report.py", str(self.task), *flags]), \
+                patch.dict(report.os.environ, {}, clear=True), redirect_stdout(output), redirect_stderr(errors):
+            report.main()
+        return output.getvalue(), errors.getvalue()
+
     def test_only_public_fields_reach_the_page(self):
         self.progress.write_text(self.progress.read_text().replace(
             "| Branch and HEAD | |", "| Branch and HEAD | private-branch |"
         ) + r"| 1 | decision | Choose A \| B <example> |" + "\n")
-        self.plan.write_text("# Plan\n\n## Implementation steps\n\nprivate-code-details\n")
+        for title in ("Implementation plan", "Plan v2"):
+            with self.subTest(title=title):
+                self.plan.write_text(
+                    f"# {title}\n\nRevision 2 — approved\n\n## Implementation steps\n\nprivate-code-details\n"
+                    "\n## Report plan\n\n| Revision | Step |\n|---|---|\n| 2 | Verify legacy export. |\n"
+                )
+                report.build(self.task)
+                self.assertIn("Choose A | B &lt;example&gt;", self.page())
+                self.assertIn("<summary>Plan v2</summary>", self.page())
+                self.assertIn("Verify legacy export.", self.page())
+                self.assertNotIn("private-branch", self.page())
+                self.assertNotIn("private-code-details", self.page())
+
+    def test_polish_plan_contains_the_full_public_plan_and_localized_status(self):
+        self.progress.write_text(self.progress.read_text().replace("| Language | en |", "| Language | pl |"))
+        self.plan.write_text(
+            "# Plan v5\n\n<!-- plan-status: approved -->\n\n## Wymagania użytkownika\n\n"
+            "- Zachowaj Łódź i znaki < > &.\n\n## Ustalenia z repozytorium\n\n- Źródło: src/export.py:42.\n\n"
+            "## Założenia do korekty\n\nBrak założeń.\n\n## Kroki\n\n1. Zweryfikuj eksport.\n\n"
+            "## Kryteria odbioru\n\nEksport działa.\n\n## Ryzyka i otwarte decyzje\n\nBrak.\n",
+            encoding="utf-8",
+        )
         report.build(self.task)
-        self.assertIn("Choose A | B &lt;example&gt;", self.page())
-        self.assertNotIn("private-branch", self.page())
-        self.assertNotIn("private-code-details", self.page())
+        page = self.page()
+        self.assertIn('<html lang="pl">', page)
+        self.assertIn('<details class="card plan" id="report-plan"><summary>Plan v5 <small>Zaakceptowany</small>', page)
+        for content in (
+            "<h3>Wymagania użytkownika</h3>", "Zachowaj Łódź i znaki &lt; &gt; &amp;.",
+            "Źródło: src/export.py:42.", "Brak założeń.", '<ol class="items"><li>Zweryfikuj eksport.</li>',
+            "Eksport działa.", "<h3>Ryzyka i otwarte decyzje</h3>",
+        ):
+            with self.subTest(content=content):
+                self.assertIn(content, page)
+        self.assertNotIn("plan-status:", page)
 
     def test_revision_signal_changes_only_for_public_changes(self):
         report.build(self.task)
         signal = self.task / "report-version.js"
         before = signal.read_text()
+        self.assertIn("The plan will appear when planning starts.", self.page())
         self.progress.write_text(self.progress.read_text() + "\n## Technical notes\nPrivate update.\n")
         report.build(self.task)
         self.assertEqual(signal.read_text(), before)
-        self.plan.write_text((SKILL / "assets/plan.md").read_text() + "| 2 | Verify export. |\n")
+
+        plan = (SKILL / "assets/plan.md").read_text().replace("draft", "pending").replace(
+            "## Assumptions to correct", "## Assumptions to correct\n\n- Keep the current filters."
+        )
+        self.plan.write_text(plan)
         report.build(self.task)
         self.assertNotEqual(signal.read_text(), before)
-        self.assertIn("Revision 2", self.page())
+        self.assertIn("<summary>Plan v1 <small>Awaiting approval</small>", self.page())
+
+        before = signal.read_text()
+        plan = plan.replace("Plan v1", "Plan v2").replace("Keep the current filters.", "Export all orders.")
+        self.plan.write_text(plan)
+        report.build(self.task)
+        self.assertNotEqual(signal.read_text(), before)
+        self.assertIn("<summary>Plan v2 <small>Awaiting approval</small>", self.page())
+        self.assertIn("Export all orders.", self.page())
+        self.assertNotIn("Keep the current filters.", self.page())
+
+    def test_startup_requests_the_browser_once_after_the_report_is_saved(self):
+        def verify_saved(uri):
+            self.assertEqual(uri, (self.task / "report.html").resolve().as_uri())
+            self.assertIn("Gather requirements", self.page())
+            self.assertTrue((self.task / "report-version.js").is_file())
+            return True
+
+        with patch.object(report.webbrowser, "open", side_effect=verify_saved) as open_browser:
+            self.run_report("--open-on-create")
+            self.progress.write_text(self.progress.read_text().replace("Gather requirements", "Check behavior"))
+            self.run_report()
+            self.run_report("--open-on-create")
+
+        open_browser.assert_called_once()
+        self.assertIn("Check behavior", self.page())
+
+    def test_startup_keeps_the_report_and_link_when_opening_fails(self):
+        with patch.object(report.webbrowser, "open", side_effect=PermissionError):
+            output, errors = self.run_report("--open-on-create")
+        self.assertEqual(output.strip(), str((self.task / "report.html").resolve()))
+        self.assertIn("Could not open the report", errors)
+        self.assertIn("Gather requirements", self.page())
+
+    def test_regular_checkpoint_builds_missing_report_without_opening_it(self):
+        with patch.object(report.webbrowser, "open") as open_browser:
+            self.run_report()
+        open_browser.assert_not_called()
+        self.assertIn("Gather requirements", self.page())
 
     def test_incomplete_edit_keeps_last_valid_report(self):
         report.build(self.task)
@@ -55,6 +137,23 @@ class ReportTest(unittest.TestCase):
             report.build(self.task)
         self.assertEqual(self.page(), page)
         self.assertEqual((self.task / "report-version.js").read_text(), signal)
+
+    def test_invalid_plan_status_keeps_last_valid_report_and_signal(self):
+        template = (SKILL / "assets/plan.md").read_text()
+        valid_status = "<!-- plan-status: draft -->"
+        self.plan.write_text(template)
+        report.build(self.task)
+        page = self.page()
+        signal_path = self.task / "report-version.js"
+        signal = signal_path.read_text()
+
+        for status in ("", "<!-- plan-statu: draft -->", "<!-- plan-status: draf -->"):
+            with self.subTest(status=status):
+                self.plan.write_text(template.replace(valid_status, status))
+                with self.assertRaisesRegex(ValueError, "must give plan-status"):
+                    report.build(self.task)
+                self.assertEqual(self.page(), page)
+                self.assertEqual(signal_path.read_text(), signal)
 
     def test_completed_and_skipped_stages_are_distinct(self):
         self.progress.write_text(self.progress.read_text().replace("active |", "done |").replace(

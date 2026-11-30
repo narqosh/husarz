@@ -60,6 +60,12 @@ progress::-moz-progress-bar { background: var(--red); }
 .focus h2 { color: var(--red); font-size: .76rem; letter-spacing: .09em; text-transform: uppercase; border: none; padding: 0; margin-bottom: 8px; }
 .focus h2 svg { display: inline-block; width: 15px; vertical-align: -.15em; margin-inline-end: 7px; }
 .focus .lead { font-size: clamp(1.22rem, 2.6vw, 1.8rem); font-weight: 650; line-height: 1.25; letter-spacing: -.03em; }
+.plan summary { cursor: pointer; font-size: clamp(1.12rem, 2vw, 1.4rem); font-weight: 700; }
+.plan summary small { margin-inline-start: .55rem; color: var(--muted); font-size: .8rem; font-weight: 600; }
+.plan-body { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 16px; }
+.plan-body h3:first-child { margin-top: 0; }
+.plan-body p { white-space: pre-wrap; }
+.plan-body p + p { margin-top: 8px; }
 .items { padding-left: 1.55rem; }
 .items li { padding: 4px 0 4px 4px; }
 .items li::marker { color: var(--red); font-weight: 700; }

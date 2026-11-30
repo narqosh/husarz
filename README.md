@@ -10,13 +10,13 @@ Zadanie rozpoczyna się w czacie Codexa otwartym dla repozytorium, w którym maj
 $husarz-development Dodaj eksport zamówień do CSV. Eksport ma uwzględniać aktywne filtry i zachowywać kolejność kolumn z tabeli.
 ```
 
-Husarz sprawdza obecne zachowanie i przedstawia plan z numerem rewizji oraz kryteriami odbioru. Uwagi prowadzą do korekty planu. Wyraźna akceptacja, np. **„Akceptuję rewizję 1 planu”**, uruchamia implementację. Zmiana uzgodnionego zachowania, zakresu, kryteriów odbioru lub zaakceptowanego ryzyka wymaga zatwierdzenia nowej rewizji.
+Po sprawdzeniu obecnego zachowania Husarz przedstawia w czacie `Plan v1` z krokami, kryteriami odbioru, ryzykami oraz trzema osobnymi częściami. Są to wymagania użytkownika, zweryfikowane ustalenia z konkretnymi źródłami i założenia do skorygowania przed akceptacją. Uwagi zmieniające plan prowadzą do przedstawienia `Plan v2` na tych samych zasadach. Wyraźna akceptacja, np. **„Akceptuję Plan v1”**, uruchamia implementację. Zmiana uzgodnionego zachowania, zakresu, kryteriów odbioru lub zaakceptowanego ryzyka wymaga zatwierdzenia następnej wersji.
 
 ## Język pracy
 
 Język pierwszego polecenia opisującego zadanie wyznacza język całej rozmowy. Przy poleceniu po polsku Husarz przedstawia plan, zadaje pytania i raportuje wyniki po polsku. Przy poleceniu po angielsku robi to po angielsku. Wybór zapisuje w dzienniku i zachowuje po wznowieniu. Można go zmienić na wyraźną prośbę.
 
-Husarz prowadzi dokumentację zadania i wymianę informacji między agentami po angielsku. Plan w pliku i plan przedstawiony do akceptacji w czacie mają ten sam numer rewizji.
+Dokumentacja techniczna zadania i wymiana informacji między agentami odbywają się po angielsku. Ten sam plan jest zapisywany w pliku, przedstawiany do akceptacji w czacie i wyświetlany w raporcie w języku zadania.
 
 ## Instalacja dla wszystkich projektów
 
@@ -59,7 +59,7 @@ Husarz prowadzi rozmowę i dobiera model do zadania. W każdym języku do oznacz
 | 2. Analiza repozytorium | Śledzi istniejące zachowanie, zależności i testy. |
 | 3. Planowanie | Wiąże każdy element zakresu ze zmianą w kodzie i sposobem sprawdzenia. |
 | 4. Ryzyka | Analizuje możliwe awarie i wskazuje kwestie wymagające decyzji produktowej. |
-| 5. Akceptacja | Przedstawia plan z numerem rewizji i czeka na jego akceptację. |
+| 5. Akceptacja | Przedstawia `Plan vN` z wymaganiami, ustaleniami ze źródłami i założeniami do korekty. Czeka na akceptację tej wersji. |
 | 6. Implementacja | Zleca wykonawcy zmiany w zatwierdzonym zakresie. |
 | 7. Testowanie | Wykonawca buduje projekt, przygotowuje potrzebne testy i zapisuje wyniki uruchomionych sprawdzeń. |
 | 8. Review | Osobny agent porównuje zmiany i wyniki testów z kryteriami akceptacji. |
@@ -90,13 +90,13 @@ Dokumentacja powstaje w projekcie, w którym trwa zadanie. Każde zadanie ma oso
 ```
 
 - **`progress.md`** powstaje na początku. Zawiera etap, stan Git, wersję skilla, decyzje, wyniki, pracę w toku i najbliższą czynność. [Wzór dziennika](skills/husarz-development/assets/progress.md)
-- **`plan.md`** powstaje przy planowaniu. Zawiera kryteria odbioru, sposób weryfikacji, ryzyka i rewizję zaakceptowaną przez użytkownika. [Wzór planu](skills/husarz-development/assets/plan.md)
+- **`plan.md`** powstaje przy planowaniu. Zawiera aktualny `Plan vN`, jego stan akceptacji oraz pełną treść przedstawianą użytkownikowi. [Wzór planu](skills/husarz-development/assets/plan.md)
 
 Husarz sprawdza wykluczenie `.husarz/tasks/` z Git przed pierwszym zapisem. W razie potrzeby dodaje regułę do lokalnego `.git/info/exclude`. Jeśli Git już śledzi dokumenty zadania, Husarz zgłasza konflikt. Plany i dzienniki pozostają w lokalnej kopii projektu.
 
 **Po przekroczeniu 60% okna kontekstu prowadzącego wznowienie następuje automatycznie.** Pomiar wykonuje się po zakończeniu operacji, również przy zapisie raportu. Pod uwagę bierze się ostatnie raportowane zajęcie okna modelu. Przy dokładnie 60% praca trwa w tym samym czacie.
 
-Po przekroczeniu progu kończy się rozpoczęte operacje i zapisuje checkpoint w `progress.md`. Nowy czat otwiera się w tej samej kopii roboczej i podejmuje zapisany krok. Identyfikator czatu zapisuje się przy checkpoincie. Oczekująca decyzja nadal wymaga odpowiedzi, a zaakceptowana rewizja zachowuje akceptację.
+Po przekroczeniu progu kończy się rozpoczęte operacje i zapisuje checkpoint w `progress.md`. Nowy czat otwiera się w tej samej kopii roboczej i podejmuje zapisany krok. Identyfikator czatu zapisuje się przy checkpoincie. Oczekująca decyzja nadal wymaga odpowiedzi, a zaakceptowany plan zachowuje akceptację.
 
 Do automatycznego przejścia potrzebne są dane o kontekście prowadzącego i obsługa tworzenia czatów w danej kopii roboczej. W klientach wymagających wyraźnego polecenia można dodać do opisu zadania „Po przekroczeniu 60% kontekstu automatycznie wznawiaj to zadanie w nowym czacie”. Przy braku pomiaru kolejną próbę podejmuje się po następnej operacji. Jeśli klient nie może otworzyć czatu, w odpowiedzi pojawia się polecenie ręcznego wznowienia z checkpointu.
 
@@ -106,13 +106,13 @@ Przerwane zadanie można też wznowić w nowym czacie tego samego projektu, poda
 $husarz-development Wznów zadanie 30-11-2026-order-export.
 ```
 
-Husarz odczyta zapis, porówna go z bieżącą gałęzią, commitem i plikami, a następnie ustali pierwszy niedokończony krok. Zachowa akceptację tej samej rewizji planu. Jeśli przerwa nastąpiła przed decyzją, ponownie przedstawi plan. Jeśli brakuje wyniku testów, powtórzy odpowiednie sprawdzenie.
+Husarz odczytuje zapis, porównuje go z bieżącą gałęzią, commitem i plikami, a następnie ustala pierwszy niedokończony krok. Przy samym tłumaczeniu lub dostosowaniu starszego planu do obecnego wzoru zachowuje się jego numer i wcześniejszą akceptację. Jeśli przerwa nastąpiła przed decyzją, plan przedstawia się ponownie. Jeśli brakuje wyniku testów, powtarza się odpowiednie sprawdzenie.
 
 ## Lokalny raport zadania
 
-Husarz podaje w czacie odnośnik do pliku `report.html` w lokalnym katalogu zadania. Plik otwiera się dwuklikiem w przeglądarce. Strona pokazuje stan każdego z dziesięciu etapów, obecną czynność, kolejny krok i aktualną rewizję planu. Przy decyzjach, zmianach zakresu i jawnie przyjętych ryzykach widoczny jest etap, na którym je odnotowano.
+Przy rozpoczęciu zadania raport otwiera się raz w domyślnej przeglądarce systemu. W czacie pojawia się odnośnik do lokalnego `report.html`, dostępny również przy wznowieniu i gdy przeglądarka nie może się otworzyć. Strona pokazuje stan każdego z dziesięciu etapów, obecną czynność, kolejny krok i pełny aktualny plan. Przy decyzjach, zmianach zakresu i jawnie przyjętych ryzykach widoczny jest etap, na którym je odnotowano.
 
-Raport korzysta z wydzielonych tabel Markdown w plikach `progress.md` i `plan.md`. Ich treść przeznaczona dla odbiorcy jest zapisywana w języku zadania. Techniczna część dziennika pozostaje angielska. Na stronę trafiają wyłącznie podsumowania przeznaczone do raportu.
+Numer i stan akceptacji planu są widoczne w nagłówku zwijanej sekcji na głównej stronie. Sekcja zaczyna zwinięta i zachowuje stan przy automatycznym odświeżeniu. Raport odczytuje pełny plan oraz przeznaczone do publikacji tabele z dziennika. Te treści są zapisywane w języku zadania.
 
 Husarz aktualizuje raport przy każdym zapisie postępu. Otwarta karta przeglądarki sprawdza lokalny plik `report-version.js` co około 2,5 sekundy. Oba wygenerowane pliki powinny leżeć w tym samym katalogu. Do generowania wystarcza Python 3. Do oglądania wystarcza przeglądarka. Raport działa bez serwera i połączenia z siecią. Przy wznowieniu starszego zadania Husarz uzupełnia tabele na podstawie zapisanego przebiegu.
 
@@ -124,7 +124,7 @@ python3 "$HOME/.agents/skills/husarz-development/scripts/report.py" --watch ".hu
 
 ## Decyzje podczas planowania
 
-Husarz przedstawia możliwe decyzje w czacie jako klikalne odpowiedzi, gdy klient udostępnia odpowiedni formularz. Zalecany wariant ma krótkie uzasadnienie. Akceptacja dotyczy wskazanej rewizji planu i wymaga wysłania odpowiedzi. W klientach bez formularzy dostępne są numerowane opcje.
+Wybór istotnie zmieniający zakres, zachowanie produktu, kryteria odbioru lub zaakceptowane ryzyko wymaga rozstrzygnięcia przed akceptacją planu. Husarz przedstawia opcje w czacie jako klikalne odpowiedzi, gdy klient udostępnia odpowiedni formularz. Zalecany wariant ma krótkie uzasadnienie. Akceptacja wymaga wysłania odpowiedzi i dotyczy konkretnej wersji, np. `Plan v2`. W klientach bez formularzy dostępne są numerowane opcje.
 
 Przełączenie sesji w natywny Plan mode zależy od klienta Codexa. Jeśli steruje nim użytkownik, tryb można wybrać przed planowaniem, np. poleceniem `/plan` w Codex CLI. W trybie ograniczającym zapis aktualizacja plików i raportu następuje po powrocie do trybu umożliwiającego edycję.
 
@@ -143,4 +143,4 @@ Repozytorium dostarcza skill sterujący `husarz-development`. Poszczególne etap
 
 ## Wersjonowanie
 
-Pierwsze wydanie skilla `husarz-development` jest przygotowywane jako `0.1.0`. Do czasu publikacji kolejne zmiany zapisuje się w sekcji `Unreleased`, zachowując numer `0.1.0` w polu `metadata.version`. Numer zwiększa się dopiero przy kolejnych wydaniach. PATCH oznacza zgodną poprawkę, MINOR zgodne rozszerzenie, a MAJOR niekompatybilną zmianę zachowania lub formatu wznowienia. Numer rewizji planu dotyczy jednego zadania i jest niezależny od wersji skilla. [Definicja husarz-development](skills/husarz-development/SKILL.md) · [Historia wydań](skills/husarz-development/CHANGELOG.md)
+Pierwsze wydanie skilla `husarz-development` jest przygotowywane jako `0.1.0`. Do czasu publikacji kolejne zmiany zapisuje się w sekcji `Unreleased`, zachowując numer `0.1.0` w polu `metadata.version`. Numer zwiększa się dopiero przy kolejnych wydaniach. PATCH oznacza zgodną poprawkę, MINOR zgodne rozszerzenie, a MAJOR niekompatybilną zmianę zachowania lub formatu wznowienia. Numer planu dotyczy jednego zadania i jest niezależny od wersji skilla. [Definicja husarz-development](skills/husarz-development/SKILL.md) · [Historia wydań](skills/husarz-development/CHANGELOG.md)

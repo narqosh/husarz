@@ -1,21 +1,15 @@
-# Implementation plan
+# Plan v1
 
-Revision 1 — awaiting review
+<!-- plan-status: draft -->
 
-## Goal and scope
+## User requirements
+
+## Verified repository findings
+
+## Assumptions to correct
+
+## Steps and verification
 
 ## Acceptance criteria
 
-| Expected behavior | Verification |
-|---|---|
-
-## Implementation steps
-
 ## Risks and open decisions
-
-## User decision and approved revision
-
-## Report plan
-
-| Revision | Step |
-|---|---|

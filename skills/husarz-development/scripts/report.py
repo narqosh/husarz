@@ -1,4 +1,4 @@
-"""Build a standalone, live-updating local task report from its Markdown tables."""
+"""Build a standalone, live-updating local task report from its Markdown records."""
 
 import argparse
 import hashlib
@@ -8,8 +8,10 @@ from pathlib import Path
 import json
 import os
 import re
+import sys
 import tempfile
 import time
+import webbrowser
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets" / "report"
 STATES = ("pending", "active", "waiting", "blocked", "done", "skipped")
@@ -95,25 +97,76 @@ def read_task(task):
         if kind not in events or not summary:
             raise ValueError("Report events require a kind and a public summary")
         events[kind].append((stage_number(number), summary))
-    plan = tables(task / "plan.md")
-    steps = rows(plan, "plan", ["Revision", "Step"])
+    return info, states, events, fields(progress, "labels")
+
+
+def plan_body(markdown):
+    blocks = []
+    for block in re.split(r"\n[ \t]*\n+", markdown.strip()):
+        heading = re.fullmatch(r"## (.+)", block)
+        if heading:
+            blocks.append(f"<h3>{escape(heading[1])}</h3>")
+            continue
+
+        lines = block.splitlines()
+        unordered = [re.fullmatch(r"- (.+)", line) for line in lines]
+        ordered = [re.fullmatch(r"[1-9][0-9]*\. (.+)", line) for line in lines]
+        if lines and (all(unordered) or all(ordered)):
+            tag, items = ("ul", unordered) if all(unordered) else ("ol", ordered)
+            items_html = "".join(f"<li>{escape(item[1])}</li>" for item in items)
+            blocks.append(f'<{tag} class="items">{items_html}</{tag}>')
+        elif block:
+            blocks.append(f"<p>{escape(block)}</p>")
+    return "".join(blocks)
+
+
+def render_plan(path, label):
+    legacy = {}
+    if path.is_file():
+        title, _, rest = path.read_text(encoding="utf-8").lstrip().partition("\n")
+        metadata, _, body = rest.lstrip().partition("\n")
+        numbered = re.fullmatch(r"# Plan v[1-9][0-9]*", title)
+        status = re.fullmatch(r"<!-- plan-status: (draft|pending|approved) -->", metadata)
+        if status:
+            if not numbered:
+                raise ValueError("plan.md must start with '# Plan vN'")
+            return (f'<details class="card plan" id="report-plan"><summary>{title[2:]} '
+                    f'<small>{label("plan-" + status[1])}</small></summary>'
+                    f'<div class="plan-body">{plan_body(body)}</div></details>')
+
+        # Older plans mix public steps with private notes outside the report table.
+        legacy = tables(path)
+        if metadata.startswith("<!-- plan-status") or (numbered and not legacy.get("Report plan")):
+            raise ValueError("plan.md must give plan-status as draft, pending, or approved")
+
+    steps = rows(legacy, "plan", ["Revision", "Step"])
     revisions = {rev for rev, step in steps}
     if len(revisions) > 1 or any(not re.fullmatch(r"[1-9][0-9]*", rev) or not step for rev, step in steps):
-        raise ValueError("Report plan must contain steps from one numbered revision")
-    return info, states, events, steps, fields(progress, "labels")
+        raise ValueError("Report plan must contain steps from one numbered plan")
+    if steps:
+        items = "".join(f"<li>{escape(step)}</li>" for _, step in steps)
+        return (f'<details class="card plan" id="report-plan"><summary>Plan v{steps[0][0]}</summary>'
+                f'<div class="plan-body"><ol class="items">{items}</ol></div></details>')
+    return f'<section class="card"><h2>{label("plan")}</h2><p class="empty">{label("empty-plan")}</p></section>'
 
 
 def render(task):
-    info, states, events, steps, overrides = read_task(task)
+    info, states, events, overrides = read_task(task)
     lang = info["Language"].lower().strip()
     catalog = json.loads((ASSETS / "labels.json").read_text(encoding="utf-8"))
     base = catalog.get(lang.split("-")[0])
-    required_labels = {key for key in catalog["en"] if not key.endswith("-description")}
+    required_labels = {
+        key for key in catalog["en"]
+        if not key.endswith("-description") and not key.startswith("plan-")
+    }
     if not base and not overrides.keys() >= required_labels:
         raise ValueError("Provide localized Report labels for this language (see report.md)")
     labels = dict(base or {})
     labels.update(overrides)
+
     def label(key):
+        if key not in labels:
+            raise ValueError(f"Provide a localized Report labels value for {key} (see report.md)")
         return escape(labels[key])
 
     def event_card(kind):
@@ -136,9 +189,7 @@ def render(task):
     complete = sum(s == "done" for s in states.values())
     current = next((n for n, s in states.items() if s in ("active","waiting","blocked")), None)
     focus = label("stage" + str(current)) if current else label("complete")
-    plan_items = "".join(f"<li>{escape(step)}</li>" for _, step in steps)
-    plan_html = (f'<p class="revision">{label("revision")} {escape(steps[0][0])}</p><ol class="items">{plan_items}</ol>'
-                 if steps else f'<p class="empty">{label("empty-plan")}</p>')
+    plan_html = render_plan(task / "plan.md", label)
 
     rider = (ASSETS / "wings.svg").read_text(encoding="utf-8")
     wordmark = (ASSETS / "wordmark.svg").read_text(encoding="utf-8")
@@ -156,7 +207,7 @@ def render(task):
 <div class="content"><section class="card focus"><h2><svg viewBox="0 0 84 76" aria-hidden="true" focusable="false">
 <use href="#covert" x="22" y="29"/><use href="#covert" x="1" y="5"/><use href="#covert" x="43" y="5"/></svg>{focus}</h2><p class="lead">{escape(info["Current"])}</p>
 <h3>{label("next")}</h3><p>{escape(info["Next"])}</p></section>
-<section class="card"><h2>{label("plan")}</h2>{plan_html}</section>{event_card("decision")}{event_card("change")}{event_card("accepted-risk")}
+{plan_html}{event_card("decision")}{event_card("change")}{event_card("accepted-risk")}
 </div></div></main>'''
     # The generated page and the tiny revision signal survive agent restarts.
     script = (ASSETS / "refresh.js").read_text(encoding="utf-8")
@@ -183,14 +234,24 @@ def build(task):
     page = task / "report.html"
     revision = task / "report-version.js"
     signal = f'window.husarzReportVersion = "{version}";\n'
-    if not (page.is_file() and revision.is_file() and revision.read_text(encoding="utf-8") == signal):
+    creating = not (page.is_file() and revision.is_file())
+    if creating or revision.read_text(encoding="utf-8") != signal:
         replace_file(page, html)
         replace_file(revision, signal)
+    return creating
+
+
+def open_report(page):
+    try:
+        return webbrowser.open(page.as_uri())
+    except (OSError, webbrowser.Error):
+        return False
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task", type=Path)
+    parser.add_argument("--open-on-create", action="store_true", help="Open the first report in the default browser.")
     parser.add_argument("--watch", action="store_true", help="Watch manual Markdown edits until interrupted.")
     args = parser.parse_args()
     previous = None
@@ -199,8 +260,11 @@ def main():
             signature = tuple(p.read_bytes() if p.is_file() else None for p in
                               (args.task / "progress.md", args.task / "plan.md"))
             if signature != previous:
-                build(args.task)
-                print(args.task.resolve() / "report.html", flush=True)
+                creating = build(args.task)
+                page = args.task.resolve() / "report.html"
+                print(page, flush=True)
+                if creating and args.open_on_create and not open_report(page):
+                    print("Could not open the report in the default browser.", file=sys.stderr)
             previous = signature
         except (ValueError, OSError) as error:
             if not args.watch:
