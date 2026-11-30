@@ -75,13 +75,13 @@ h1 {
   text-wrap: balance;
 }
 .subtitle { max-width: 69ch; font-size: clamp(.95rem, 1.6vw, 1.1rem); }
-.layout { display: grid; grid-template-columns: clamp(245px, 32%, 420px) minmax(0, 1fr); }
+.layout { display: grid; grid-template-columns: fit-content(35%) minmax(0, 1fr); }
 .rail, .card { padding: clamp(18px, 2.6vw, 32px); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow-wrap: anywhere; }
 .rail {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 14px clamp(10px, 1.3vw, 20px) 8px;
+  padding: 14px 20px 8px;
   border: 0;
   border-inline-end: 1px solid var(--line);
   border-radius: 0;
