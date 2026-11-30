@@ -110,7 +110,7 @@ Husarz odczytuje zapis, porównuje go z bieżącą gałęzią, commitem i plikam
 
 ## Lokalny raport zadania
 
-Przy rozpoczęciu zadania raport otwiera się raz w domyślnej przeglądarce systemu. W czacie pojawia się odnośnik do lokalnego `report.html`, dostępny również przy wznowieniu i gdy przeglądarka nie może się otworzyć. Strona pokazuje stan każdego z dziesięciu etapów, kolejny krok i pełny aktualny plan. Przy decyzjach, zmianach zakresu i jawnie przyjętych ryzykach widoczny jest etap, na którym je odnotowano.
+Przy rozpoczęciu zadania raport otwiera się raz w domyślnej przeglądarce systemu. W czacie pojawia się odnośnik do lokalnego `report.html`, dostępny również przy wznowieniu i gdy przeglądarka nie może się otworzyć. Strona pokazuje stan każdego z dziesięciu etapów i pełny aktualny plan. Przy decyzjach, zmianach zakresu i jawnie przyjętych ryzykach widoczny jest etap, na którym je odnotowano.
 
 Numer i stan akceptacji planu są widoczne w nagłówku zwijanej sekcji na głównej stronie. Sekcja zaczyna zwinięta i zachowuje stan przy automatycznym odświeżeniu. Raport odczytuje pełny plan oraz przeznaczone do publikacji tabele z dziennika. Te treści są zapisywane w języku zadania.
 

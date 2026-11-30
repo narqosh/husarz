@@ -46,8 +46,9 @@ class ReportTest(unittest.TestCase):
                 )
                 report.build(self.task)
                 self.assertIn("Choose A | B &lt;example&gt;", self.page())
-                self.assertIn("<summary>Plan v2</summary>", self.page())
+                self.assertIn(f'<summary>{report.section_icon("plan")}Plan v2</summary>', self.page())
                 self.assertIn("Verify legacy export.", self.page())
+                self.assertNotIn("Inspect current behavior", self.page())
                 self.assertNotIn("private-branch", self.page())
                 self.assertNotIn("private-code-details", self.page())
 
@@ -63,11 +64,19 @@ class ReportTest(unittest.TestCase):
         report.build(self.task)
         page = self.page()
         self.assertIn('<html lang="pl">', page)
-        self.assertIn('<details class="card plan" id="report-plan"><summary>Plan v5 <small>Zaakceptowany</small>', page)
+        self.assertIn(
+            f'<details class="card plan" id="report-plan"><summary>{report.section_icon("plan")}'
+            'Plan v5 <small>Zaakceptowany</small>',
+            page,
+        )
         for content in (
-            "<h3>Wymagania użytkownika</h3>", "Zachowaj Łódź i znaki &lt; &gt; &amp;.",
-            "Źródło: src/export.py:42.", "Brak założeń.", '<ol class="items"><li>Zweryfikuj eksport.</li>',
-            "Eksport działa.", "<h3>Ryzyka i otwarte decyzje</h3>",
+            f'<h3>{report.section_icon("plan-section")}Wymagania użytkownika</h3>',
+            "Zachowaj Łódź i znaki &lt; &gt; &amp;.",
+            "Źródło: src/export.py:42.",
+            "Brak założeń.",
+            '<ol class="items"><li>Zweryfikuj eksport.</li>',
+            "Eksport działa.",
+            "Ryzyka i otwarte decyzje</h3>",
         ):
             with self.subTest(content=content):
                 self.assertIn(content, page)
@@ -88,47 +97,47 @@ class ReportTest(unittest.TestCase):
         self.plan.write_text(plan)
         report.build(self.task)
         self.assertNotEqual(signal.read_text(), before)
-        self.assertIn("<summary>Plan v1 <small>Awaiting approval</small>", self.page())
+        self.assertIn("Plan v1 <small>Awaiting approval</small></summary>", self.page())
 
         before = signal.read_text()
         plan = plan.replace("Plan v1", "Plan v2").replace("Keep the current filters.", "Export all orders.")
         self.plan.write_text(plan)
         report.build(self.task)
         self.assertNotEqual(signal.read_text(), before)
-        self.assertIn("<summary>Plan v2 <small>Awaiting approval</small>", self.page())
+        self.assertIn("Plan v2 <small>Awaiting approval</small></summary>", self.page())
         self.assertIn("Export all orders.", self.page())
         self.assertNotIn("Keep the current filters.", self.page())
 
     def test_startup_requests_the_browser_once_after_the_report_is_saved(self):
         def verify_saved(uri):
             self.assertEqual(uri, (self.task / "report.html").resolve().as_uri())
-            self.assertIn("Inspect current behavior", self.page())
+            self.assertIn('<h1 id="report-title">Order export</h1>', self.page())
             self.assertTrue((self.task / "report-version.js").is_file())
             return True
 
         with patch.object(report.webbrowser, "open", side_effect=verify_saved) as open_browser:
             self.run_report("--open-on-create")
             self.progress.write_text(
-                self.progress.read_text().replace("Inspect current behavior", "Check behavior")
+                self.progress.read_text().replace("Order export", "Daily order export")
             )
             self.run_report()
             self.run_report("--open-on-create")
 
         open_browser.assert_called_once()
-        self.assertIn("Check behavior", self.page())
+        self.assertIn('<h1 id="report-title">Daily order export</h1>', self.page())
 
     def test_startup_keeps_the_report_and_link_when_opening_fails(self):
         with patch.object(report.webbrowser, "open", side_effect=PermissionError):
             output, errors = self.run_report("--open-on-create")
         self.assertEqual(output.strip(), str((self.task / "report.html").resolve()))
         self.assertIn("Could not open the report", errors)
-        self.assertIn("Inspect current behavior", self.page())
+        self.assertIn('<h1 id="report-title">Order export</h1>', self.page())
 
     def test_regular_checkpoint_builds_missing_report_without_opening_it(self):
         with patch.object(report.webbrowser, "open") as open_browser:
             self.run_report()
         open_browser.assert_not_called()
-        self.assertIn("Inspect current behavior", self.page())
+        self.assertIn('<h1 id="report-title">Order export</h1>', self.page())
 
     def test_incomplete_edit_keeps_last_valid_report(self):
         report.build(self.task)
@@ -172,5 +181,6 @@ class ReportTest(unittest.TestCase):
         self.assertNotIn("<small>Completed</small>", self.page())
         self.assertIn('data-status="skipped"><span class="step">09</span>', self.page())
         self.assertIn("<small>Skipped</small>", self.page())
-        self.assertIn("9/10", self.page())
+        self.assertNotIn("9/10", self.page())
+        self.assertNotIn("<progress", self.page())
         self.assertNotIn('aria-current="step"', self.page())

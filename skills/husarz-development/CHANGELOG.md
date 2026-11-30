@@ -10,6 +10,6 @@ Planned first release: `0.1.0`.
 - Each `Plan vN` uses the task language in its canonical file, approval chat, and report. Every approval request shows user requirements, sourced repository findings, and assumptions that the user can correct.
 - A local report shows stage progress, the complete collapsible plan, decisions, and accepted risks. The first report of a new task opens in the default browser. A visible tab refreshes when public progress or the plan changes and keeps the plan's expansion state.
 - Decisions, scope and plan changes, and accepted risks each appear as individual tiles labeled with their stage.
-- The stage list fills the left edge of the window, or the top of a phone screen. The report logo appears above the stage heading. The list scrolls to the current stage and to the bottom when the task finishes. The scrollable report opens with one summary card containing the task title, goal, and next action.
+- The stage list fills the left edge of the window, or the top of a phone screen. The report logo appears above the stage heading. The list scrolls to the current stage and to the bottom when the task finishes. The scrollable report opens with one summary card containing the task title and goal.
 - The report logo pairs a white rider with a light, letter-spaced uppercase Husarz wordmark underlined in red.
 - When the lead chat exceeds 60% context usage, Husarz finishes outstanding operations, saves a checkpoint, and resumes in a fresh chat in the same checkout.

@@ -1,13 +1,11 @@
 {
   "en": {
     "report": "Task report",
-    "next": "Next action",
     "plan": "Plan",
     "plan-draft": "Draft",
     "plan-pending": "Awaiting approval",
     "plan-approved": "Approved",
     "workflow": "Workflow",
-    "done-count": "stages completed",
     "decision": "Decisions",
     "change": "Scope and plan changes",
     "accepted-risk": "Accepted risks",
@@ -34,13 +32,11 @@
   },
   "pl": {
     "report": "Raport zadania",
-    "next": "Następny krok",
     "plan": "Plan",
     "plan-draft": "W przygotowaniu",
     "plan-pending": "Oczekuje na akceptację",
     "plan-approved": "Zaakceptowany",
     "workflow": "Etapy zadania",
-    "done-count": "etapów ukończonych",
     "decision": "Podjęte decyzje",
     "change": "Zmiany zakresu i planu",
     "accepted-risk": "Zaakceptowane ryzyka",

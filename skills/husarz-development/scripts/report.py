@@ -16,6 +16,23 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets" / "report"
 STATES = ("pending", "active", "waiting", "blocked", "done", "skipped")
 EVENTS = ("decision", "change", "accepted-risk")
 
+ICON_PATHS = {
+    "report": "M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6",
+    "workflow": "M4 4h5v5H4z M15 15h5v5h-5z M6.5 9v8.5H15",
+    "plan": "M4 6l1.5 1.5L9 4 M12 6h8 M4 13l1.5 1.5L9 11 M12 13h8 M5 20h3 M12 20h8",
+    "plan-section": "M5 5v10h13m-4-4 4 4-4 4",
+    "decision": "M12 2.5 21.5 12 12 21.5 2.5 12z M8 12l3 3 5-6",
+    "change": "M3 7h17m-4-4 4 4-4 4 M21 17H4m4-4-4 4 4 4",
+    "accepted-risk": "M12 3 22 20H2z M12 9v5 M12 17v.2",
+}
+
+
+def section_icon(key):
+    return (
+        '<svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+        f'<path d="{ICON_PATHS[key]}"/></svg>'
+    )
+
 
 def tables(path):
     """Read only dedicated Report sections. Ignore private notes and fenced code."""
@@ -104,7 +121,7 @@ def plan_body(markdown):
     for block in re.split(r"\n[ \t]*\n+", markdown.strip()):
         heading = re.fullmatch(r"## (.+)", block)
         if heading:
-            blocks.append(f"<h3>{escape(heading[1])}</h3>")
+            blocks.append(f'<h3>{section_icon("plan-section")}{escape(heading[1])}</h3>')
             continue
 
         lines = block.splitlines()
@@ -120,6 +137,7 @@ def plan_body(markdown):
 
 
 def render_plan(path, label):
+    icon = section_icon("plan")
     legacy = {}
     if path.is_file():
         title, _, rest = path.read_text(encoding="utf-8").lstrip().partition("\n")
@@ -129,9 +147,11 @@ def render_plan(path, label):
         if status:
             if not numbered:
                 raise ValueError("plan.md must start with '# Plan vN'")
-            return (f'<details class="card plan" id="report-plan"><summary>{title[2:]} '
-                    f'<small>{label("plan-" + status[1])}</small></summary>'
-                    f'<div class="plan-body">{plan_body(body)}</div></details>')
+            return (
+                f'<details class="card plan" id="report-plan"><summary>{icon}{title[2:]} '
+                f'<small>{label("plan-" + status[1])}</small></summary>'
+                f'<div class="plan-body">{plan_body(body)}</div></details>'
+            )
 
         # Older plans mix public steps with private notes outside the report table.
         legacy = tables(path)
@@ -144,9 +164,11 @@ def render_plan(path, label):
         raise ValueError("Report plan must contain steps from one numbered plan")
     if steps:
         items = "".join(f"<li>{escape(step)}</li>" for _, step in steps)
-        return (f'<details class="card plan" id="report-plan"><summary>Plan v{steps[0][0]}</summary>'
-                f'<div class="plan-body"><ol class="items">{items}</ol></div></details>')
-    return f'<section class="card"><h2>{label("plan")}</h2><p class="empty">{label("empty-plan")}</p></section>'
+        return (
+            f'<details class="card plan" id="report-plan"><summary>{icon}Plan v{steps[0][0]}</summary>'
+            f'<div class="plan-body"><ol class="items">{items}</ol></div></details>'
+        )
+    return f'<section class="card"><h2>{icon}{label("plan")}</h2><p class="empty">{label("empty-plan")}</p></section>'
 
 
 def render(task):
@@ -173,7 +195,7 @@ def render(task):
         )
         content = f'<ol class="events" reversed>{items}</ol>' if items else f'<p class="empty">{label("empty-" + kind)}</p>'
 
-        return f'<section class="card"><h2>{label(kind)}</h2>{content}</section>'
+        return f'<section class="card"><h2>{section_icon(kind)}{label(kind)}</h2>{content}</section>'
 
     current_stage = next(
         (n for n, state in states.items() if state in ("active", "waiting", "blocked")),
@@ -208,7 +230,6 @@ def render(task):
         )
 
     stage_list = "".join(stage_item(n) for n in range(1, 11))
-    complete = sum(s == "done" for s in states.values())
     plan_html = render_plan(task / "plan.md", label)
 
     rider = (ASSETS / "wings.svg").read_text(encoding="utf-8")
@@ -217,12 +238,11 @@ def render(task):
 <html lang="{escape(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>{escape(info["Title"])} · Husarz</title><style>{css}</style></head>
 <body><main class="layout"><aside class="rail"><div class="brand">{rider}<span>Husarz</span></div>
-<div class="rail-heading"><h2>{label("workflow")}</h2><p class="count">{complete}/10 {label("done-count")}</p></div>
-<progress value="{complete}" max="10" aria-label="{label("done-count")}"></progress><ol class="stages" tabindex="0">{stage_list}</ol>
+<h2 class="rail-heading">{section_icon("workflow")}{label("workflow")}</h2>
+<ol class="stages" tabindex="0">{stage_list}</ol>
 </aside><div class="content" tabindex="0"><header class="summary" aria-labelledby="report-title">
-<div><p class="eyebrow">{label("report")}</p>
-<h1 id="report-title">{escape(info["Title"])}</h1><p class="subtitle">{escape(info.get("Goal", ""))}</p></div>
-<section class="next-action"><h2>{label("next")}</h2><p>{escape(info["Next"])}</p></section></header>
+<p class="eyebrow">{section_icon("report")}{label("report")}</p>
+<h1 id="report-title">{escape(info["Title"])}</h1><p class="subtitle">{escape(info.get("Goal", ""))}</p></header>
 {plan_html}{event_card("decision")}{event_card("change")}{event_card("accepted-risk")}
 </div></main>'''
     # The generated page and the tiny revision signal survive agent restarts.
