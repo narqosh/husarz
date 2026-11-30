@@ -203,6 +203,17 @@ h2 { font-size: clamp(1.12rem, 2vw, 1.4rem); letter-spacing: -.035em; line-heigh
 .plan-body h3:first-child { margin-top: 0; }
 .plan-body p { white-space: pre-wrap; }
 .plan-body p + p { margin-top: 8px; }
+.plan-tldr {
+  --tldr-accent: #80b4ff;
+  padding: clamp(14px, 2vw, 22px);
+  border-inline-start: 4px solid var(--tldr-accent);
+  border-radius: 8px;
+  background: #182f52;
+}
+.plan-tldr h3 { color: var(--tldr-accent); font-size: 1.05rem; }
+.plan-tldr .section-icon { stroke: currentColor; }
+.plan-tldr .items li::marker { color: var(--tldr-accent); }
+.plan-tldr p, .plan-tldr .items { font-size: 1rem; }
 .source-note {
   display: block;
   font-size: .75rem;

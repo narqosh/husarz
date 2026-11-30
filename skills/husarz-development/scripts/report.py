@@ -179,10 +179,17 @@ def report_prose(value):
 
 def plan_body(markdown):
     blocks = []
+    in_summary = False
     for block in re.split(r"\n[ \t]*\n+", markdown.strip()):
         heading = re.fullmatch(r"## (.+)", block)
         if heading:
-            blocks.append(f'<h3>{section_icon("plan-section")}{inline_text(heading[1])}</h3>')
+            if in_summary:
+                blocks.append("</section>")
+            in_summary = heading[1] == "TL;DR"
+            if in_summary:
+                blocks.append('<section class="plan-tldr">')
+            title = "TL;DR" if in_summary else inline_text(heading[1])
+            blocks.append(f'<h3>{section_icon("plan-section")}{title}</h3>')
             continue
 
         lines = block.splitlines()
@@ -194,6 +201,8 @@ def plan_body(markdown):
             blocks.append(f'<{tag} class="items">{items_html}</{tag}>')
         elif block:
             blocks.append(f"<p>{report_prose(block)}</p>")
+    if in_summary:
+        blocks.append("</section>")
     return "".join(blocks)
 
 

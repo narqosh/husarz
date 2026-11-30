@@ -112,7 +112,7 @@ Husarz odczytuje zapis, porównuje go z bieżącą gałęzią, commitem i plikam
 
 Przy rozpoczęciu zadania raport otwiera się raz w domyślnej przeglądarce systemu. W czacie pojawia się odnośnik do lokalnego `report.html`, dostępny również przy wznowieniu i gdy przeglądarka nie może się otworzyć. Strona pokazuje stan każdego z dziesięciu etapów i pełny aktualny plan. Przy decyzjach, zmianach zakresu i jawnie przyjętych ryzykach widoczny jest etap, na którym je odnotowano.
 
-Numer i stan akceptacji planu są widoczne w nagłówku zwijanej sekcji na głównej stronie. Sekcja zaczyna zwinięta i zachowuje stan przy automatycznym odświeżeniu. Raport odczytuje pełny plan oraz przeznaczone do publikacji tabele z dziennika. Te treści są zapisywane w języku zadania.
+Każdy plan zaczyna się od TL;DR z celem, proponowaną zmianą i oczekiwanym wynikiem. Po rozwinięciu planu w raporcie TL;DR pojawia się jako jego pierwsza sekcja. Numer i stan akceptacji planu są widoczne w nagłówku zwijanej sekcji na głównej stronie. Sekcja zaczyna zwinięta i zachowuje stan przy automatycznym odświeżeniu. Raport odczytuje pełny plan oraz przeznaczone do publikacji tabele z dziennika. Te treści są zapisywane w języku zadania.
 
 Husarz aktualizuje raport przy każdym zapisie postępu. Otwarta karta przeglądarki sprawdza lokalny plik `report-version.js` co około 2,5 sekundy. Oba wygenerowane pliki powinny leżeć w tym samym katalogu. Do generowania wystarcza Python 3. Do oglądania wystarcza przeglądarka. Raport działa bez serwera i połączenia z siecią. Przy wznowieniu starszego zadania Husarz uzupełnia tabele na podstawie zapisanego przebiegu.
 

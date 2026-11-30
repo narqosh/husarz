@@ -44,7 +44,7 @@ During requirements, planning, risk assessment, and plan approval, use the clien
 
 ### Present each plan for approval
 
-Number plans `Plan v1`, `Plan v2`, and so on in every language and surface. For each approval request, including after feedback or a resume, present the current plan in chat under its exact title. Use [the canonical plan](assets/plan.md) as the source for both the chat and the browser report. Show the steps, acceptance criteria, risks, and open decisions, with these three distinct sections in the task language:
+Number plans `Plan v1`, `Plan v2`, and so on in every language and surface. For each approval request, including after feedback or a resume, present the current plan in chat under its exact title. Use [the canonical plan](assets/plan.md) as the source for both the chat and the browser report. Start every plan with `## TL;DR`. In a few short sentences or bullets, explain the goal, the proposed change, and the expected outcome. Mention a material risk or decision if it affects approval. Update the summary whenever the plan changes. Show the steps, acceptance criteria, risks, and open decisions, with these three distinct sections in the task language:
 
 - **User requirements.** State what the user asked for or explicitly decided.
 - **Verified repository findings.** State what Husarz checked and cite the file and line or named symbol for each finding. Use an equally specific source for evidence from version history or a check result.

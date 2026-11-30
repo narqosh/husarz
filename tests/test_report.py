@@ -146,6 +146,24 @@ class ReportTest(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assertIn(expected, page)
 
+    def test_expanded_plan_starts_with_summary(self):
+        plan = (SKILL / "assets/plan.md").read_text().replace(
+            "## TL;DR", "## TL;DR\n\n- Export `orders.csv`.\n- Keep <filters>."
+        )
+        self.plan.write_text(plan)
+        report.build(self.task)
+        page = self.page()
+        _, details = page.split('<details class="card plan" id="report-plan">')
+        plan_body = details.split("</summary>", 1)[1].split("</details>", 1)[0]
+        self.assertTrue(plan_body.startswith(
+            f'<div class="plan-body"><section class="plan-tldr"><h3>{report.section_icon("plan-section")}TL;DR</h3>'
+        ))
+        summary, remaining = plan_body.split("</section>", 1)
+        self.assertIn("User requirements</h3>", remaining)
+        self.assertIn("<li>Export <code>orders.csv</code>.</li>", summary)
+        self.assertIn("<li>Keep &lt;filters&gt;.</li>", summary)
+        self.assertEqual(page.count("TL;DR"), 1)
+
     def test_revision_signal_changes_only_for_public_changes(self):
         report.build(self.task)
         signal = self.task / "report-version.js"
