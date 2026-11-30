@@ -38,7 +38,6 @@ ICON_PATHS = {
     "report": "M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6",
     "workflow": "M4 4h5v5H4z M15 15h5v5h-5z M6.5 9v8.5H15",
     "plan": "M4 6l1.5 1.5L9 4 M12 6h8 M4 13l1.5 1.5L9 11 M12 13h8 M5 20h3 M12 20h8",
-    "brief": "M4 5h16v14H4z M7 9h10 M7 12h10 M7 15h6",
     "requirements": "M8 5H5v16h14V5h-3 M9 3h6v4H9z M8 11h8 M8 15h6",
     "findings": "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0z M15 15l6 6",
     "assumptions": "M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8z M9 20h6 M11 22h2",
@@ -193,18 +192,15 @@ PLAN_HEADINGS = (
 
 
 def plan_section_header(title):
-    section_class = "plan-section"
     if title == "TL;DR":
-        section_class += " plan-tldr"
-        icon = "brief"
-    else:
-        icon = "plan-section"
-        for key, pattern in PLAN_HEADINGS:
-            if re.search(pattern, title, re.I):
-                icon = key
-                break
+        return '<section class="plan-section plan-tldr"><h3>TL;DR</h3>'
 
-    return f'<section class="{section_class}"><h3>{section_icon(icon)}{inline_text(title)}</h3>'
+    icon = "plan-section"
+    for key, pattern in PLAN_HEADINGS:
+        if re.search(pattern, title, re.I):
+            icon = key
+            break
+    return f'<section class="plan-section"><h3>{section_icon(icon)}{inline_text(title)}</h3>'
 
 
 def plan_body(markdown):
@@ -239,6 +235,13 @@ def plan_body(markdown):
 
 def render_plan(path, label):
     icon = section_icon("plan")
+
+    def details(heading, body):
+        return (
+            f'<details class="card plan" id="report-plan"><summary><h2>{icon}{heading}</h2></summary>'
+            f'<div class="plan-body">{body}</div></details>'
+        )
+
     legacy = {}
     if path.is_file():
         title, _, rest = path.read_text(encoding="utf-8").lstrip().partition("\n")
@@ -248,11 +251,9 @@ def render_plan(path, label):
         if status:
             if not numbered:
                 raise ValueError("plan.md must start with '# Plan vN'")
-            return (
-                f'<details class="card plan" id="report-plan"><summary>{icon}{title[2:]} '
-                f'<small>{label("plan-" + status[1])}</small></summary>'
-                f'<div class="plan-body">{plan_body(body)}</div></details>'
-            )
+
+            heading = f'{title[2:]} <small>{label("plan-" + status[1])}</small>'
+            return details(heading, plan_body(body))
 
         # Older plans mix public steps with private notes outside the report table.
         legacy = tables(path)
@@ -265,10 +266,8 @@ def render_plan(path, label):
         raise ValueError("Report plan must contain steps from one numbered plan")
     if steps:
         items = "".join(f"<li>{report_prose(step)}</li>" for _, step in steps)
-        return (
-            f'<details class="card plan" id="report-plan"><summary>{icon}Plan v{steps[0][0]}</summary>'
-            f'<div class="plan-body"><ol class="items">{items}</ol></div></details>'
-        )
+        return details(f"Plan v{steps[0][0]}", f'<ol class="items">{items}</ol>')
+
     return f'<section class="card"><h2>{icon}{label("plan")}</h2><p class="empty">{label("empty-plan")}</p></section>'
 
 
@@ -291,12 +290,13 @@ def render(task):
     def event_card(kind):
         entries = list(enumerate(events[kind], start=1))
         items = "".join(
-            f'<li><small>#{number} · {label("stage" + str(n))}</small><p>{report_prose(summary)}</p></li>'
+            f'<li><small><span class="event-number">#{number}</span> · {label("stage" + str(n))}</small>'
+            f'<p>{report_prose(summary)}</p></li>'
             for number, (n, summary) in reversed(entries)
         )
         content = f'<ol class="events" reversed>{items}</ol>' if items else f'<p class="empty">{label("empty-" + kind)}</p>'
 
-        return f'<section class="card"><h2>{section_icon(kind)}{label(kind)}</h2>{content}</section>'
+        return f'<section class="card" data-event="{kind}"><h2>{section_icon(kind)}{label(kind)}</h2>{content}</section>'
 
     current_stage = next(
         (n for n, state in states.items() if state in ("active", "waiting", "blocked")),
@@ -339,14 +339,14 @@ def render(task):
     body = f'''<!doctype html>
 <html lang="{escape(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>{escape(tab_title)} · Husarz</title><style>{css}</style></head>
-<body><main class="layout"><aside class="rail"><div class="brand">{rider}<span>Husarz</span></div>
-<h2 class="rail-heading">{section_icon("workflow")}{label("workflow")}</h2>
+<body><div class="layout"><aside class="rail" aria-labelledby="workflow-title"><div class="brand">{rider}<span>Husarz</span></div>
+<h2 class="rail-heading" id="workflow-title">{section_icon("workflow")}{label("workflow")}</h2>
 <ol class="stages" tabindex="0">{stage_list}</ol>
-</aside><div class="content" tabindex="0"><header class="summary" aria-labelledby="report-title">
+</aside><main class="content" tabindex="0" aria-labelledby="report-title"><header class="summary">
 <p class="eyebrow">{section_icon("report")}{label("report")}</p>
 <h1 id="report-title">{inline_text(info["Title"])}</h1><p class="subtitle">{report_prose(info.get("Goal", ""))}</p></header>
 {plan_html}{event_card("decision")}{event_card("change")}{event_card("accepted-risk")}
-</div></main>'''
+</main></div>'''
     # The generated page and the tiny revision signal survive agent restarts.
     script = (ASSETS / "refresh.js").read_text(encoding="utf-8")
     version = hashlib.sha256((body + script).encode()).hexdigest()

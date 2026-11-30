@@ -46,7 +46,7 @@ class ReportTest(unittest.TestCase):
                 )
                 report.build(self.task)
                 self.assertIn("Choose A | B &lt;example&gt;", self.page())
-                self.assertIn(f'<summary>{report.section_icon("plan")}Plan v2</summary>', self.page())
+                self.assertIn(f'<summary><h2>{report.section_icon("plan")}Plan v2</h2></summary>', self.page())
                 self.assertIn("Verify <code>export()</code>.", self.page())
                 self.assertNotIn("Inspect current behavior", self.page())
                 self.assertNotIn("private-branch", self.page())
@@ -65,7 +65,7 @@ class ReportTest(unittest.TestCase):
         page = self.page()
         self.assertIn('<html lang="pl">', page)
         self.assertIn(
-            f'<details class="card plan" id="report-plan"><summary>{report.section_icon("plan")}'
+            f'<details class="card plan" id="report-plan"><summary><h2>{report.section_icon("plan")}'
             'Plan v5 <small>Zaakceptowany</small>',
             page,
         )
@@ -156,7 +156,7 @@ class ReportTest(unittest.TestCase):
         _, details = page.split('<details class="card plan" id="report-plan">')
         plan_body = details.split("</summary>", 1)[1].split("</details>", 1)[0]
         self.assertTrue(plan_body.startswith(
-            f'<div class="plan-body"><section class="plan-section plan-tldr"><h3>{report.section_icon("brief")}TL;DR</h3>'
+            '<div class="plan-body"><section class="plan-section plan-tldr"><h3>TL;DR</h3>'
         ))
         summary, remaining = plan_body.split("</section>", 1)
         self.assertNotIn("plan-tldr", remaining)
@@ -180,14 +180,14 @@ class ReportTest(unittest.TestCase):
         self.plan.write_text(plan)
         report.build(self.task)
         self.assertNotEqual(signal.read_text(), before)
-        self.assertIn("Plan v1 <small>Awaiting approval</small></summary>", self.page())
+        self.assertIn("Plan v1 <small>Awaiting approval</small></h2></summary>", self.page())
 
         before = signal.read_text()
         plan = plan.replace("Plan v1", "Plan v2").replace("Keep the current filters.", "Export all orders.")
         self.plan.write_text(plan)
         report.build(self.task)
         self.assertNotEqual(signal.read_text(), before)
-        self.assertIn("Plan v2 <small>Awaiting approval</small></summary>", self.page())
+        self.assertIn("Plan v2 <small>Awaiting approval</small></h2></summary>", self.page())
         self.assertIn("Export all orders.", self.page())
         self.assertNotIn("Keep the current filters.", self.page())
 
