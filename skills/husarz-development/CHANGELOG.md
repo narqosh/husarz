@@ -4,6 +4,8 @@
 
 Planned first release: `0.1.0`.
 
+- Require an explicit developer choice before taking on maintenance of a dependency fork, vendored source, or another release package.
+
 - Ten-stage development workflow with plan approval, .NET skills, testing, and independent review.
 - Kukuczka handles discovery, Kubica implements, and Kopernik reviews. The lead selects the model and reasoning effort for each assignment.
 - The English technical journal preserves the task language, approved plan version, decisions, and next action across chats.
