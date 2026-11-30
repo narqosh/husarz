@@ -72,7 +72,7 @@ class ReportTest(unittest.TestCase):
         for content in (
             f'<h3>{report.section_icon("plan-section")}Wymagania użytkownika</h3>',
             "Zachowaj Łódź i znaki &lt; &gt; &amp;.",
-            "Źródło: src/export.py:42.",
+            '<span class="source-note"><strong>Źródło:</strong> <code>src/export.py:42</code>.</span>',
             "Brak założeń.",
             '<ol class="items"><li>Zweryfikuj eksport.</li>',
             "Eksport działa.",
@@ -81,6 +81,39 @@ class ReportTest(unittest.TestCase):
             with self.subTest(content=content):
                 self.assertIn(content, page)
         self.assertNotIn("plan-status:", page)
+
+    def test_source_notes_keep_paths_symbols_and_line_numbers_together(self):
+        self.plan.write_text(
+            "# Plan v1\n\n<!-- plan-status: draft -->\n\n"
+            "- Generator pobiera kroki. Źródło: skills/husarz-development/scripts/report.py, "
+            "`read_task` (wiersz 98) i render (wiersz 159). Kolejne zdanie.\n"
+            "- Źródła: skills/husarz-development/SKILL.md, wiersze 45 i 76–77."
+        )
+        self.progress.write_text(
+            self.progress.read_text()
+            + "| 1 | decision | Keep `Source: example.py`. Source: `a & b.py`, lines 1–3. |\n"
+        )
+
+        report.build(self.task)
+        page = self.page()
+
+        self.assertIn(
+            'Generator pobiera kroki. <span class="source-note"><strong>Źródło:</strong> '
+            '<code>skills/husarz-development/scripts/report.py</code>, '
+            '<code>read_task</code> (<span class="source-lines">wiersz 98</span>) i '
+            '<code>render</code> (<span class="source-lines">wiersz 159</span>).</span> Kolejne zdanie.',
+            page,
+        )
+        self.assertIn(
+            '<code>skills/husarz-development/SKILL.md</code>, '
+            '<span class="source-lines">wiersze 45 i 76–77</span>',
+            page,
+        )
+        self.assertIn(
+            'Keep <code>Source: example.py</code>. <span class="source-note"><strong>Source:</strong> '
+            '<code>a &amp; b.py</code>, <span class="source-lines">lines 1–3</span>.</span>',
+            page,
+        )
 
     def test_report_styles_names_and_code_in_public_text(self):
         self.progress.write_text(

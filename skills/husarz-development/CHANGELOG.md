@@ -12,5 +12,7 @@ Planned first release: `0.1.0`.
 - Decisions, scope and plan changes, and accepted risks each appear as individual tiles labeled with their stage.
 - The stage list fills the left edge of the window, or the top of a phone screen. The report logo appears above the stage heading. The list scrolls to the current stage and to the bottom when the task finishes. The scrollable report opens with one summary card containing the task title and goal.
 - When the reader allows motion, a small ring pulses around the active stage number. Public report text supports inline code and bold names, including automatic code styling for recognizable identifiers in existing records.
+- Inline code in reports uses light blue text on a navy background with a thin blue border.
+- Reports display Polish and English source citations beneath the finding, with distinct file paths, symbols, and line references.
 - The report logo pairs a white rider with a light, letter-spaced uppercase Husarz wordmark underlined in red.
 - When the lead chat exceeds 60% context usage, Husarz finishes outstanding operations, saves a checkpoint, and resumes in a fresh chat in the same checkout.

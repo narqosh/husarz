@@ -16,9 +16,10 @@ body { margin: 0; }
 h1, h2, h3, p, ol, ul { margin: 0; }
 code {
   padding: .08em .3em;
+  border: 1px solid #56849e;
   border-radius: .25em;
-  background: var(--paper);
-  color: #ffd1d3;
+  background: #233f54;
+  color: #a6e8ff;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: .92em;
   letter-spacing: normal;
@@ -202,6 +203,21 @@ h2 { font-size: clamp(1.12rem, 2vw, 1.4rem); letter-spacing: -.035em; line-heigh
 .plan-body h3:first-child { margin-top: 0; }
 .plan-body p { white-space: pre-wrap; }
 .plan-body p + p { margin-top: 8px; }
+.source-note {
+  display: block;
+  font-size: .75rem;
+  margin-block: .4em;
+  padding-inline-start: .75em;
+  border-inline-start: 2px solid #56849e;
+  color: var(--muted);
+}
+.source-note code { font-size: inherit; }
+.source-lines {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
 .items { padding-left: 1.55rem; }
 .items li { padding: 4px 0 4px 4px; }
 .items li::marker { color: var(--red); font-weight: 700; }

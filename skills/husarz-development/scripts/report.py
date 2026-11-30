@@ -17,7 +17,22 @@ STATES = ("pending", "active", "waiting", "blocked", "done", "skipped")
 EVENTS = ("decision", "change", "accepted-risk")
 
 INLINE_MARKUP = r"(?<!`)`([^`\n]+)`(?!`)|(?<!\*)\*\*([^*\n]+)\*\*(?!\*)"
-INLINE_TOKEN = re.compile(INLINE_MARKUP + r"|\b[^\W\d]\w*(?:\.[^\W\d]\w*)*(?:\(\))?")
+WORD = r"\b[^\W\d]\w*(?:\.[^\W\d]\w*)*(?:\(\))?"
+INLINE_TOKEN = re.compile(INLINE_MARKUP + "|" + WORD)
+
+# Skip explicit markup when looking for a source label or the end of its sentence.
+SOURCE_NOTE = re.compile(
+    INLINE_MARKUP + r"|(?:^|(?<=[.!?\n]))[ \t]*(?P<label>Źródł[oa]:|Sources?:)[ \t]+"
+    r"(?P<body>(?:`[^`\n]+`|\*\*[^*\n]+\*\*|[^.!?`\n]|[.!?](?=\S))+[.!?]?)"
+)
+LINE_LABEL = r"(?:wiersz(?:e|u|ach)?|lines?)"
+LINE_RANGE = r"\d+(?:[-–]\d+)?"
+FILE_REFERENCE = rf"(?:(?:[A-Za-z]:)?[/\\])?(?:[\w.-]+[/\\])*[\w-]+(?:\.[\w-]+)+(?::{LINE_RANGE})?"
+SOURCE_TOKEN = re.compile(
+    rf"{INLINE_MARKUP}|(?P<reference>{WORD}(?=[ \t]+\({LINE_LABEL}[ \t]+\d)|{FILE_REFERENCE})"
+    rf"|(?P<location>\b{LINE_LABEL}[ \t]+{LINE_RANGE}(?:(?:,[ \t]*|[ \t]+(?:i|and)[ \t]+){LINE_RANGE})*)"
+    rf"|{WORD}"
+)
 
 ICON_PATHS = {
     "report": "M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6",
@@ -119,18 +134,21 @@ def read_task(task):
     return info, states, events, fields(progress, "labels")
 
 
-def inline_text(value):
+def inline_text(value, tokens=INLINE_TOKEN):
     def format_token(match):
-        code, name = match.groups()
+        code, name = match[1], match[2]
         if code is not None:
             return f"<code>{code}</code>"
         if name is not None:
             return f"<strong>{name}</strong>"
+        if match.lastgroup == "location":
+            return f'<span class="source-lines">{match[0]}</span>'
 
         # Older records contain bare symbols. Leave ambiguous words to the author.
         word = match[0]
         if (
-            word in {"true", "false", "null", "bool"}
+            match.lastgroup == "reference"
+            or word in {"true", "false", "null", "bool"}
             or "_" in word
             or word.endswith("()")
             or (len(word) > 1 and word.isupper())
@@ -139,7 +157,24 @@ def inline_text(value):
             return f"<code>{word}</code>"
         return word
 
-    return INLINE_TOKEN.sub(format_token, escape(value))
+    return tokens.sub(format_token, escape(value))
+
+
+def report_prose(value):
+    parts = []
+    end = 0
+
+    for note in SOURCE_NOTE.finditer(value):
+        if note["label"] is None:
+            continue
+
+        parts.append(inline_text(value[end:note.start("label")]))
+        reference = inline_text(note["body"], SOURCE_TOKEN)
+        parts.append(f'<span class="source-note"><strong>{note["label"]}</strong> {reference}</span>')
+        end = note.end()
+
+    parts.append(inline_text(value[end:]))
+    return "".join(parts)
 
 
 def plan_body(markdown):
@@ -155,10 +190,10 @@ def plan_body(markdown):
         ordered = [re.fullmatch(r"[1-9][0-9]*\. (.+)", line) for line in lines]
         if lines and (all(unordered) or all(ordered)):
             tag, items = ("ul", unordered) if all(unordered) else ("ol", ordered)
-            items_html = "".join(f"<li>{inline_text(item[1])}</li>" for item in items)
+            items_html = "".join(f"<li>{report_prose(item[1])}</li>" for item in items)
             blocks.append(f'<{tag} class="items">{items_html}</{tag}>')
         elif block:
-            blocks.append(f"<p>{inline_text(block)}</p>")
+            blocks.append(f"<p>{report_prose(block)}</p>")
     return "".join(blocks)
 
 
@@ -189,7 +224,7 @@ def render_plan(path, label):
     if len(revisions) > 1 or any(not re.fullmatch(r"[1-9][0-9]*", rev) or not step for rev, step in steps):
         raise ValueError("Report plan must contain steps from one numbered plan")
     if steps:
-        items = "".join(f"<li>{inline_text(step)}</li>" for _, step in steps)
+        items = "".join(f"<li>{report_prose(step)}</li>" for _, step in steps)
         return (
             f'<details class="card plan" id="report-plan"><summary>{icon}Plan v{steps[0][0]}</summary>'
             f'<div class="plan-body"><ol class="items">{items}</ol></div></details>'
@@ -216,7 +251,7 @@ def render(task):
     def event_card(kind):
         entries = list(enumerate(events[kind], start=1))
         items = "".join(
-            f'<li><small>#{number} · {label("stage" + str(n))}</small><p>{inline_text(summary)}</p></li>'
+            f'<li><small>#{number} · {label("stage" + str(n))}</small><p>{report_prose(summary)}</p></li>'
             for number, (n, summary) in reversed(entries)
         )
         content = f'<ol class="events" reversed>{items}</ol>' if items else f'<p class="empty">{label("empty-" + kind)}</p>'
@@ -269,7 +304,7 @@ def render(task):
 <ol class="stages" tabindex="0">{stage_list}</ol>
 </aside><div class="content" tabindex="0"><header class="summary" aria-labelledby="report-title">
 <p class="eyebrow">{section_icon("report")}{label("report")}</p>
-<h1 id="report-title">{inline_text(info["Title"])}</h1><p class="subtitle">{inline_text(info.get("Goal", ""))}</p></header>
+<h1 id="report-title">{inline_text(info["Title"])}</h1><p class="subtitle">{report_prose(info.get("Goal", ""))}</p></header>
 {plan_html}{event_card("decision")}{event_card("change")}{event_card("accepted-risk")}
 </div></main>'''
     # The generated page and the tiny revision signal survive agent restarts.

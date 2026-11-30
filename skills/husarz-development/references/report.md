@@ -4,6 +4,8 @@ Keep the technical journal in English. The browser report reads the journal's pu
 
 In the plan, report title, goal, and event summaries, use single backticks for exact code references, paths, types, literals, and error messages. Use double asterisks for proper names such as products and projects. For example, write “The **Common** library calls `SmbClientWrapper.Connect` and returns `false`.” Mark names explicitly when writing new records. The renderer also recognizes common identifier patterns in older prose.
 
+Put a file citation in its own sentence after the finding. For example, write “The report reads the task journal. Source: `scripts/report.py`, `read_task` (line 98).” English `Source:` and Polish `Źródło:` introduce a separate note in the HTML report. Keep each line number beside the symbol it identifies.
+
 ## progress.md
 
 - `Report overview` uses the exact columns `Key` and `Value`. Set `Language` to a language tag such as `pl` or `en`; fill `Title`, `Goal`, `Current`, and `Next` with concise public text. The HTML summary displays the title and goal. Say when work is waiting for a user decision or verification. At completion, record what was verified and any remaining limitation.
