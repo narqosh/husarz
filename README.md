@@ -1,26 +1,28 @@
 # Husarz
 
-Husarz prowadzi zadania programistyczne w Codexie. Praca zaczyna się od wymagań, a implementacja od zatwierdzenia planu. Główny agent dobiera subagentów, koordynuje implementację, testy i niezależne review, a postęp zapisuje w repozytorium projektu. Skill `$husarz-development` jest dostępny we wszystkich lokalnych projektach po jednej instalacji.
+Husarz prowadzi zadania programistyczne w Codexie od ustalenia wymagań po weryfikację zmian. Główny agent przedstawia plan do akceptacji, zleca implementację i testy, a następnie koordynuje dwa niezależne przeglądy zmian. Postęp zapisuje w lokalnej kopii repozytorium projektu.
 
 ## Pierwsze zadanie
 
-Zadanie rozpoczyna się w czacie Codexa otwartym dla repozytorium, w którym mają powstać zmiany. Przykładowe polecenie dotyczy eksportu zamówień.
+Po instalacji zadanie rozpoczyna się w nowym czacie Codexa otwartym w repozytorium projektu. W poniższym przykładzie celem jest eksport zamówień.
 
 ```text
 $husarz-development Dodaj eksport zamówień do CSV. Eksport ma uwzględniać aktywne filtry i zachowywać kolejność kolumn z tabeli.
 ```
 
-Po sprawdzeniu obecnego zachowania Husarz przedstawia w czacie `Plan v1` z krokami, kryteriami odbioru, ryzykami oraz trzema osobnymi częściami. Są to wymagania użytkownika, zweryfikowane ustalenia z konkretnymi źródłami i założenia do skorygowania przed akceptacją. Uwagi zmieniające plan prowadzą do przedstawienia `Plan v2` na tych samych zasadach. Wyraźna akceptacja, np. **„Akceptuję Plan v1”**, uruchamia implementację. Zmiana uzgodnionego zachowania, zakresu, kryteriów odbioru lub zaakceptowanego ryzyka wymaga zatwierdzenia następnej wersji.
+Po sprawdzeniu obecnego zachowania Husarz przedstawia w czacie pełny `Plan v1`. Plan zaczyna się od krótkiego podsumowania (TL;DR). Osobno wymienia wymagania użytkownika, ustalenia ze wskazaniem źródeł oraz założenia, które można skorygować. Określa też kroki, sposób ich weryfikacji, kryteria odbioru i ryzyka.
+
+Wyraźna akceptacja bieżącej wersji, np. **„Akceptuję Plan v1”**, pozwala rozpocząć implementację. Jeśli uwagi do pierwszej wersji wymagają zmiany planu, do akceptacji trafia `Plan v2`. Ponownego zatwierdzenia wymaga także późniejsza zmiana uzgodnionego zachowania, zakresu, kryteriów odbioru, zaakceptowanego ryzyka lub obowiązków związanych z utrzymaniem projektu.
 
 ## Język pracy
 
-Język pierwszego polecenia opisującego zadanie wyznacza język całej rozmowy. Przy poleceniu po polsku Husarz przedstawia plan, zadaje pytania i raportuje wyniki po polsku. Przy poleceniu po angielsku robi to po angielsku. Wybór zapisuje w dzienniku i zachowuje po wznowieniu. Można go zmienić na wyraźną prośbę.
+Język pierwszego polecenia opisującego zadanie wyznacza język rozmowy, planu i raportu. Wybór zapisuje się w dzienniku i zachowuje po wznowieniu zadania. Język można zmienić na wyraźną prośbę.
 
-Dokumentacja techniczna zadania i wymiana informacji między agentami odbywają się po angielsku. Ten sam plan jest zapisywany w pliku, przedstawiany do akceptacji w czacie i wyświetlany w raporcie w języku zadania.
+Plan w pliku, czacie i raporcie ma tę samą treść. Techniczne wpisy w dzienniku oraz wiadomości między agentami powstają po angielsku.
 
 ## Instalacja dla wszystkich projektów
 
-Potrzeba lokalnego repozytorium Git, Codexa z obsługą skilli i subagentów oraz narzędzi do zbudowania i przetestowania projektu docelowego. Instalację wykonuje się raz, **z głównego katalogu repozytorium Husarza**. Dowiązanie prowadzi do źródła skilla, dzięki czemu jego aktualizacje są dostępne we wszystkich projektach.
+Do pracy potrzebne są Git, Codex z obsługą skilli i subagentów, Python 3.9 lub nowszy oraz narzędzia do budowania i testowania projektu docelowego. Poniższe polecenia wykonuje się **w głównym katalogu repozytorium Husarza**. Dowiązania wskazują pliki w tej kopii repozytorium, więc po jej aktualizacji kolejne zadania korzystają z nowych instrukcji i profili.
 
 ```sh
 mkdir -p "$HOME/.agents/skills"
@@ -28,9 +30,9 @@ ln -s "$PWD/skills/husarz-development" "$HOME/.agents/skills/"
 readlink "$HOME/.agents/skills/husarz-development"
 ```
 
-Jeśli dowiązanie już istnieje, wystarczy ostatnie polecenie. Powinno wskazać katalog `skills/husarz-development` w tym repozytorium. Po instalacji skill `$husarz-development` jest dostępny w nowym czacie projektu docelowego.
+Jeśli dowiązanie już istnieje, do sprawdzenia instalacji wystarczy polecenie `readlink`. Wynik powinien wskazywać katalog `skills/husarz-development` w tym repozytorium.
 
-Profile czterech subagentów instaluje się z tego samego katalogu. W istniejącej instalacji dodawane są tylko brakujące dowiązania.
+Profile czterech subagentów instaluje się z tego samego katalogu. Pętla dodaje brakujące dowiązania i zgłasza uszkodzone.
 
 ```sh
 mkdir -p "$HOME/.codex/agents"
@@ -44,49 +46,51 @@ for profile in "$PWD"/agents/husarz_*.toml; do
 done
 ```
 
-Przy aktualizacji istniejącej instalacji powyższe polecenie dodaje profil Pudziana. Dowiązania Kubicy i Małysza wskazują już nowe role. Po aktualizacji usuwa się stare dowiązanie `~/.codex/agents/husarz_banach.toml`, jeśli prowadziło do tego repozytorium. W starszych instalacjach dotyczy to również dowiązań `husarz_robert_kubica.toml` i `husarz_kukuczka.toml`.
+Przy aktualizacji starszej instalacji ta sama pętla dodaje m.in. brakujący profil Pudziana. Profile Kubicy i Małysza są już aktualne, jeśli istniejące dowiązania wskazują pliki w tym repozytorium. Stare dowiązania `husarz_banach.toml`, `husarz_robert_kubica.toml` i `husarz_kukuczka.toml` można usunąć z `~/.codex/agents/` po sprawdzeniu, że prowadzą do tego repozytorium.
 
 ## Subagenci
 
-| Nazwa widoczna w rozmowie i raporcie | Zadania |
+| Nazwa w rozmowie i raporcie | Zadania |
 |---|---|
 | **Kubica** | Bada obecne zachowanie, zależności i pokrycie testami. |
-| **Pudzian** | Wdraża zaakceptowany plan, uruchamia testy i poprawia zgłoszone problemy. |
-| **Kopernik** | Niezależnie ocenia zmiany i sprawdza poprawki względem kryteriów akceptacji. |
-| **Małysz** | Ocenia te same zmiany, ze szczególnym uwzględnieniem regresji, ścieżek błędów i luk w testach. |
+| **Pudzian** | Wdraża zaakceptowany plan, uruchamia testy i usuwa zgłoszone błędy. |
+| **Kopernik** | Ocenia zmiany względem kryteriów odbioru i weryfikuje poprawki. |
+| **Małysz** | Niezależnie ocenia te same zmiany i poprawki. Szuka zwłaszcza regresji, problemów z obsługą błędów i luk w testach. |
 
-Husarz prowadzi rozmowę i dobiera model do zadania. W każdym języku do oznaczania subagentów używa się samych nazwisk.
+W każdym języku subagentów oznacza się tymi samymi nazwiskami.
 
 ## Przebieg zadania
 
-| Etap | Co robi Husarz |
+| Etap | Przebieg |
 |---|---|
-| 1. Wymagania | Ustala cel i kryteria odbioru. Tworzy lokalny dziennik zadania. |
-| 2. Analiza repozytorium | Śledzi istniejące zachowanie, zależności i testy. |
-| 3. Planowanie | Wiąże każdy element zakresu ze zmianą w kodzie i sposobem sprawdzenia. |
-| 4. Ryzyka | Analizuje możliwe awarie i wskazuje kwestie wymagające decyzji produktowej. |
-| 5. Akceptacja | Przedstawia `Plan vN` z wymaganiami, ustaleniami ze źródłami i założeniami do korekty. Czeka na akceptację tej wersji. |
-| 6. Implementacja | Zleca wykonawcy zmiany w zatwierdzonym zakresie. |
-| 7. Testowanie | Wykonawca buduje projekt, przygotowuje potrzebne testy i zapisuje wyniki uruchomionych sprawdzeń. |
-| 8. Review | Kopernik i Małysz równolegle oceniają tę samą wersję zmian. Po otrzymaniu obu opinii Husarz łączy powtarzające się uwagi i rozstrzyga rozbieżności na podstawie kodu i testów. Uwagę zgłoszoną przez jednego reviewera również rozpatruje. W raporcie zapisuje autorów uwagi, decyzję o poprawce i jej uzasadnienie. |
-| 9. Poprawki | Pudzian wdraża uzgodnione poprawki i ponawia testy. Obaj reviewerzy równolegle sprawdzają zmiany. |
-| 10. Zakończenie | Husarz porządkuje zmieniony kod. Jeśli wprowadzi poprawki formatowania, weryfikuje końcowe zmiany przed podsumowaniem wyników. |
+| 1. Wymagania | Ustalenie celu, ograniczeń i kryteriów odbioru. Utworzenie lokalnego dziennika zadania. |
+| 2. Analiza repozytorium | Sprawdzenie istniejącego zachowania, zależności i testów. |
+| 3. Planowanie | Powiązanie wymagań z proponowanymi zmianami i sposobem ich weryfikacji. |
+| 4. Analiza ryzyka | Określenie możliwych skutków błędów i wskazanie kwestii wymagających decyzji użytkownika. |
+| 5. Akceptacja | Przedstawienie pełnego planu w czacie. Implementacja wymaga wyraźnej akceptacji tej wersji. |
+| 6. Implementacja | Pudzian wprowadza zmiany w zatwierdzonym zakresie. |
+| 7. Testowanie | Pudzian przygotowuje potrzebne testy, buduje projekt i uruchamia odpowiednie sprawdzenia. Wskazuje, co zweryfikowano i co pozostało do sprawdzenia. |
+| 8. Niezależny przegląd | Kopernik i Małysz równolegle oceniają tę samą wersję zmian według tych samych kryteriów. Husarz porównuje obie opinie, łączy powtarzające się uwagi i rozstrzyga rozbieżności na podstawie kodu lub testów. W raporcie przypisuje każdą uwagę jej autorom i uzasadnia decyzję. |
+| 9. Poprawki | Jeśli potrzebne są poprawki, Pudzian je wprowadza i ponawia testy. Obaj recenzenci równolegle weryfikują zmiany. |
+| 10. Zakończenie | Końcowe formatowanie obejmuje zmieniony kod z wyłączeniem plików Markdown. Jeśli formatowanie zmieni kod, ponawia się budowanie projektu i odpowiednie sprawdzenia, a obaj recenzenci weryfikują końcowe zmiany. |
 
-## Modele i poziom rozumowania
+Przy zmianach w .NET obaj recenzenci sprawdzają, czy dostawca EF Core potrafi przetłumaczyć zapytanie LINQ odpowiadające nowemu lub zmienionemu zapytaniu SQL. W przypadku metryk opartych na statusach weryfikują również jawne, nazwane listy statusów w C# i agregację po stronie bazy danych.
 
-| Zadanie | Domyślny wybór |
+## Modele i poziomy rozumowania
+
+| Zadanie | Dobór modelu |
 |---|---|
-| Prowadzenie zadania, plan i ryzyka | Astra 6.2 `medium` |
-| Analiza repozytorium | Sol 6.2 `medium`. Luna 6 `low` wystarcza do wąskiego wyszukiwania. |
-| Implementacja i testy | Sol 6.2 `medium` przy lokalnej refaktoryzacji i innych rutynowych zmianach. Sol 6.2 `high` przy jasno określonej zmianie wymagającej obsługi starszych danych lub kilku ścieżek błędu. Przy zmianach mechanicznych Sol 6.2 `low`. |
-| Review — Kopernik | Astra 6.2 `medium` przy lokalnej refaktoryzacji i innych rutynowych zmianach. Astra 6.2 `high` przy zmianach zachowania widocznego dla użytkownika, kontraktu API lub operacji zapisu. Przy zmianach mechanicznych Sol 6.2 `low`. |
-| Review — Małysz | Sol 6.2 `xhigh` w każdej rundzie review, również przy weryfikacji poprawek. |
+| Prowadzenie zadania, plan i analiza ryzyka | Domyślnie Astra 6.2 na poziomie `medium`. |
+| Analiza repozytorium | Zwykle Sol 6.2 na poziomie `medium`. Do odszukania pojedynczej informacji wystarcza Luna 6 na poziomie `low`, a do analizy obejmującej kilka usług stosuje się model Astra 6.2 na poziomie `medium`. |
+| Implementacja i testy | Sol 6.2 na poziomie `medium` przy lokalnej refaktoryzacji i innych rutynowych zmianach. Poziom `high` stosuje się przy jasno określonej zmianie wymagającej obsługi starszych danych lub kilku ścieżek błędu, a `low` przy zmianach mechanicznych. |
+| Przegląd prowadzony przez Kopernika | Astra 6.2 na poziomie `medium` przy rutynowych zmianach lub `high` przy zmianach zachowania widocznego dla użytkownika, kontraktu API lub operacji zapisu. Przy zmianach mechanicznych stosuje się model Sol 6.2 na poziomie `low`. |
+| Przegląd prowadzony przez Małysza | Sol 6.2 na poziomie `xhigh` w każdej rundzie, również przy weryfikacji poprawek. Niedostępność tego ustawienia blokuje przegląd Małysza. |
 
-Przy trudnej logice lub poważnych skutkach błędu pierwszeństwo ma Astra 6.2 `high`, z wyjątkiem Małysza, który zawsze korzysta z Sol 6.2 `xhigh`. **Pułap dla wszystkich agentów to `xhigh`.** Dla pozostałych agentów Husarz wybiera ten poziom dla konkretnego pytania, które łączy wyjątkową trudność analizy z poważnymi skutkami błędu. Przykładem jest ustalenie, czy równoległe ponowienia po częściowym zapisie mogą dwukrotnie obciążyć klienta. Powód wyboru trafia do dziennika. Dozwolone poziomy to `low`, `medium`, `high` i `xhigh`.
+Poza przeglądami Małysza przy złożonej logice lub poważnych skutkach błędu zaleca się model Astra 6.2 na poziomie `high`. Najwyższy poziom, `xhigh`, rezerwuje się wówczas dla pytań, które są wyjątkowo trudne i dotyczą błędów o poważnych konsekwencjach. Przykładem jest ustalenie, czy równoległe ponowienia płatności po częściowym zapisie mogą dwukrotnie obciążyć klienta. Uzasadnienie wyboru zapisuje się w dzienniku.
 
 ## Zapis i wznowienie
 
-Dokumentacja powstaje w projekcie, w którym trwa zadanie. Każde zadanie ma osobny katalog z datą rozpoczęcia i krótką nazwą.
+Każde zadanie ma w projekcie własny katalog. Jego nazwa zawiera lokalną datę rozpoczęcia i krótki opis po angielsku. Poniżej pokazano podstawowe pliki zadania po utworzeniu planu i raportu.
 
 ```text
 .husarz/tasks/30-11-2026-order-export/
@@ -96,62 +100,69 @@ Dokumentacja powstaje w projekcie, w którym trwa zadanie. Każde zadanie ma oso
 └── report-version.js
 ```
 
-- **`progress.md`** powstaje na początku. Zawiera etap, stan Git, wersję skilla, decyzje, wyniki, pracę w toku i najbliższą czynność. [Wzór dziennika](skills/husarz-development/assets/progress.md)
-- **`plan.md`** powstaje przy planowaniu. Zawiera aktualny `Plan vN`, jego stan akceptacji oraz pełną treść przedstawianą użytkownikowi. [Wzór planu](skills/husarz-development/assets/plan.md)
+- **`progress.md`** powstaje na etapie ustalania wymagań. Zawiera m.in. bieżący etap, stan repozytorium, wersję skilla, decyzje, wyniki i następny krok. [Wzór dziennika](skills/husarz-development/assets/progress.md)
+- **`plan.md`** powstaje na etapie planowania. Zawiera aktualny `Plan vN`, status akceptacji oraz pełną treść planu przedstawianą użytkownikowi. [Wzór planu](skills/husarz-development/assets/plan.md)
 
-Husarz sprawdza wykluczenie `.husarz/tasks/` z Git przed pierwszym zapisem. W razie potrzeby dodaje regułę do lokalnego `.git/info/exclude`. Jeśli Git już śledzi dokumenty zadania, Husarz zgłasza konflikt. Plany i dzienniki pozostają w lokalnej kopii projektu.
+Przed pierwszym zapisem Husarz sprawdza, czy Git ignoruje pliki zadania. W razie potrzeby dodaje regułę `/.husarz/tasks/` do lokalnego pliku wykluczeń wskazanego przez `git rev-parse --git-path info/exclude`. Jeśli Git już śledzi dokumenty zadania, Husarz zgłasza konflikt.
 
-**Po przekroczeniu 60% okna kontekstu prowadzącego wznowienie następuje automatycznie.** Pomiar wykonuje się po zakończeniu operacji, również przy zapisie raportu. Pod uwagę bierze się ostatnie raportowane zajęcie okna modelu. Przy dokładnie 60% praca trwa w tym samym czacie.
+### Przekazanie do nowego czatu
 
-Po przekroczeniu progu kończy się rozpoczęte operacje i zapisuje checkpoint w `progress.md`. Nowy czat otwiera się w tej samej kopii roboczej i podejmuje zapisany krok. Identyfikator czatu zapisuje się przy checkpoincie. Oczekująca decyzja nadal wymaga odpowiedzi, a zaakceptowany plan zachowuje akceptację.
+Husarz sprawdza wykorzystanie okna kontekstu głównego agenta na początku zadania oraz po zakończonych operacjach, np. po edycji pliku lub wykonaniu testów. Jednorazowe uruchomienie generatora raportu w czacie z ustawioną zmienną `CODEX_THREAD_ID` również obejmuje ten pomiar. Procedurę przekazania uruchamia dopiero wynik **powyżej 60%** dostępnego okna kontekstu. Pierwsza kontrola uwzględnia ostatni dostępny pomiar. Kolejne wykrywają także przekroczenie progu między kontrolami, nawet jeśli w międzyczasie skompaktowano kontekst.
 
-Do automatycznego przejścia potrzebne są dane o kontekście prowadzącego i obsługa tworzenia czatów w danej kopii roboczej. W klientach wymagających wyraźnego polecenia można dodać do opisu zadania „Po przekroczeniu 60% kontekstu automatycznie wznawiaj to zadanie w nowym czacie”. Przy braku pomiaru kolejną próbę podejmuje się po następnej operacji. Jeśli klient nie może otworzyć czatu, w odpowiedzi pojawia się polecenie ręcznego wznowienia z checkpointu.
+Jeśli po przekroczeniu progu pozostała praca, Husarz zbiera wyniki rozpoczętych operacji i zapisuje w `progress.md` punkt wznowienia z identyfikatorem czatu źródłowego. Automatyczne przekazanie wymaga obsługi tworzenia czatów w tej samej kopii roboczej. Jeśli klient wymaga wyraźnej zgody, można jej udzielić w opisie zadania, np. „Po przekroczeniu 60% kontekstu automatycznie wznawiaj to zadanie w nowym czacie”.
 
-Przerwane zadanie można też wznowić w nowym czacie tego samego projektu, podając nazwę istniejącego katalogu.
+Nowy czat przejmuje zadanie od zapisanego kroku. Wcześniejsza akceptacja planu zachowuje ważność, a otwarte pytania nadal wymagają odpowiedzi. Jeśli utworzenie czatu jest niemożliwe, Husarz podaje instrukcję ręcznego wznowienia. Gdy brakuje pomiaru kontekstu, praca trwa w bieżącym czacie, a kolejny odczyt następuje po następnej operacji. [Procedura przekazania zadania](skills/husarz-development/references/context-handoff.md)
+
+### Wznowienie przerwanego zadania
+
+Przerwane zadanie można wznowić w nowym czacie tej samej kopii roboczej, podając nazwę istniejącego katalogu.
 
 ```text
 $husarz-development Wznów zadanie 30-11-2026-order-export.
 ```
 
-Husarz odczytuje zapis, porównuje go z bieżącą gałęzią, commitem i plikami, a następnie ustala pierwszy niedokończony krok. Przy samym tłumaczeniu lub dostosowaniu starszego planu do obecnego wzoru zachowuje się jego numer i wcześniejszą akceptację. Jeśli przerwa nastąpiła przed decyzją, plan przedstawia się ponownie. Jeśli brakuje wyniku testów, powtarza się odpowiednie sprawdzenie.
+Husarz sprawdza, który czat odpowiada za zadanie, jeśli wcześniej rozpoczęto jego przekazanie. Porównuje zapis w dzienniku z bieżącą gałęzią, rewizją i stanem plików. Powtarza sprawdzenia, których wyników brakuje lub których dane wejściowe się zmieniły. Plan oczekujący na akceptację przedstawia ponownie. Przy tłumaczeniu starszego planu lub dostosowaniu go do obecnego wzoru zachowuje się jego numer i wcześniejszą akceptację.
 
 ## Lokalny raport zadania
 
-Przy rozpoczęciu zadania raport otwiera się raz w domyślnej przeglądarce systemu. W czacie pojawia się odnośnik do lokalnego `report.html`, dostępny również przy wznowieniu i gdy przeglądarka nie może się otworzyć. Strona pokazuje stan każdego z dziesięciu etapów i pełny aktualny plan. Decyzje i zmiany mają wspólną numerację od najstarszego wpisu. W wynikach review widać wykryty problem, jego priorytet, stan oraz zweryfikowaną poprawkę lub powód pominięcia. Gdy rozwiązanie wymaga dużej zmiany albo przyjęcia istotnego ryzyka, przedstawia się opcje i czeka na decyzję użytkownika. Przy decyzjach, zmianach zakresu i jawnie przyjętych ryzykach widoczny jest etap, na którym je odnotowano.
+Na początku zadania Husarz zapisuje raport i próbuje otworzyć go w domyślnej przeglądarce. W czacie pojawia się odnośnik do lokalnego pliku `report.html`, nawet jeśli nie uda się otworzyć przeglądarki. Przy wznowieniu zadania odnośnik podaje się ponownie.
 
-Każdy plan zaczyna się od TL;DR z celem, proponowaną zmianą i oczekiwanym wynikiem. Po rozwinięciu planu w raporcie TL;DR pojawia się jako jego pierwsza sekcja. Numer i stan akceptacji planu są widoczne w nagłówku zwijanej sekcji na głównej stronie. Sekcja zaczyna zwinięta i zachowuje stan przy automatycznym odświeżeniu. Raport odczytuje pełny plan oraz przeznaczone do publikacji tabele z dziennika. Te treści są zapisywane w języku zadania.
+Raport pokazuje tytuł, cel i stan każdego z dziesięciu etapów. Gdy powstanie plan, w nagłówku zwiniętej sekcji widać jego numer i status akceptacji. Po rozwinięciu można przeczytać cały plan, począwszy od TL;DR. Odświeżenie strony zachowuje stan rozwinięcia.
 
-Husarz aktualizuje raport przy każdym zapisie postępu. Otwarta karta przeglądarki sprawdza lokalny plik `report-version.js` co około 2,5 sekundy. Oba wygenerowane pliki powinny leżeć w tym samym katalogu. Do generowania wystarcza Python 3. Do oglądania wystarcza przeglądarka. Raport działa bez serwera i połączenia z siecią. Przy wznowieniu starszego zadania Husarz uzupełnia tabele na podstawie zapisanego przebiegu.
+Decyzje i zmiany zakresu lub planu mają wspólną numerację chronologiczną. Przy każdej decyzji, zmianie i jawnie zaakceptowanym ryzyku widać etap, na którym je odnotowano. Sekcja przeglądu jest widoczna od początku. Zgłoszone uwagi są uporządkowane według priorytetu. Przy każdej widać jej stan i wynik, np. zweryfikowaną poprawkę lub powód pominięcia.
 
-Podczas ręcznej edycji plików Markdown można włączyć ciągłą aktualizację. Polecenie uruchamia się z katalogu projektu, podstawiając nazwę zadania:
+Przy każdym zapisie postępu Husarz uruchamia generator raportu. Widoczna karta przeglądarki sprawdza lokalny plik `report-version.js` co około 2,5 sekundy i odświeża stronę po wykryciu nowej wersji. Pliki `report.html` i `report-version.js` przechowuje się razem. Jeśli plan zawiera ilustrację PNG, jej plik również musi pozostać w tym katalogu. Raport działa bez serwera i bez połączenia z siecią. Przy wznowieniu starszego zadania brakujące tabele raportu uzupełnia się na podstawie zapisów w dzienniku. [Format raportu](skills/husarz-development/references/report.md)
+
+Podczas ręcznej edycji dziennika lub planu można włączyć ciągłe generowanie raportu. Poniższe polecenie uruchamia się z głównego katalogu projektu po podstawieniu nazwy zadania.
 
 ```sh
 python3 "$HOME/.agents/skills/husarz-development/scripts/report.py" --watch ".husarz/tasks/dd-mm-yyyy-task-name"
 ```
 
-## Decyzje podczas planowania
+## Decyzje użytkownika
 
-Jeśli plan zmienia architekturę, przed akceptacją pokazuje się, które komponenty się zmienią i jak będą współpracować. Prosty przepływ przedstawia się schematem tekstowym w Markdown, a gdy ważny jest układ kilku grup komponentów, można użyć podpisanej grafiki. Tę samą ilustrację widać w planie, czacie i lokalnym raporcie.
+Jeśli plan zmienia architekturę, przed akceptacją pokazuje się, które komponenty się zmienią i jak będą współpracować. Służy do tego schemat tekstowy lub podpisana ilustracja. Wybraną formę zachowuje się w pliku planu, czacie i raporcie.
 
-Na każdym etapie pytanie do użytkownika otwiera okno, które pozostaje na ekranie do czasu odpowiedzi. Dotyczy to również pytań otwartych przy weryfikacji wymagań oraz decyzji podczas review. Można wybrać opcję lub wpisać własną odpowiedź. W klientach bez odpowiedniego formularza pytanie pojawia się w czacie.
+Wybór wpływający na zakres, zachowanie produktu, kryteria odbioru lub akceptowane ryzyko rozstrzyga się przed zatwierdzeniem planu. Dotyczy to również nowych obowiązków, takich jak utrzymywanie własnej wersji zależności lub publikowanie dodatkowego pakietu. Jeśli taka potrzeba pojawi się podczas implementacji lub przeglądu, prace wymagające decyzji wstrzymuje się do czasu odpowiedzi.
 
-Wybór istotnie zmieniający zakres, zachowanie produktu, kryteria odbioru lub zaakceptowane ryzyko wymaga rozstrzygnięcia przed akceptacją planu. Zalecany wariant ma krótkie uzasadnienie. Przed zatwierdzeniem w czacie wyświetla się cały plan. Dopiero potem otwiera się okno wyboru między zatwierdzeniem tej wersji a prośbą o zmiany. Po zmianach ten sam przebieg dotyczy następnej wersji planu.
+Na każdym etapie pytania pojawiają się w formularzu klienta, a gdy formularz jest niedostępny, w czacie. Przy pytaniach z opcjami można wybrać wariant lub wpisać własną odpowiedź. Przy zatwierdzaniu planu najpierw przedstawia się w czacie pełną treść danej wersji. Następnie można ją zaakceptować albo zgłosić zmiany. Pytanie pozostaje otwarte do czasu odpowiedzi.
 
-Przełączenie sesji w natywny Plan mode zależy od klienta Codexa. Jeśli steruje nim użytkownik, tryb można wybrać przed planowaniem, np. poleceniem `/plan` w Codex CLI. W trybie ograniczającym zapis aktualizacja plików i raportu następuje po powrocie do trybu umożliwiającego edycję.
+Sposób włączenia trybu planowania zależy od klienta Codexa. Jeśli klient udostępnia wybór trybu użytkownikowi, tryb planowania można włączyć przed analizą wymagań. W trybie ograniczającym zapis aktualizacja plików i raportu następuje po przywróceniu możliwości edycji.
 
 ## Skille i narzędzia
 
-Repozytorium dostarcza skill sterujący `husarz-development`. Poszczególne etapy korzystają również ze skilli i narzędzi dostępnych w środowisku Codexa.
+Repozytorium dostarcza skill `husarz-development`, profile subagentów i skrypty pomocnicze. Pozostałe skille i narzędzia pochodzą ze środowiska Codexa.
 
 | Zastosowanie | Skill lub narzędzie |
 |---|---|
 | Dobór scenariuszy testowych dla .NET | `$test-case-designer` |
-| Implementacja produkcyjna C#/.NET | `$dotnet-implementation` |
-| Pisanie i weryfikacja testów jednostkowych C# | `$unit-test-writer`, następnie `$verify-simplify-unit-tests` |
+| Implementacja kodu produkcyjnego w C#/.NET | `$dotnet-implementation` |
+| Pisanie i weryfikacja testów jednostkowych w C# | `$unit-test-writer`, następnie `$verify-simplify-unit-tests` |
 | Końcowe formatowanie zmian w kodzie | `$clean-code-separations` |
-| Zakres zmian i komunikacja | `$ponytail` w trybie `full` oraz `$caveman` zgodnie z preferencjami użytkownika |
-| Skracanie wyników poleceń | RTK zgodnie z lokalnym `RTK.md` |
+| Ograniczanie zakresu zmian w kodzie | `$ponytail` w trybie `full` |
+| Styl komunikacji | `$caveman` zgodnie z preferencjami użytkownika |
+| Skracanie wyników poleceń | RTK zgodnie z lokalnym plikiem `RTK.md` |
 
 ## Wersjonowanie
 
-Pierwsze wydanie skilla `husarz-development` jest przygotowywane jako `0.1.0`. Do czasu publikacji kolejne zmiany zapisuje się w sekcji `Unreleased`, zachowując numer `0.1.0` w polu `metadata.version`. Numer zwiększa się dopiero przy kolejnych wydaniach. PATCH oznacza zgodną poprawkę, MINOR zgodne rozszerzenie, a MAJOR niekompatybilną zmianę zachowania lub formatu wznowienia. Numer planu dotyczy jednego zadania i jest niezależny od wersji skilla. [Definicja husarz-development](skills/husarz-development/SKILL.md) · [Historia wydań](skills/husarz-development/CHANGELOG.md)
+Do pierwszego wydania skill `husarz-development` zachowuje wersję `0.1.0` w polu `metadata.version`. Zmiany zapisuje się w sekcji `Unreleased`. W kolejnych wydaniach zwiększa się numer PATCH przy poprawkach zgodnych wstecznie, MINOR przy zgodnych rozszerzeniach, a MAJOR przy zmianach zrywających zgodność zachowania lub formatu wznowienia. Plany numeruje się osobno dla każdego zadania, niezależnie od wersji skilla. [Definicja skilla](skills/husarz-development/SKILL.md) · [Historia zmian](skills/husarz-development/CHANGELOG.md)

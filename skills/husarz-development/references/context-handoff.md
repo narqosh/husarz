@@ -2,7 +2,7 @@
 
 Run the commands below in the same checkout as the task. Resolve `scripts` relative to the installed Husarz skill. The task directory must already be excluded from Git.
 
-The local helper compares the last response's `total_tokens` to `model_context_window` without rounding. After its initial reading it retains any observed crossing between checks, including across compaction. If the client supplies a context measurement but no usable thread identity, save the checkpoint and provide the normal manual resume instruction.
+The local helper compares `last_token_usage.total_tokens` to `model_context_window` for the lead's session. Exactly 60% yields `continue`. A higher reading yields `handoff`. After the first check, the helper also looks for crossings between checks, including across compaction. It saves the reading under `.context-usage/` for this chat. A handoff result with `"persisted": false` still calls for a checkpoint. If the client supplies a context measurement but no usable thread identity, save the checkpoint and provide the normal manual resume instruction.
 
 On entry to an existing transfer chain, run `python3 "$scripts/context_handoff.py" status "$task_dir"` before editing. `ACTIVE` allows the recorded owner to continue. On `SENT <owner>`, direct the user to the recorded owner. For an explicitly requested manual recovery after that owner stopped, check its status and outstanding operations, then run `takeover "$task_dir" "<owner>"` to claim the saved journal. On `PENDING <source-id>`, only the requested destination may run `resume "$task_dir" "<source-id>"`. For manual recovery, first reconcile any uncertain dispatch.
 
