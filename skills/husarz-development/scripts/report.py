@@ -228,11 +228,34 @@ def plan_section_header(title):
     return f'<section class="plan-section"><h3>{section_icon(icon)}{inline_text(title)}</h3>'
 
 
-def plan_body(markdown):
+def plan_blocks(markdown):
+    # Blank lines inside a diagram are part of its layout.
+    fence = re.compile(r"^```text\n(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL)
+    for index, part in enumerate(fence.split(markdown)):
+        if index % 2:
+            yield "diagram", part.removesuffix("\n")
+        else:
+            for block in re.split(r"\n[ \t]*\n+", part.strip()):
+                yield "prose", block
+
+
+def plan_body(markdown, task):
     blocks = []
     has_section = False
 
-    for block in re.split(r"\n[ \t]*\n+", markdown.strip()):
+    for kind, block in plan_blocks(markdown):
+        if kind == "diagram":
+            blocks.append(f'<pre class="plan-diagram">{escape(block)}</pre>')
+            continue
+
+        image = re.fullmatch(r"!\[([^\]\n]+)\]\(([A-Za-z0-9_-]+\.png)\)", block)
+        if image:
+            alt, filename = image.groups()
+            if not (task / filename).is_file():
+                raise ValueError(f"Missing plan image: {filename}")
+            blocks.append(f'<img class="plan-image" src="{filename}" alt="{escape(alt)}">')
+            continue
+
         heading = re.fullmatch(r"## (.+)", block)
         if heading:
             if has_section:
@@ -278,7 +301,7 @@ def render_plan(path, label):
                 raise ValueError("plan.md must start with '# Plan vN'")
 
             heading = f'{title[2:]} <small>{label("plan-" + status[1])}</small>'
-            return details(heading, plan_body(body))
+            return details(heading, plan_body(body, path.parent))
 
         # Older plans mix public steps with private notes outside the report table.
         legacy = tables(path)

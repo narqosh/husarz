@@ -56,6 +56,10 @@ Number plans `Plan v1`, `Plan v2`, and so on in every language and surface. For 
 - **Verified repository findings.** State what Husarz checked and cite the file and line or named symbol for each finding. Use an equally specific source for evidence from version history or a check result.
 - **Assumptions to correct.** State each working assumption as a concrete proposal and invite corrections before approval. Explicitly say when any section has no entries.
 
+When a plan changes component responsibilities, dependencies, data flow, or deployment boundaries, illustrate the change before approval. Show the affected components and how they will interact. Include the current arrangement alongside the proposal when it helps explain the difference. Label the visual in the task language and add a sentence explaining what changes for the user or the system.
+
+Choose the format yourself. Use a fenced text diagram for a flow or a few relationships. Generate a labeled image when spatial layout or several interacting groups are easier to follow visually. Follow the [plan visual formats](references/report.md#planmd) so the same visual appears in the canonical plan, approval chat, and offline report. Revise it whenever the proposed architecture changes. Omit it for tasks without an architectural change.
+
 Ask the user to resolve a choice that materially changes the scope, product behavior, acceptance criteria, or accepted risk before asking for approval. Label an unresolved choice as open.
 
 Treat a new ongoing maintenance or release obligation as a developer decision. Examples include maintaining a dependency fork, vendoring third-party source, or publishing another package. Present the simplest viable option and its limitation alongside the proposed change, what the team would maintain, and how it would affect releases or consumers. Ask the developer to choose before introducing that obligation. Approval of a plan that explicitly names the approach and its consequences covers that choice. If the obligation emerges during implementation, pause the affected work and return to the developer with those options.

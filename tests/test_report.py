@@ -218,6 +218,35 @@ class ReportTest(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assertIn(expected, page)
 
+    def test_plan_diagram_preserves_layout_and_literal_labels(self):
+        self.plan.write_text(
+            "# Plan v1\n\n<!-- plan-status: pending -->\n\n## Architecture\n\n"
+            "```text\nBefore: API -> <database>\n\nAfter:  API -> queue\n"
+            "                 |\n                 v\n               worker\n```\n\n"
+            "## Steps\n\n1. Add the worker."
+        )
+        report.build(self.task)
+        self.assertIn(
+            '<pre class="plan-diagram">Before: API -&gt; &lt;database&gt;\n\n'
+            'After:  API -&gt; queue\n                 |\n                 v\n               worker</pre></section>',
+            self.page(),
+        )
+        self.assertIn("<li>Add the worker.</li>", self.page())
+
+    def test_plan_image_resolves_beside_report(self):
+        self.plan.write_text(
+            "# Plan v1\n\n<!-- plan-status: pending -->\n\n## Architecture\n\n"
+            '![Services in "East" & "West"](architecture-v1.png)\n'
+        )
+        with self.assertRaisesRegex(ValueError, "Missing plan image"):
+            report.build(self.task)
+        (self.task / "architecture-v1.png").touch()
+        report.build(self.task)
+        self.assertIn(
+            '<img class="plan-image" src="architecture-v1.png" alt="Services in &quot;East&quot; &amp; &quot;West&quot;">',
+            self.page(),
+        )
+
     def test_expanded_plan_starts_with_summary(self):
         plan = (SKILL / "assets/plan.md").read_text().replace(
             "## TL;DR", "## TL;DR\n\n- Export `orders.csv`.\n- Keep <filters>."

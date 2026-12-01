@@ -264,6 +264,8 @@ h2 { font-size: var(--text-heading); letter-spacing: -.035em; line-height: 1.25;
 .plan-section .items li { padding-block: 0; }
 .plan-section .items li + li { margin-top: .65rem; }
 .plan-body p { white-space: pre-wrap; }
+.plan-diagram { overflow-x: auto; line-height: 1.4; }
+.plan-image { display: block; max-width: 100%; height: auto; margin-block: 1rem; }
 .plan-body :is(p, .items) + :is(p, .items) { margin-top: 8px; }
 .source-note {
   display: block;

@@ -131,6 +131,8 @@ python3 "$HOME/.agents/skills/husarz-development/scripts/report.py" --watch ".hu
 
 ## Decyzje podczas planowania
 
+Jeśli plan zmienia architekturę, przed akceptacją pokazuje się, które komponenty się zmienią i jak będą współpracować. Prosty przepływ przedstawia się schematem tekstowym w Markdown, a gdy ważny jest układ kilku grup komponentów, można użyć podpisanej grafiki. Tę samą ilustrację widać w planie, czacie i lokalnym raporcie.
+
 Na każdym etapie pytanie do użytkownika otwiera okno, które pozostaje na ekranie do czasu odpowiedzi. Dotyczy to również pytań otwartych przy weryfikacji wymagań oraz decyzji podczas review. Można wybrać opcję lub wpisać własną odpowiedź. W klientach bez odpowiedniego formularza pytanie pojawia się w czacie.
 
 Wybór istotnie zmieniający zakres, zachowanie produktu, kryteria odbioru lub zaakceptowane ryzyko wymaga rozstrzygnięcia przed akceptacją planu. Zalecany wariant ma krótkie uzasadnienie. Przed zatwierdzeniem w czacie wyświetla się cały plan. Dopiero potem otwiera się okno wyboru między zatwierdzeniem tej wersji a prośbą o zmiany. Po zmianach ten sam przebieg dotyczy następnej wersji planu.
