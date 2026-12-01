@@ -42,7 +42,13 @@ Follow [the report contract](references/report.md) when creating, updating, or r
 
 During requirements, planning, risk assessment, and plan approval, use the client's native Plan mode if a supported mode-switch control is exposed to the agent. When mode changes are user-controlled, proceed with the planning stages and offer the client’s Plan mode shortcut only if it is needed. Respect active mode restrictions on edits: if Plan mode prevents writing records or building a report, hold the pending checkpoint in chat and persist it when writes become available. Never claim a mode switch based on a chat message.
 
-### Present each plan for approval
+## User questions at every stage
+
+Whenever the lead asks the user a question, use the native input prompt permitted in the current mode. This includes requirements clarification, plan approval, and decisions raised during review. Give the user the context they need before opening the prompt. Group related questions. For a choice, offer two or three concrete options with tradeoffs, put the recommendation first when applicable, and allow free text. For an open question, request a free-text answer. If the client has no suitable prompt, ask in chat and number any options.
+
+Prefer a blocking prompt such as `request_user_input` when permitted. With `request_user_input_async`, the tool acknowledgement only confirms the question was posted. Keep the same turn and prompt open until the user responds. Use the client's interruptible wait for new input (for example, `clock.sleep` in Codex). If the wait expires, wait again silently. Do not send a final answer or reissue a pending prompt. Resume dependent work once the user's answer resolves the question. A skipped prompt or preselected option supplies no answer.
+
+## Present each plan for approval
 
 Number plans `Plan v1`, `Plan v2`, and so on in every language and surface. For each approval request, including after feedback or a resume, present the current plan in chat under its exact title. Use [the canonical plan](assets/plan.md) as the source for both the chat and the browser report. Start every plan with `## TL;DR`. In a few short sentences or bullets, explain the goal, the proposed change, and the expected outcome. Mention a material risk or decision if it affects approval. Update the summary whenever the plan changes. Show the steps, acceptance criteria, risks, and open decisions, with these three distinct sections in the task language:
 
@@ -50,11 +56,13 @@ Number plans `Plan v1`, `Plan v2`, and so on in every language and surface. For 
 - **Verified repository findings.** State what Husarz checked and cite the file and line or named symbol for each finding. Use an equally specific source for evidence from version history or a check result.
 - **Assumptions to correct.** State each working assumption as a concrete proposal and invite corrections before approval. Explicitly say when any section has no entries.
 
-Ask the user to resolve a choice that materially changes the scope, product behavior, acceptance criteria, or accepted risk before asking for approval. Label an unresolved choice as open. For a meaningful user decision, use the native structured-choice tool available in the current mode (e.g. `request_user_input` in Plan mode, or `request_user_input_async` in Default when available). Give two or three concrete choices with tradeoffs, the recommended choice first, and allow free text. Group related questions. If no suitable tool is available, offer numbered options in chat.
+Ask the user to resolve a choice that materially changes the scope, product behavior, acceptance criteria, or accepted risk before asking for approval. Label an unresolved choice as open.
 
 Treat a new ongoing maintenance or release obligation as a developer decision. Examples include maintaining a dependency fork, vendoring third-party source, or publishing another package. Present the simplest viable option and its limitation alongside the proposed change, what the team would maintain, and how it would affect releases or consumers. Ask the developer to choose before introducing that obligation. Approval of a plan that explicitly names the approach and its consequences covers that choice. If the obligation emerges during implementation, pause the affected work and return to the developer with those options.
 
-Set the plan to pending and refresh the report when presenting it for approval. Offer approval of that exact `Plan vN` or a request for changes, subject to the client's tool rules. A recommendation, a preselected option, silence, leaving Plan mode, or a timeout is not approval. Wait for a submitted decision before dependent work. On approval, record the explicit decision and mark that plan approved. If feedback changes the plan, publish and present the next numbered plan with all three sections again.
+Set the plan to pending and refresh the report. Send the **complete plan** in one visible commentary message. Only after that message, open a single decision prompt offering “Approve Plan vN” and “Request changes” in the task language.
+
+Only explicit approval of the current plan authorizes implementation. A preselected option, a skipped prompt, silence, a timeout, or leaving Plan mode keeps the plan pending. Record approval against the exact version. On a request for changes, collect any missing feedback, revise the plan, and repeat the same presentation and decision sequence for the next version.
 
 ## Models and delegation
 

@@ -126,7 +126,9 @@ python3 "$HOME/.agents/skills/husarz-development/scripts/report.py" --watch ".hu
 
 ## Decyzje podczas planowania
 
-Wybór istotnie zmieniający zakres, zachowanie produktu, kryteria odbioru lub zaakceptowane ryzyko wymaga rozstrzygnięcia przed akceptacją planu. Husarz przedstawia opcje w czacie jako klikalne odpowiedzi, gdy klient udostępnia odpowiedni formularz. Zalecany wariant ma krótkie uzasadnienie. Akceptacja wymaga wysłania odpowiedzi i dotyczy konkretnej wersji, np. `Plan v2`. W klientach bez formularzy dostępne są numerowane opcje.
+Na każdym etapie pytanie do użytkownika otwiera okno, które pozostaje na ekranie do czasu odpowiedzi. Dotyczy to również pytań otwartych przy weryfikacji wymagań oraz decyzji podczas review. Można wybrać opcję lub wpisać własną odpowiedź. W klientach bez odpowiedniego formularza pytanie pojawia się w czacie.
+
+Wybór istotnie zmieniający zakres, zachowanie produktu, kryteria odbioru lub zaakceptowane ryzyko wymaga rozstrzygnięcia przed akceptacją planu. Zalecany wariant ma krótkie uzasadnienie. Przed zatwierdzeniem w czacie wyświetla się cały plan. Dopiero potem otwiera się okno wyboru między zatwierdzeniem tej wersji a prośbą o zmiany. Po zmianach ten sam przebieg dotyczy następnej wersji planu.
 
 Przełączenie sesji w natywny Plan mode zależy od klienta Codexa. Jeśli steruje nim użytkownik, tryb można wybrać przed planowaniem, np. poleceniem `/plan` w Codex CLI. W trybie ograniczającym zapis aktualizacja plików i raportu następuje po powrocie do trybu umożliwiającego edycję.
 

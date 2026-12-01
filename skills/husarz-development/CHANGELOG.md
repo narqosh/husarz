@@ -4,6 +4,7 @@
 
 Planned first release: `0.1.0`.
 
+- Keep user questions open until answered at every stage, including requirements clarification and review. Show the complete plan in chat before opening its approval prompt.
 - Require an explicit developer choice before taking on maintenance of a dependency fork, vendored source, or another release package.
 
 - Ten-stage development workflow with plan approval, .NET skills, testing, and independent review.
