@@ -370,7 +370,6 @@ def render(task):
 
     stage_list = "".join(stage_item(n) for n in range(1, 11))
     plan_html = render_plan(task / "plan.md", label)
-    review_html = ""
     if review:
         findings = "".join(
             tile(
@@ -381,10 +380,20 @@ def render(task):
             )
             for status, priority, finding, outcome in review
         )
-        review_html = (
-            f'<section class="card" data-event="review"><h2>{section_icon("findings")}{label("review-title")}</h2>'
-            f'<ul class="tiles">{findings}</ul></section>'
-        )
+        review_body = f'<ul class="tiles">{findings}</ul>'
+    else:
+        state = states[8]
+        message = label(state)
+        if state == "pending" and "review-planned" in labels:
+            message = label("review-planned")
+        elif "review-unreported" in labels:
+            message += ". " + label("review-unreported")
+        review_body = f'<p class="empty">{message}</p>'
+    review_title = label("review-title" if "review-title" in labels else "stage8")
+    review_html = (
+        f'<section class="card" data-event="review"><h2>{section_icon("findings")}{review_title}</h2>'
+        f'{review_body}</section>'
+    )
     tab_title = re.sub(INLINE_MARKUP, lambda match: match[1] or match[2], info["Title"])
 
     rider = (ASSETS / "wings.svg").read_text(encoding="utf-8")

@@ -53,6 +53,17 @@ class ReportTest(unittest.TestCase):
             self.assertEqual(entries(page, "decision"), decisions)
             self.assertEqual(entries(page, "change"), [("2", "Revisit scope")])
 
+    def test_review_card_explains_upcoming_review_from_the_first_stage(self):
+        template = self.progress.read_text().replace("| Language | en |", "| Language | pl |")
+        for stage in (1, 3, 5, 6, 8):
+            with self.subTest(stage=stage):
+                progress = template.replace("| 1 | active |", "| 1 | done |") if stage != 1 else template
+                self.progress.write_text(progress.replace(f"| {stage} | pending |", f"| {stage} | active |"))
+                report.build(self.task)
+                section = self.page().split("Wyniki review</h2>")[1].split("</section>")[0]
+                expected = "Po testach Kopernik i Małysz sprawdzą zmiany." if stage < 8 else "W toku. Brak zapisanych wyników review."
+                self.assertIn(f'<p class="empty">{expected}', section)
+
     def test_polish_review_cards_publish_findings_and_current_outcomes(self):
         progress = self.progress.read_text().replace("| Language | en |", "| Language | pl |")
         # Older journals have no priority column.
@@ -67,6 +78,7 @@ class ReportTest(unittest.TestCase):
         self.progress.write_text(progress.replace("## Report events", rows + "\n## Report events"))
         report.build(self.task)
         section = self.page().split("Wyniki review</h2>")[1].split("</section>")[0]
+        self.assertNotIn('class="empty"', section)
         for state, status, issue, outcome in examples:
             icon = report.section_icon({"waiting": "clock", "fixed": "check", "skipped": "skip"}[state])
             self.assertIn(
