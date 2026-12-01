@@ -4,6 +4,8 @@
 
 Planned first release: `0.1.0`.
 
+- Both .NET reviewers verify LINQ translation, the reason for any raw SQL, and explicit status lists in metrics.
+
 - Plans that change architecture illustrate the proposal with a text diagram or a labeled image in the approval chat and offline report.
 - Keep user questions open until answered at every stage, including requirements clarification and review. Show the complete plan in chat before opening its approval prompt.
 - Require an explicit developer choice before taking on maintenance of a dependency fork, vendored source, or another release package.

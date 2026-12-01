@@ -93,6 +93,8 @@ For Kopernik, use Astra at `high` for changes to user-visible behavior, API cont
 
 ## Parallel review
 
+For .NET changes, include the EF Core query rules from `$dotnet-implementation` in both reviewers' briefs. Kopernik and Małysz check whether LINQ can express each new or changed raw query on the project's provider, verify the stated translation limitation, and flag replaceable raw SQL. For status-based metrics, verify the named C# status lists and server-side aggregation.
+
 Give Kopernik and Małysz the same criteria, diff, and check results in separate threads. Start both before waiting for either. Keep the reviewed changes stable and keep each reviewer's findings out of the other's brief. Record both assignments and the reviewed snapshot in the journal. Identify it by commit for committed changes, or by base commit and a digest covering all reviewed changes, including new files, for a dirty checkout. Report who is still reviewing. After interruption, collect a missing result against that snapshot. If the current changes differ or the snapshot cannot be verified, start both reviews again on the current changes before deciding on fixes.
 
 After both reports arrive, compare their evidence. Merge duplicate findings, retain findings raised by only one reviewer, and resolve disagreements against the code, criteria, or a targeted check. Credit the reviewers in each public finding. Record the lead's decision and reason for each distinct issue. Send accepted in-scope fixes to Pudzian together. Escalate material decisions to the user as described in stage 8. Record a clean round only when both reviewers report no findings.
