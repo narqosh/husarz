@@ -70,8 +70,8 @@ svg { display: block; }
   height: 8px;
   margin-top: .15em;
   background: var(--red);
-  clip-path: polygon(0 3px, calc(100% - 13px) 3px, calc(100% - 16px) 2px,
-                     100% 50%, calc(100% - 16px) 6px, calc(100% - 13px) 5px, 0 5px);
+  clip-path: polygon(0 3px, calc(100% - 13px) 3px, calc(100% - 16px) 1px,
+                     100% 50%, calc(100% - 16px) 7px, calc(100% - 13px) 5px, 0 5px);
 }
 .eyebrow { font-size: var(--text-small); letter-spacing: .15em; font-weight: 750; text-transform: uppercase; }
 h1 {
