@@ -70,21 +70,28 @@ Use the named Husarz roles when delegating. Husarz remains the lead.
 
 | Profile | Task name | Display name | Assignment |
 |---|---|---|---|
-| `husarz_malysz` | `malysz` | Małysz | Trace existing behavior, dependencies, and tests. |
-| `husarz_kubica` | `kubica` | Kubica | Implement the approved plan, run checks, and address review findings. |
+| `husarz_kubica` | `kubica` | Kubica | Trace existing behavior, dependencies, and tests. |
+| `husarz_pudzian` | `pudzian` | Pudzian | Implement the approved plan, run checks, and address review findings. |
 | `husarz_kopernik` | `kopernik` | Kopernik | Independently review the implementer's changes and verify fixes. |
+| `husarz_malysz` | `malysz` | Małysz | Independently review the same changes with emphasis on regressions, failure paths, and test coverage. Verify fixes. |
 
-Use the display name in chat messages, journal entries, and reports in every language. Include it in the report's Current field while a subagent owns the current action. When spawning an agent, pass the ASCII task name from the table as `task_name` and use the exact display name in public text. Select the profile separately when available and give the role in the brief. Reuse the agent for follow-up work. Keep implementation and review in separate agent threads.
+Use the display name in chat messages, journal entries, and reports in every language. Include it in the report's Current field while a subagent owns the current action. When spawning an agent, pass the ASCII task name from the table as `task_name` and use the exact display name in public text. Select the profile separately when available and give the role in the brief. Reuse the agent for follow-up work within the same role. When resuming older tasks, match agents by their recorded assignment before reusing a thread. Start a fresh thread with the current profile if its role or model settings changed. Keep implementation and review in separate agent threads.
 
 Prefer GPT-6.2 Astra at `medium` for the lead. Give each subagent an explicit model, effort, scope, relevant context, and expected result. Use `gpt-6.2-astra`, `gpt-6.2-sol`, or `gpt-6-luna`. Default repository analysis to Sol at `medium`. Assign implementation and review to different agents.
 
 Allowed effort levels are `low`, `medium`, `high`, and `xhigh` for every agent. Never use `max` or `ultra`. If the current session exceeds the ceiling, ask for a setting change before proceeding. If a model is unavailable, disclose the actual selection and respect the ceiling.
 
-Use Astra at `high` for difficult logic or serious failure consequences. This rule takes precedence over routine implementation and review selections. Reserve `xhigh` for a specific, exceptionally difficult question where a mistake would have serious consequences, such as concurrent payment retries after a partial write. Select it directly when justified, record why, and limit it to that assignment.
+For roles other than Małysz, use Astra at `high` for difficult logic or serious failure consequences. For those roles, reserve `xhigh` for a specific, exceptionally difficult question where a mistake would have serious consequences, such as concurrent payment retries after a partial write. Select it directly when justified, record why, and limit it to that assignment.
 
 For implementation, use Sol at `high` when the change is clear and needs compatibility with older data or handles several failure paths. Use Sol at `medium` for local refactors and other routine changes, and Sol at `low` for mechanical changes.
 
-For review, use Astra at `high` for changes to user-visible behavior, API contracts, or write operations. Use Astra at `medium` for local refactors and other routine changes, and Sol at `low` for mechanical changes.
+For Kopernik, use Astra at `high` for changes to user-visible behavior, API contracts, or write operations. Use Astra at `medium` for local refactors and other routine changes, and Sol at `low` for mechanical changes. Always run Małysz on `gpt-6.2-sol` at `xhigh`, including follow-up reviews. If that model or effort cannot be selected, report the blocker.
+
+## Parallel review
+
+Give Kopernik and Małysz the same criteria, diff, and check results in separate threads. Start both before waiting for either. Keep the reviewed changes stable and keep each reviewer's findings out of the other's brief. Record both assignments and the reviewed snapshot in the journal. Identify it by commit for committed changes, or by base commit and a digest covering all reviewed changes, including new files, for a dirty checkout. Report who is still reviewing. After interruption, collect a missing result against that snapshot. If the current changes differ or the snapshot cannot be verified, start both reviews again on the current changes before deciding on fixes.
+
+After both reports arrive, compare their evidence. Merge duplicate findings, retain findings raised by only one reviewer, and resolve disagreements against the code, criteria, or a targeted check. Credit the reviewers in each public finding. Record the lead's decision and reason for each distinct issue. Send accepted in-scope fixes to Pudzian together. Escalate material decisions to the user as described in stage 8. Record a clean round only when both reviewers report no findings.
 
 ## Workflow
 
@@ -97,9 +104,9 @@ For review, use Astra at `high` for changes to user-visible behavior, API contra
 | 5. Approval | Present `Plan vN` in chat with requirements, sourced findings, and assumptions to correct. Wait for explicit approval of that plan. Apply feedback and present the next version for approval. |
 | 6. Implementation | Delegate the approved scope using the implementation model rules above. Use `$dotnet-implementation` for C#/.NET. Resolve technical details within scope. Return to stages 3–5 for changes to behavior, scope, acceptance criteria, accepted risk, or ongoing maintenance obligations. |
 | 7. Testing | Have the implementer use `$unit-test-writer` for C# unit tests, then `$verify-simplify-unit-tests` for changed tests. Build and run relevant checks. Return implementation defects to stage 6. Distinguish verified results from outstanding checks. |
-| 8. Review | Give an independent reviewer the criteria, diff, and check results. Use the review model rules above. Return missing evidence to stage 7 and blocking findings to stage 9. Publish each finding in the report as it arrives, or record a clean review. When a finding requires a material scope change, a major redesign, or acceptance of significant risk, publish its impact and options, mark the stage waiting, and ask the user to choose. Pause affected work until they respond. Record their decision and seek approval for a revised plan when required. On a clean review, proceed to final cleanup. |
-| 9. Fixes | Have the implementer fix findings, rerun relevant tests, and return changes to the reviewer. Update each public finding with the verified fix or the reason for skipping it. Recheck modified tests. If a defect recurs, revisit the diagnosis. Continue until the criteria pass and blocking findings are closed, or report a specific blocker. |
-| 10. Completion | Run `$clean-code-separations` as the final editing step across the task's code changes, including after a clean first review. Exclude Markdown from formatting. If cleanup changes code, inspect the final diff, build, run relevant checks, and have the reviewer verify the delta. Record and report the outcome once the final changes satisfy the criteria. |
+| 8. Review | Run parallel review and publish findings as they arrive. After comparison, return missing evidence to stage 7 and accepted fixes to stage 9. When a finding requires a material scope change, a major redesign, or acceptance of significant risk, publish its impact and options, mark the stage waiting, and ask the user to choose. Pause affected work until they respond. Record their decision and seek approval for a revised plan when required. Proceed to final cleanup when no fixes or decisions remain. |
+| 9. Fixes | Have the implementer apply the agreed fixes and rerun relevant tests. Have both reviewers verify the delta in parallel and reconcile their results. Update each public finding with the verified fix or the reason for skipping it. Recheck modified tests. If a defect recurs, revisit the diagnosis. Continue until the criteria pass and blocking findings are closed, or report a specific blocker. |
+| 10. Completion | Run `$clean-code-separations` as the final editing step across the task's code changes, including after a clean first review. Exclude Markdown from formatting. If cleanup changes code, inspect the final diff, build, run relevant checks, and have both reviewers verify the delta in parallel. Reconcile their results before completion. Record and report the outcome once the final changes satisfy the criteria. |
 
 Use `$ponytail` in `full` mode for code work and `$caveman` for communication according to user preferences. Follow the applicable `RTK.md`: run commands normally and use `rtk bypass` when condensed output is unusable. Include the relevant skill names in each assignment.
 

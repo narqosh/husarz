@@ -8,7 +8,7 @@ Planned first release: `0.1.0`.
 - Require an explicit developer choice before taking on maintenance of a dependency fork, vendored source, or another release package.
 
 - Ten-stage development workflow with plan approval, .NET skills, testing, and independent review.
-- Małysz handles discovery, Kubica implements, and Kopernik reviews. The lead selects the model and reasoning effort for each assignment.
+- Kubica handles discovery and Pudzian implements. Kopernik and Małysz review the same changes independently in parallel. Małysz uses GPT-6.2 Sol at `xhigh` for every review. The lead reconciles both reports and decides which findings require fixes.
 - The English technical journal preserves the task language, approved plan version, decisions, and next action across chats.
 - Each `Plan vN` uses the task language in its canonical file, approval chat, and report. Every approval request shows user requirements, sourced repository findings, and assumptions that the user can correct.
 - Each plan opens with a TL;DR. The HTML report displays the same summary as the first section inside the expandable plan.

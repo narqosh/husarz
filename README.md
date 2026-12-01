@@ -30,26 +30,30 @@ readlink "$HOME/.agents/skills/husarz-development"
 
 Jeśli dowiązanie już istnieje, wystarczy ostatnie polecenie. Powinno wskazać katalog `skills/husarz-development` w tym repozytorium. Po instalacji skill `$husarz-development` jest dostępny w nowym czacie projektu docelowego.
 
-Profile trzech subagentów instaluje się z tego samego katalogu. Dowiązania zapewniają dostęp do nich w kolejnych projektach.
+Profile czterech subagentów instaluje się z tego samego katalogu. W istniejącej instalacji dodawane są tylko brakujące dowiązania.
 
 ```sh
 mkdir -p "$HOME/.codex/agents"
 for profile in "$PWD"/agents/husarz_*.toml; do
-  ln -s "$profile" "$HOME/.codex/agents/"
+  target="$HOME/.codex/agents/${profile##*/}"
+  if [ -L "$target" ] && [ ! -e "$target" ]; then
+    printf 'Uszkodzone dowiązanie profilu: %s\n' "$target" >&2
+  elif [ ! -e "$target" ]; then
+    ln -s "$profile" "$target"
+  fi
 done
 ```
 
-Przy aktualizacji starszej instalacji zastępuje się dowiązanie `~/.codex/agents/husarz_robert_kubica.toml` dowiązaniem `~/.codex/agents/husarz_kubica.toml` do pliku `agents/husarz_kubica.toml` w tym repozytorium.
-
-Przy zmianie nazwy Kukuczka na Małysz zastępuje się dowiązanie `~/.codex/agents/husarz_kukuczka.toml` dowiązaniem do `agents/husarz_malysz.toml`.
+Przy aktualizacji istniejącej instalacji powyższe polecenie dodaje profil Pudziana. Dowiązania Kubicy i Małysza wskazują już nowe role. Po aktualizacji usuwa się stare dowiązanie `~/.codex/agents/husarz_banach.toml`, jeśli prowadziło do tego repozytorium. W starszych instalacjach dotyczy to również dowiązań `husarz_robert_kubica.toml` i `husarz_kukuczka.toml`.
 
 ## Subagenci
 
 | Nazwa widoczna w rozmowie i raporcie | Zadania |
 |---|---|
-| **Małysz** | Bada obecne zachowanie, zależności i pokrycie testami. |
-| **Kubica** | Wdraża zaakceptowany plan, uruchamia testy i poprawia zgłoszone problemy. |
+| **Kubica** | Bada obecne zachowanie, zależności i pokrycie testami. |
+| **Pudzian** | Wdraża zaakceptowany plan, uruchamia testy i poprawia zgłoszone problemy. |
 | **Kopernik** | Niezależnie ocenia zmiany i sprawdza poprawki względem kryteriów akceptacji. |
+| **Małysz** | Ocenia te same zmiany, ze szczególnym uwzględnieniem regresji, ścieżek błędów i luk w testach. |
 
 Husarz prowadzi rozmowę i dobiera model do zadania. W każdym języku do oznaczania subagentów używa się samych nazwisk.
 
@@ -64,8 +68,8 @@ Husarz prowadzi rozmowę i dobiera model do zadania. W każdym języku do oznacz
 | 5. Akceptacja | Przedstawia `Plan vN` z wymaganiami, ustaleniami ze źródłami i założeniami do korekty. Czeka na akceptację tej wersji. |
 | 6. Implementacja | Zleca wykonawcy zmiany w zatwierdzonym zakresie. |
 | 7. Testowanie | Wykonawca buduje projekt, przygotowuje potrzebne testy i zapisuje wyniki uruchomionych sprawdzeń. |
-| 8. Review | Osobny agent porównuje zmiany i wyniki testów z kryteriami akceptacji. |
-| 9. Poprawki | Wykonawca usuwa przyczyny zgłoszonych problemów, ponawia testy i przekazuje zmiany do ponownego review. |
+| 8. Review | Kopernik i Małysz równolegle oceniają tę samą wersję zmian. Po otrzymaniu obu opinii Husarz łączy powtarzające się uwagi i rozstrzyga rozbieżności na podstawie kodu i testów. Uwagę zgłoszoną przez jednego reviewera również rozpatruje. W raporcie zapisuje autorów uwagi, decyzję o poprawce i jej uzasadnienie. |
+| 9. Poprawki | Pudzian wdraża uzgodnione poprawki i ponawia testy. Obaj reviewerzy równolegle sprawdzają zmiany. |
 | 10. Zakończenie | Husarz porządkuje zmieniony kod. Jeśli wprowadzi poprawki formatowania, weryfikuje końcowe zmiany przed podsumowaniem wyników. |
 
 ## Modele i poziom rozumowania
@@ -75,9 +79,10 @@ Husarz prowadzi rozmowę i dobiera model do zadania. W każdym języku do oznacz
 | Prowadzenie zadania, plan i ryzyka | Astra 6.2 `medium` |
 | Analiza repozytorium | Sol 6.2 `medium`. Luna 6 `low` wystarcza do wąskiego wyszukiwania. |
 | Implementacja i testy | Sol 6.2 `medium` przy lokalnej refaktoryzacji i innych rutynowych zmianach. Sol 6.2 `high` przy jasno określonej zmianie wymagającej obsługi starszych danych lub kilku ścieżek błędu. Przy zmianach mechanicznych Sol 6.2 `low`. |
-| Niezależne review | Astra 6.2 `medium` przy lokalnej refaktoryzacji i innych rutynowych zmianach. Astra 6.2 `high` przy zmianach zachowania widocznego dla użytkownika, kontraktu API lub operacji zapisu. Przy zmianach mechanicznych Sol 6.2 `low`. |
+| Review — Kopernik | Astra 6.2 `medium` przy lokalnej refaktoryzacji i innych rutynowych zmianach. Astra 6.2 `high` przy zmianach zachowania widocznego dla użytkownika, kontraktu API lub operacji zapisu. Przy zmianach mechanicznych Sol 6.2 `low`. |
+| Review — Małysz | Sol 6.2 `xhigh` w każdej rundzie review, również przy weryfikacji poprawek. |
 
-Przy trudnej logice lub poważnych skutkach błędu pierwszeństwo ma Astra 6.2 `high`. **Pułap dla wszystkich agentów to `xhigh`.** Husarz wybiera go dla konkretnego pytania, które łączy wyjątkową trudność analizy z poważnymi skutkami błędu. Przykładem jest ustalenie, czy równoległe ponowienia po częściowym zapisie mogą dwukrotnie obciążyć klienta. Powód wyboru trafia do dziennika. Dozwolone poziomy to `low`, `medium`, `high` i `xhigh`.
+Przy trudnej logice lub poważnych skutkach błędu pierwszeństwo ma Astra 6.2 `high`, z wyjątkiem Małysza, który zawsze korzysta z Sol 6.2 `xhigh`. **Pułap dla wszystkich agentów to `xhigh`.** Dla pozostałych agentów Husarz wybiera ten poziom dla konkretnego pytania, które łączy wyjątkową trudność analizy z poważnymi skutkami błędu. Przykładem jest ustalenie, czy równoległe ponowienia po częściowym zapisie mogą dwukrotnie obciążyć klienta. Powód wyboru trafia do dziennika. Dozwolone poziomy to `low`, `medium`, `high` i `xhigh`.
 
 ## Zapis i wznowienie
 

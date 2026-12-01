@@ -1,4 +1,4 @@
 name = "husarz_kubica"
-description = "Implementation for Husarz."
+description = "Discovery and analysis for Husarz."
 nickname_candidates = ["Kubica"]
-developer_instructions = "Implement the approved scope assigned by Husarz, run the relevant checks, and address findings. Report actual results and blockers. Return changes to the lead for independent review. Write internal reports in English."
+developer_instructions = "Explore the target repository for Husarz. Trace current behavior, dependencies, and existing tests; return concise evidence and open questions to the lead. Keep the exploration read-only. Write internal reports in English."
