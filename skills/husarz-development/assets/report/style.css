@@ -334,33 +334,20 @@ h2 { font-size: var(--text-heading); letter-spacing: -.035em; line-height: 1.25;
   border-radius: 50%;
   background: var(--tile-accent);
 }
-.tile[data-status] > small {
+.tile[data-status] {
+  display: flex;
+  flex-direction: column;
+}
+.tile[data-status] > p:last-of-type { margin-bottom: .75rem; }
+.tile-verdict {
   display: flex;
   align-items: center;
-  gap: .6rem;
-  padding-bottom: .5rem;
-  border-bottom: 1px solid var(--line);
-}
-.tile-verdict {
-  position: relative;
-  display: flex;
-  margin-inline-start: auto;
+  gap: .45rem;
+  margin-top: auto;
+  padding-top: .5rem;
+  border-top: 1px solid var(--line);
   color: var(--ink);
-}
-.tile-verdict:is(:hover, :focus)::after {
-  content: attr(aria-label);
-  position: absolute;
-  z-index: 1;
-  inset-inline-end: 0;
-  bottom: 100%;
-  width: max-content;
-  max-width: min(16rem, 75vw);
-  padding: .3rem .6rem;
-  border: 1px solid var(--line);
-  border-radius: .3rem;
-  background: var(--paper);
   font-size: .75rem;
-  font-weight: 400;
 }
 .tile-verdict .section-icon { flex: none; width: 1.375rem; margin: 0; stroke: currentColor; }
 .tile[data-status="waiting"] .tile-verdict .section-icon { color: #f4cd60; }

@@ -69,7 +69,10 @@ class ReportTest(unittest.TestCase):
         section = self.page().split("Wyniki review</h2>")[1].split("</section>")[0]
         for state, status, issue, outcome in examples:
             icon = report.section_icon({"waiting": "clock", "fixed": "check", "skipped": "skip"}[state])
-            self.assertIn(f'data-status="{state}"><small><span class="tile-verdict" role="img" tabindex="0" aria-label="{status}">{icon}</span></small><p><strong>{issue}</strong></p><p>{outcome}</p>', section)
+            self.assertIn(
+                f'data-status="{state}"><p><strong>{issue}</strong></p><p>{outcome}</p>'
+                f'<div class="tile-verdict">{icon}{status}</div></li>', section
+            )
 
     def test_review_priority_is_independent_of_status(self):
         examples = [("high", "High"), ("mid", "Medium"), ("low", "Low")]
@@ -83,10 +86,10 @@ class ReportTest(unittest.TestCase):
                          ["high", "mid", "low", ""])
         for priority, caption in examples:
             self.assertIn(
-                f'data-status="fixed" data-priority="{priority}"><small><span class="tile-priority">{caption}</span>'
-                f'<span class="tile-verdict" role="img" tabindex="0" aria-label="Fixed">{report.section_icon("check")}</span></small>', page
+                f'data-status="fixed" data-priority="{priority}"><small><span class="tile-priority">{caption}</span></small>'
+                f'<p><strong>Item</strong></p><p>Verified</p><div class="tile-verdict">{report.section_icon("check")}Fixed</div></li>', page
             )
-        self.assertIn(f'aria-label="No findings">{report.section_icon("acceptance")}</span>', page)
+        self.assertIn(f'<div class="tile-verdict">{report.section_icon("acceptance")}No findings</div></li>', page)
         self.progress.write_text(progress.replace("| fixed | high |", "| fixed | urgent |"))
         with self.assertRaisesRegex(ValueError, "high, mid, or low"):
             report.build(self.task)

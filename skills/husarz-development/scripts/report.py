@@ -316,16 +316,16 @@ def render(task):
         status_attr = f' data-status="{status}"' if status else ""
         badge_class = "tile-priority" if priority else "tile-badge"
         heading = f'<span class="{badge_class}">{badge}</span>' if badge else ""
+        if caption:
+            heading += f" · {caption}"
+        if heading:
+            heading = f"<small>{heading}</small>"
+        verdict = ""
         if status:
             icon = section_icon(VERDICT_ICONS[status])
-            heading += (
-                f'<span class="tile-verdict" role="img" tabindex="0" '
-                f'aria-label="{label("review-" + status)}">{icon}</span>'
-            )
-        elif caption:
-            heading += f" · {caption}"
+            verdict = f'<div class="tile-verdict">{icon}{label("review-" + status)}</div>'
         priority_attr = f' data-priority="{priority}"' if priority else ""
-        return f'<li class="tile"{status_attr}{priority_attr}><small>{heading}</small>{body}</li>'
+        return f'<li class="tile"{status_attr}{priority_attr}>{heading}{body}{verdict}</li>'
 
     def event_card(kind):
         items = "".join(
