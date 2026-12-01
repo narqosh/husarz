@@ -41,11 +41,13 @@ done
 
 Przy aktualizacji starszej instalacji zastępuje się dowiązanie `~/.codex/agents/husarz_robert_kubica.toml` dowiązaniem `~/.codex/agents/husarz_kubica.toml` do pliku `agents/husarz_kubica.toml` w tym repozytorium.
 
+Przy zmianie nazwy Kukuczka na Małysz zastępuje się dowiązanie `~/.codex/agents/husarz_kukuczka.toml` dowiązaniem do `agents/husarz_malysz.toml`.
+
 ## Subagenci
 
 | Nazwa widoczna w rozmowie i raporcie | Zadania |
 |---|---|
-| **Kukuczka** | Bada obecne zachowanie, zależności i pokrycie testami. |
+| **Małysz** | Bada obecne zachowanie, zależności i pokrycie testami. |
 | **Kubica** | Wdraża zaakceptowany plan, uruchamia testy i poprawia zgłoszone problemy. |
 | **Kopernik** | Niezależnie ocenia zmiany i sprawdza poprawki względem kryteriów akceptacji. |
 
@@ -110,7 +112,7 @@ Husarz odczytuje zapis, porównuje go z bieżącą gałęzią, commitem i plikam
 
 ## Lokalny raport zadania
 
-Przy rozpoczęciu zadania raport otwiera się raz w domyślnej przeglądarce systemu. W czacie pojawia się odnośnik do lokalnego `report.html`, dostępny również przy wznowieniu i gdy przeglądarka nie może się otworzyć. Strona pokazuje stan każdego z dziesięciu etapów i pełny aktualny plan. Przy decyzjach, zmianach zakresu i jawnie przyjętych ryzykach widoczny jest etap, na którym je odnotowano.
+Przy rozpoczęciu zadania raport otwiera się raz w domyślnej przeglądarce systemu. W czacie pojawia się odnośnik do lokalnego `report.html`, dostępny również przy wznowieniu i gdy przeglądarka nie może się otworzyć. Strona pokazuje stan każdego z dziesięciu etapów i pełny aktualny plan. Decyzje i zmiany mają wspólną numerację od najstarszego wpisu. W wynikach review widać wykryty problem, jego priorytet, stan oraz zweryfikowaną poprawkę lub powód pominięcia. Gdy rozwiązanie wymaga dużej zmiany albo przyjęcia istotnego ryzyka, przedstawia się opcje i czeka na decyzję użytkownika. Przy decyzjach, zmianach zakresu i jawnie przyjętych ryzykach widoczny jest etap, na którym je odnotowano.
 
 Każdy plan zaczyna się od TL;DR z celem, proponowaną zmianą i oczekiwanym wynikiem. Po rozwinięciu planu w raporcie TL;DR pojawia się jako jego pierwsza sekcja. Numer i stan akceptacji planu są widoczne w nagłówku zwijanej sekcji na głównej stronie. Sekcja zaczyna zwinięta i zachowuje stan przy automatycznym odświeżeniu. Raport odczytuje pełny plan oraz przeznaczone do publikacji tabele z dziennika. Te treści są zapisywane w języku zadania.
 

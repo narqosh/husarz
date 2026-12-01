@@ -2,6 +2,7 @@ from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
 from io import StringIO
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -33,6 +34,62 @@ class ReportTest(unittest.TestCase):
                 patch.dict(report.os.environ, {}, clear=True), redirect_stdout(output), redirect_stderr(errors):
             report.main()
         return output.getvalue(), errors.getvalue()
+
+    def test_decisions_and_changes_share_a_stable_chronological_number(self):
+        self.progress.write_text(self.progress.read_text()
+            + "| 5 | decision | Approve plan |\n| 4 | accepted-risk | Accept delay |\n"
+            + "| 2 | change | Revisit scope |\n| 2 | decision | Narrow scope |\n")
+        def entries(page, kind):
+            section = page.split(f'<section class="card" data-event="{kind}">')[1].split("</section>")[0]
+            return re.findall(r'tile-badge">#(\d+)</span>.*?<p>(.*?)</p>', section)
+
+        for extra in ("", "| 10 | decision | Finish |\n"):
+            self.progress.write_text(self.progress.read_text() + extra)
+            report.build(self.task)
+            page = self.page()
+            decisions = [("1", "Approve plan"), ("3", "Narrow scope")]
+            if extra:
+                decisions.append(("4", "Finish"))
+            self.assertEqual(entries(page, "decision"), decisions)
+            self.assertEqual(entries(page, "change"), [("2", "Revisit scope")])
+
+    def test_polish_review_cards_publish_findings_and_current_outcomes(self):
+        progress = self.progress.read_text().replace("| Language | en |", "| Language | pl |")
+        # Older journals have no priority column.
+        progress = progress.replace("| Status | Priority | Finding | Outcome |\n|---|---|---|---|",
+                                    "| Status | Finding | Outcome |\n|---|---|---|")
+        examples = [
+            ("waiting", "Oczekuje na decyzję", "Duża zmiana", "Wybór zakresu"),
+            ("fixed", "Naprawiono", "Błąd eksportu", "Test poprawki przeszedł"),
+            ("skipped", "Pominięto", "Opis pola", "Użytkownik odroczył zmianę"),
+        ]
+        rows = "".join(f"| {state} | {issue} | {outcome} |\n" for state, _, issue, outcome in examples)
+        self.progress.write_text(progress.replace("## Report events", rows + "\n## Report events"))
+        report.build(self.task)
+        section = self.page().split("Wyniki review</h2>")[1].split("</section>")[0]
+        for state, status, issue, outcome in examples:
+            icon = report.section_icon({"waiting": "clock", "fixed": "check", "skipped": "skip"}[state])
+            self.assertIn(f'data-status="{state}"><small><span class="tile-verdict" role="img" tabindex="0" aria-label="{status}">{icon}</span></small><p><strong>{issue}</strong></p><p>{outcome}</p>', section)
+
+    def test_review_priority_is_independent_of_status(self):
+        examples = [("high", "High"), ("mid", "Medium"), ("low", "Low")]
+        rows = "| clean | | Second pass | No remaining findings |\n"
+        rows += "".join(f"| fixed | {priority} | Item | Verified |\n" for priority, _ in reversed(examples))
+        progress = self.progress.read_text().replace("## Report events", rows + "\n## Report events")
+        self.progress.write_text(progress)
+        report.build(self.task)
+        page = self.page()
+        self.assertEqual(re.findall(r'<li class="tile" data-status="\w+"(?: data-priority="(\w+)")?>', page),
+                         ["high", "mid", "low", ""])
+        for priority, caption in examples:
+            self.assertIn(
+                f'data-status="fixed" data-priority="{priority}"><small><span class="tile-priority">{caption}</span>'
+                f'<span class="tile-verdict" role="img" tabindex="0" aria-label="Fixed">{report.section_icon("check")}</span></small>', page
+            )
+        self.assertIn(f'aria-label="No findings">{report.section_icon("acceptance")}</span>', page)
+        self.progress.write_text(progress.replace("| fixed | high |", "| fixed | urgent |"))
+        with self.assertRaisesRegex(ValueError, "high, mid, or low"):
+            report.build(self.task)
 
     def test_only_public_fields_reach_the_page(self):
         self.progress.write_text(self.progress.read_text().replace(

@@ -28,7 +28,16 @@
     "stage7": "Testing",
     "stage8": "Independent review",
     "stage9": "Corrections",
-    "stage10": "Completion"
+    "stage10": "Completion",
+    "review-title": "Review results",
+    "review-open": "Open",
+    "review-waiting": "Awaiting decision",
+    "review-fixed": "Fixed",
+    "review-skipped": "Skipped",
+    "review-clean": "No findings",
+    "review-priority-high": "High",
+    "review-priority-mid": "Medium",
+    "review-priority-low": "Low"
   },
   "pl": {
     "report": "Raport zadania",
@@ -59,6 +68,15 @@
     "stage7": "Testy",
     "stage8": "Niezależne review",
     "stage9": "Poprawki",
-    "stage10": "Zakończenie"
+    "stage10": "Zakończenie",
+    "review-title": "Wyniki review",
+    "review-open": "Otwarte",
+    "review-waiting": "Oczekuje na decyzję",
+    "review-fixed": "Naprawiono",
+    "review-skipped": "Pominięto",
+    "review-clean": "Bez uwag",
+    "review-priority-high": "Wysoki",
+    "review-priority-mid": "Średni",
+    "review-priority-low": "Niski"
   }
 }

@@ -97,7 +97,7 @@ h1 {
   border-top: 1px solid var(--line);
 }
 h2 { font-size: var(--text-heading); letter-spacing: -.035em; line-height: 1.25; }
-.stages, .events { list-style: none; padding: 0; }
+.stages, .tiles { list-style: none; padding: 0; }
 .stages li {
   position: relative;
   display: grid;
@@ -181,7 +181,7 @@ h2 { font-size: var(--text-heading); letter-spacing: -.035em; line-height: 1.25;
 }
 .card > h2 { padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
 .card h3 { margin: 20px 0 8px; color: var(--muted); font-size: var(--text-small); letter-spacing: .06em; text-transform: uppercase; }
-.card p, .items, .events { font-size: var(--text-body); }
+.card p, .items, .tiles { font-size: var(--text-body); }
 .plan summary {
   position: relative;
   display: block;
@@ -281,43 +281,91 @@ h2 { font-size: var(--text-heading); letter-spacing: -.035em; line-height: 1.25;
 .items { padding-left: 1.55rem; }
 .items li { padding: 4px 0 4px 4px; }
 .items li::marker { color: var(--red); font-weight: 700; }
-.events {
+.tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   gap: 12px;
 }
-[data-event="decision"] {
-  --event-background: var(--navy);
-  --event-accent: var(--blue);
-}
-[data-event="change"] {
-  --event-background: #352449;
-  --event-accent: #d3acff;
-}
-.events li {
+[data-event="decision"] { --tile-background: var(--navy); --tile-accent: var(--blue); }
+[data-event="change"] { --tile-background: #352449; --tile-accent: #d3acff; }
+[data-event="review"] { --tile-background: #183432; --tile-accent: #80d7c6; }
+[data-event="accepted-risk"], .tile[data-priority="high"] { --tile-background: #441f26; --tile-accent: #ff9399; }
+.tile[data-priority="mid"] { --tile-background: #393018; --tile-accent: #f4cd60; }
+.tile[data-priority="low"] { --tile-background: #2e3035; --tile-accent: #c2c6cd; }
+[data-event] > h2 .section-icon { stroke: var(--tile-accent); }
+.tile {
   padding: 16px;
-  background: var(--event-background, var(--paper));
+  background: var(--tile-background);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
-.events small {
+.tile p, .tile p code { font-size: var(--text-small); }
+.tile small {
   display: block;
-  color: var(--event-accent, var(--red));
+  color: var(--tile-accent);
   font-size: var(--text-small);
   font-weight: 650;
   margin-bottom: 8px;
 }
 
-:is([data-event="decision"], [data-event="change"]) .event-number {
+.tile-badge {
   display: inline-block;
   padding: .1em .45em;
   border-radius: .3em;
-  background: var(--event-accent);
-  color: var(--event-background);
+  background: var(--tile-accent);
+  color: var(--tile-background);
   font-size: 1rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
+.tile-priority {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: normal;
+}
+.tile-priority::before {
+  content: "";
+  flex: none;
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+  background: var(--tile-accent);
+}
+.tile[data-status] > small {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--line);
+}
+.tile-verdict {
+  position: relative;
+  display: flex;
+  margin-inline-start: auto;
+  color: var(--ink);
+}
+.tile-verdict:is(:hover, :focus)::after {
+  content: attr(aria-label);
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 0;
+  bottom: 100%;
+  width: max-content;
+  max-width: min(16rem, 75vw);
+  padding: .3rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: .3rem;
+  background: var(--paper);
+  font-size: .75rem;
+  font-weight: 400;
+}
+.tile-verdict .section-icon { flex: none; width: 1.375rem; margin: 0; stroke: currentColor; }
+.tile[data-status="waiting"] .tile-verdict .section-icon { color: #f4cd60; }
+.tile[data-status="fixed"] .tile-verdict .section-icon { color: #81d69a; }
+.tile[data-status="skipped"] .tile-verdict .section-icon { color: #c2c6cd; }
 .empty { color: var(--muted); }
 @media screen {
   .layout { height: 100dvh; grid-template-rows: minmax(0, 1fr); }

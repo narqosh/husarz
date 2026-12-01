@@ -44,6 +44,11 @@
 | 9 | pending |
 | 10 | pending |
 
+## Report review
+
+| Status | Priority | Finding | Outcome |
+|---|---|---|---|
+
 ## Report events
 
 | Stage | Kind | Summary |

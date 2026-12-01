@@ -15,6 +15,7 @@ import webbrowser
 ASSETS = Path(__file__).resolve().parents[1] / "assets" / "report"
 STATES = ("pending", "active", "waiting", "blocked", "done", "skipped")
 EVENTS = ("decision", "change", "accepted-risk")
+REVIEW_PRIORITIES = ("high", "mid", "low")
 
 INLINE_MARKUP = r"(?<!`)`([^`\n]+)`(?!`)|(?<!\*)\*\*([^*\n]+)\*\*(?!\*)"
 WORD = r"\b[^\W\d]\w*(?:\.[^\W\d]\w*)*(?:\(\))?"
@@ -47,7 +48,12 @@ ICON_PATHS = {
     "decision": "M12 2.5 21.5 12 12 21.5 2.5 12z M8 12l3 3 5-6",
     "change": "M3 7h17m-4-4 4 4-4 4 M21 17H4m4-4-4 4 4 4",
     "accepted-risk": "M12 3 22 20H2z M12 9v5 M12 17v.2",
+    "clock": "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M12 6.5V12l3.5 2",
+    "skip": "M5 5l14 14 M19 5 5 19",
+    "check": "M4 12l5 5L20 6",
 }
+
+VERDICT_ICONS = {"waiting": "clock", "fixed": "check", "skipped": "skip", "clean": "acceptance", "open": "findings"}
 
 
 def section_icon(key):
@@ -132,11 +138,30 @@ def read_task(task):
     if len(current) != 1 and not (not current and all(s in ("done", "skipped") for s in states.values())):
         raise ValueError("Mark one current stage, or mark every stage done or skipped")
     events = {kind: [] for kind in EVENTS}
+    sequence = 0
     for number, kind, summary in rows(progress, "events", ["Stage", "Kind", "Summary"]):
         if kind not in events or not summary:
             raise ValueError("Report events require a kind and a public summary")
-        events[kind].append((stage_number(number), summary))
-    return info, states, events, fields(progress, "labels")
+        if kind in ("decision", "change"):
+            sequence += 1
+            entry = sequence
+        else:
+            entry = len(events[kind]) + 1
+        events[kind].append((entry, stage_number(number), summary))
+    columns = ["Status", "Finding", "Outcome"]
+    legacy_review = progress.get("Report review", [])[:1] == [columns]
+    if legacy_review:
+        review = [(status, "", finding, outcome) for status, finding, outcome in rows(progress, "review", columns)]
+    else:
+        review = rows(progress, "review", ["Status", "Priority", "Finding", "Outcome"])
+    for status, priority, finding, outcome in review:
+        if status not in ("open", "waiting", "fixed", "skipped", "clean") or not finding or not outcome:
+            raise ValueError("Report review requires a valid status, finding, and outcome")
+        if not legacy_review and priority not in (("",) if status == "clean" else REVIEW_PRIORITIES):
+            raise ValueError("Use high, mid, or low for a review finding and leave clean reviews unranked")
+    priority_order = (*REVIEW_PRIORITIES, "")
+    review.sort(key=lambda row: priority_order.index(row[1]))
+    return info, states, events, review, fields(progress, "labels")
 
 
 def inline_text(value, tokens=INLINE_TOKEN):
@@ -272,11 +297,11 @@ def render_plan(path, label):
 
 
 def render(task):
-    info, states, events, overrides = read_task(task)
+    info, states, events, review, overrides = read_task(task)
     lang = info["Language"].lower().strip()
     catalog = json.loads((ASSETS / "labels.json").read_text(encoding="utf-8"))
     base = catalog.get(lang.split("-")[0])
-    required_labels = {key for key in catalog["en"] if not key.startswith("plan-")}
+    required_labels = {key for key in catalog["en"] if not key.startswith(("plan-", "review-"))}
     if not base and not overrides.keys() >= required_labels:
         raise ValueError("Provide localized Report labels for this language (see report.md)")
     labels = dict(base or {})
@@ -287,13 +312,27 @@ def render(task):
             raise ValueError(f"Provide a localized Report labels value for {key} (see report.md)")
         return escape(labels[key])
 
+    def tile(badge, body, caption="", priority="", status=""):
+        status_attr = f' data-status="{status}"' if status else ""
+        badge_class = "tile-priority" if priority else "tile-badge"
+        heading = f'<span class="{badge_class}">{badge}</span>' if badge else ""
+        if status:
+            icon = section_icon(VERDICT_ICONS[status])
+            heading += (
+                f'<span class="tile-verdict" role="img" tabindex="0" '
+                f'aria-label="{label("review-" + status)}">{icon}</span>'
+            )
+        elif caption:
+            heading += f" · {caption}"
+        priority_attr = f' data-priority="{priority}"' if priority else ""
+        return f'<li class="tile"{status_attr}{priority_attr}><small>{heading}</small>{body}</li>'
+
     def event_card(kind):
         items = "".join(
-            f'<li><small><span class="event-number">#{number}</span> · {label("stage" + str(n))}</small>'
-            f'<p>{report_prose(summary)}</p></li>'
-            for number, (n, summary) in enumerate(reversed(events[kind]), start=1)
+            tile(f"#{number}", f"<p>{report_prose(summary)}</p>", label(f"stage{n}"))
+            for number, n, summary in events[kind]
         )
-        content = f'<ol class="events">{items}</ol>' if items else f'<p class="empty">{label("empty-" + kind)}</p>'
+        content = f'<ol class="tiles">{items}</ol>' if items else f'<p class="empty">{label("empty-" + kind)}</p>'
 
         return f'<section class="card" data-event="{kind}"><h2>{section_icon(kind)}{label(kind)}</h2>{content}</section>'
 
@@ -331,6 +370,21 @@ def render(task):
 
     stage_list = "".join(stage_item(n) for n in range(1, 11))
     plan_html = render_plan(task / "plan.md", label)
+    review_html = ""
+    if review:
+        findings = "".join(
+            tile(
+                label("review-priority-" + priority) if priority else "",
+                f"<p><strong>{report_prose(finding)}</strong></p><p>{report_prose(outcome)}</p>",
+                priority=priority,
+                status=status,
+            )
+            for status, priority, finding, outcome in review
+        )
+        review_html = (
+            f'<section class="card" data-event="review"><h2>{section_icon("findings")}{label("review-title")}</h2>'
+            f'<ul class="tiles">{findings}</ul></section>'
+        )
     tab_title = re.sub(INLINE_MARKUP, lambda match: match[1] or match[2], info["Title"])
 
     rider = (ASSETS / "wings.svg").read_text(encoding="utf-8")
@@ -344,7 +398,7 @@ def render(task):
 </aside><main class="content" tabindex="0" aria-labelledby="report-title"><header class="summary">
 <p class="eyebrow">{section_icon("report")}{label("report")}</p>
 <h1 id="report-title">{inline_text(info["Title"])}</h1><p class="subtitle">{report_prose(info.get("Goal", ""))}</p></header>
-{plan_html}{event_card("decision")}{event_card("change")}{event_card("accepted-risk")}
+{plan_html}{review_html}{event_card("decision")}{event_card("change")}{event_card("accepted-risk")}
 </main></div>'''
     # The generated page and the tiny revision signal survive agent restarts.
     script = (ASSETS / "refresh.js").read_text(encoding="utf-8")

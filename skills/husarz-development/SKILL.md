@@ -62,11 +62,11 @@ Use the named Husarz roles when delegating. Husarz remains the lead.
 
 | Profile | Task name | Display name | Assignment |
 |---|---|---|---|
-| `husarz_kukuczka` | `kukuczka` | Kukuczka | Trace existing behavior, dependencies, and tests. |
+| `husarz_malysz` | `malysz` | Małysz | Trace existing behavior, dependencies, and tests. |
 | `husarz_kubica` | `kubica` | Kubica | Implement the approved plan, run checks, and address review findings. |
 | `husarz_kopernik` | `kopernik` | Kopernik | Independently review the implementer's changes and verify fixes. |
 
-Use the display name in chat messages, journal entries, and reports in every language. Include it in the report's Current field while a subagent owns the current action. When spawning an agent, pass the lowercase surname as `task_name` so the desktop panel displays the capitalized surname. Select the profile separately when available and give the role in the brief. Reuse the agent for follow-up work. Keep implementation and review in separate agent threads.
+Use the display name in chat messages, journal entries, and reports in every language. Include it in the report's Current field while a subagent owns the current action. When spawning an agent, pass the ASCII task name from the table as `task_name` and use the exact display name in public text. Select the profile separately when available and give the role in the brief. Reuse the agent for follow-up work. Keep implementation and review in separate agent threads.
 
 Prefer GPT-6.2 Astra at `medium` for the lead. Give each subagent an explicit model, effort, scope, relevant context, and expected result. Use `gpt-6.2-astra`, `gpt-6.2-sol`, or `gpt-6-luna`. Default repository analysis to Sol at `medium`. Assign implementation and review to different agents.
 
@@ -89,8 +89,8 @@ For review, use Astra at `high` for changes to user-visible behavior, API contra
 | 5. Approval | Present `Plan vN` in chat with requirements, sourced findings, and assumptions to correct. Wait for explicit approval of that plan. Apply feedback and present the next version for approval. |
 | 6. Implementation | Delegate the approved scope using the implementation model rules above. Use `$dotnet-implementation` for C#/.NET. Resolve technical details within scope. Return to stages 3–5 for changes to behavior, scope, acceptance criteria, accepted risk, or ongoing maintenance obligations. |
 | 7. Testing | Have the implementer use `$unit-test-writer` for C# unit tests, then `$verify-simplify-unit-tests` for changed tests. Build and run relevant checks. Return implementation defects to stage 6. Distinguish verified results from outstanding checks. |
-| 8. Review | Give an independent reviewer the criteria, diff, and check results. Use the review model rules above. Return missing evidence to stage 7 and blocking findings to stage 9. On a clean review, proceed to final cleanup. |
-| 9. Fixes | Have the implementer fix findings, rerun relevant tests, and return changes to the reviewer. Recheck modified tests. If a defect recurs, revisit the diagnosis. Continue until the criteria pass and blocking findings are closed, or report a specific blocker. |
+| 8. Review | Give an independent reviewer the criteria, diff, and check results. Use the review model rules above. Return missing evidence to stage 7 and blocking findings to stage 9. Publish each finding in the report as it arrives, or record a clean review. When a finding requires a material scope change, a major redesign, or acceptance of significant risk, publish its impact and options, mark the stage waiting, and ask the user to choose. Pause affected work until they respond. Record their decision and seek approval for a revised plan when required. On a clean review, proceed to final cleanup. |
+| 9. Fixes | Have the implementer fix findings, rerun relevant tests, and return changes to the reviewer. Update each public finding with the verified fix or the reason for skipping it. Recheck modified tests. If a defect recurs, revisit the diagnosis. Continue until the criteria pass and blocking findings are closed, or report a specific blocker. |
 | 10. Completion | Run `$clean-code-separations` as the final editing step across the task's code changes, including after a clean first review. Exclude Markdown from formatting. If cleanup changes code, inspect the final diff, build, run relevant checks, and have the reviewer verify the delta. Record and report the outcome once the final changes satisfy the criteria. |
 
 Use `$ponytail` in `full` mode for code work and `$caveman` for communication according to user preferences. Follow the applicable `RTK.md`: run commands normally and use `rtk bypass` when condensed output is unusable. Include the relevant skill names in each assignment.
