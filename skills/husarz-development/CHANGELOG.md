@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Limit automatic review to three rounds per task. Persist round assignments and require an explicit decision before another round.
+
+- Store each plan revision in its own Markdown file and display saved versions oldest first in the offline report, including legacy plans.
+- Show decisions and scope changes in one chronological list, time since publication in the header, and reviewer portraits on attributed findings.
+
 Planned first release: `0.1.0`.
 
 - Ship the workflow and five supporting skills together on macOS and native Windows. The installer recommends missing optional integrations and links to their repositories. The workflow runs with any combination of these integrations.

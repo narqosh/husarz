@@ -19,6 +19,11 @@
 | When | Action or decision | Result, relevant files, or verified version |
 |---|---|---|
 
+## Review rounds
+
+| Round | Snapshot | Kopernik | Małysz | Outcome or extra-round authorization |
+|---|---|---|---|---|
+
 ## Report overview
 
 | Key | Value |
@@ -46,8 +51,8 @@
 
 ## Report review
 
-| Status | Priority | Finding | Outcome |
-|---|---|---|---|
+| Status | Priority | Reviewers | Finding | Outcome |
+|---|---|---|---|---|
 
 ## Report events
 

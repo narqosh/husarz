@@ -1,6 +1,9 @@
 """Build a standalone, live-updating local task report from its Markdown records."""
 
 import argparse
+from base64 import b64encode
+from contextlib import contextmanager
+from datetime import datetime, timezone
 import hashlib
 from html import escape
 from pathlib import Path
@@ -13,9 +16,18 @@ import time
 import webbrowser
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets" / "report"
+PAGE_NAME = "report.html"
+REVISION_NAME = "report-version.js"
 STATES = ("pending", "active", "waiting", "blocked", "done", "skipped")
 EVENTS = ("decision", "change", "accepted-risk")
 REVIEW_PRIORITIES = ("high", "mid", "low")
+REVIEWERS = {"kopernik": "Kopernik", "malysz": "Małysz"}
+PLAN_FILENAME = re.compile(r"plan-v([1-9][0-9]*)\.md")
+PLAN_TITLE = re.compile(r"# Plan v([1-9][0-9]*)")
+PLAN_STATUS = re.compile(r"<!-- plan-status: (draft|pending|approved) -->")
+LEGACY_PLAN_REVISION = re.compile(r"Revision ([1-9][0-9]*)\s*[—–-]\s*(draft|pending|approved)(?: in chat)?")
+PUBLICATION_TIME = '<time class="updated-time"></time>'
+PUBLISHED_TIME = re.compile(r'<time class="updated-time" datetime="[^"]+">[^<]+</time>')
 
 INLINE_MARKUP = r"(?<!`)`([^`\n]+)`(?!`)|(?<!\*)\*\*([^*\n]+)\*\*(?!\*)"
 WORD = r"\b[^\W\d]\w*(?:\.[^\W\d]\w*)*(?:\(\))?"
@@ -46,7 +58,6 @@ ICON_PATHS = {
     "acceptance": "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0z M7.5 12l3 3 6-6",
     "plan-section": "M5 5v10h13m-4-4 4 4-4 4",
     "decision": "M12 2.5 21.5 12 12 21.5 2.5 12z M8 12l3 3 5-6",
-    "change": "M3 7h17m-4-4 4 4-4 4 M21 17H4m4-4-4 4 4 4",
     "accepted-risk": "M12 3 22 20H2z M12 9v5 M12 17v.2",
     "clock": "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M12 6.5V12l3.5 2",
     "skip": "M5 5l14 14 M19 5 5 19",
@@ -120,6 +131,55 @@ def stage_number(value):
     return int(value)
 
 
+def legacy_reviewers(finding):
+    prefix, separator, _ = finding.partition(":")
+    if not separator:
+        return ()
+    names = {name.casefold(): key for key, name in REVIEWERS.items()}
+    names.update({key: key for key in REVIEWERS})
+    named_authors = prefix.replace("**", "").casefold().strip()
+    authors = re.split(r"\s+(?:and|i)\s+|\s*,\s*", named_authors)
+    if any(author not in names for author in authors):
+        return ()
+    return tuple(dict.fromkeys(names[author] for author in authors))
+
+
+def read_review(progress):
+    columns = ["Status", "Priority", "Reviewers", "Finding", "Outcome"]
+    has_priority = [column for column in columns if column != "Reviewers"]
+    unranked = ["Status", "Finding", "Outcome"]
+    header = progress.get("Report review", [])[:1]
+    if header == [unranked]:
+        data = [
+            (status, "", "", finding, outcome)
+            for status, finding, outcome in rows(progress, "review", unranked)
+        ]
+    elif header == [has_priority]:
+        data = [
+            (status, priority, "", finding, outcome)
+            for status, priority, finding, outcome in rows(progress, "review", has_priority)
+        ]
+    else:
+        data = rows(progress, "review", columns)
+
+    review = []
+    for status, priority, authors, finding, outcome in data:
+        if status not in VERDICT_ICONS or not finding or not outcome:
+            raise ValueError("Report review requires a valid status, finding, and outcome")
+        allowed_priorities = ("",) if status == "clean" else REVIEW_PRIORITIES
+        if header != [unranked] and priority not in allowed_priorities:
+            raise ValueError("Use high, mid, or low for a review finding and leave clean reviews unranked")
+        if header == [columns]:
+            reviewers = tuple(author.strip() for author in authors.split(","))
+            if not all(author in REVIEWERS for author in reviewers) or len(set(reviewers)) != len(reviewers):
+                raise ValueError("Report review requires kopernik, malysz, or both, separated by a comma")
+        else:
+            reviewers = legacy_reviewers(finding)
+        review.append((status, priority, reviewers, finding, outcome))
+    priority_order = (*REVIEW_PRIORITIES, "")
+    return sorted(review, key=lambda row: priority_order.index(row[1]))
+
+
 def read_task(task):
     progress = tables(task / "progress.md")
     info = fields(progress, "overview")
@@ -137,31 +197,13 @@ def read_task(task):
     current = [n for n, state in states.items() if state in ("active", "blocked", "waiting")]
     if len(current) != 1 and not (not current and all(s in ("done", "skipped") for s in states.values())):
         raise ValueError("Mark one current stage, or mark every stage done or skipped")
-    events = {kind: [] for kind in EVENTS}
-    sequence = 0
+    events = {"decision": [], "accepted-risk": []}
     for number, kind, summary in rows(progress, "events", ["Stage", "Kind", "Summary"]):
-        if kind not in events or not summary:
+        if kind not in EVENTS or not summary:
             raise ValueError("Report events require a kind and a public summary")
-        if kind in ("decision", "change"):
-            sequence += 1
-            entry = sequence
-        else:
-            entry = len(events[kind]) + 1
-        events[kind].append((entry, stage_number(number), summary))
-    columns = ["Status", "Finding", "Outcome"]
-    legacy_review = progress.get("Report review", [])[:1] == [columns]
-    if legacy_review:
-        review = [(status, "", finding, outcome) for status, finding, outcome in rows(progress, "review", columns)]
-    else:
-        review = rows(progress, "review", ["Status", "Priority", "Finding", "Outcome"])
-    for status, priority, finding, outcome in review:
-        if status not in ("open", "waiting", "fixed", "skipped", "clean") or not finding or not outcome:
-            raise ValueError("Report review requires a valid status, finding, and outcome")
-        if not legacy_review and priority not in (("",) if status == "clean" else REVIEW_PRIORITIES):
-            raise ValueError("Use high, mid, or low for a review finding and leave clean reviews unranked")
-    priority_order = (*REVIEW_PRIORITIES, "")
-    review.sort(key=lambda row: priority_order.index(row[1]))
-    return info, states, events, review, fields(progress, "labels")
+        section = "accepted-risk" if kind == "accepted-risk" else "decision"
+        events[section].append((stage_number(number), kind, summary))
+    return info, states, events, read_review(progress), fields(progress, "labels")
 
 
 def inline_text(value, tokens=INLINE_TOKEN):
@@ -218,14 +260,14 @@ PLAN_HEADINGS = (
 
 def plan_section_header(title):
     if title == "TL;DR":
-        return '<section class="plan-section plan-tldr"><h3>TL;DR</h3>'
+        return '<section class="plan-section plan-tldr"><h4>TL;DR</h4>'
 
     icon = "plan-section"
     for key, pattern in PLAN_HEADINGS:
         if re.search(pattern, title, re.I):
             icon = key
             break
-    return f'<section class="plan-section"><h3>{section_icon(icon)}{inline_text(title)}</h3>'
+    return f'<section class="plan-section"><h4>{section_icon(icon)}{inline_text(title)}</h4>'
 
 
 def plan_blocks(markdown):
@@ -281,42 +323,81 @@ def plan_body(markdown, task):
     return "".join(blocks)
 
 
-def render_plan(path, label):
-    icon = section_icon("plan")
+def plan_paths(task):
+    versions = sorted(path for path in task.glob("plan-v*.md") if PLAN_FILENAME.fullmatch(path.name))
+    return [task / "plan.md", *versions]
 
-    def details(heading, body):
-        return (
-            f'<details class="card plan" id="report-plan"><summary><h2>{icon}{heading}</h2></summary>'
+
+def read_plan(path):
+    title, _, rest = path.read_text(encoding="utf-8").lstrip().partition("\n")
+    metadata, _, body = rest.lstrip().partition("\n")
+    numbered = PLAN_TITLE.fullmatch(title)
+    status = PLAN_STATUS.fullmatch(metadata)
+    filename = PLAN_FILENAME.fullmatch(path.name)
+    if filename or status:
+        if not numbered:
+            raise ValueError(f"{path.name} must start with '# Plan vN'")
+        if filename and filename[1] != numbered[1]:
+            raise ValueError(f"{path.name} must match its plan title: {title[2:]}")
+        if not status:
+            raise ValueError(f"{path.name} must give plan-status as draft, pending, or approved")
+        body_lines = (line.strip() for line in body.splitlines())
+        if not any(line and not re.fullmatch(r"#{1,6}(?:[ \t]+.*)?", line) for line in body_lines):
+            raise ValueError(f"{path.name} must contain public plan content below its title")
+        return int(numbered[1]), status[1], body, None
+
+    # Older plans mix public steps with private notes outside the report table.
+    legacy = tables(path)
+    if metadata.startswith("<!-- plan-status") or (numbered and not legacy.get("Report plan")):
+        raise ValueError(f"{path.name} must give plan-status as draft, pending, or approved")
+    steps = rows(legacy, "plan", ["Revision", "Step"])
+    if not steps:
+        if not title:
+            raise ValueError(f"{path.name} is empty")
+        return None
+
+    revision = steps[0][0]
+    if not re.fullmatch(r"[1-9][0-9]*", revision) or any(rev != revision or not step for rev, step in steps):
+        raise ValueError("Report plan must contain steps from one numbered plan")
+    recorded = LEGACY_PLAN_REVISION.fullmatch(metadata)
+    if any(match and match[1] != revision for match in (numbered, recorded)):
+        raise ValueError(f"{path.name} must agree with the revision in Report plan")
+    return int(revision), recorded[2] if recorded else "", "", steps
+
+
+def render_plans(task, label):
+    icon = section_icon("plan")
+    plans = {}
+    for path in plan_paths(task):
+        if path.is_file():
+            plan = read_plan(path)
+            if plan:
+                version, status, markdown, steps = plan
+                plans[version] = status, markdown, steps
+
+    latest = max(plans, default=None)
+    cards = []
+    for version, (status, markdown, steps) in sorted(plans.items()):
+        heading = f"Plan v{version}"
+        if status:
+            heading += f' <small>{label("plan-" + status)}</small>'
+        if steps:
+            items = "".join(f"<li>{report_prose(step)}</li>" for _, step in steps)
+            body = f'<ol class="items">{items}</ol>'
+        else:
+            body = plan_body(markdown, task)
+        opened = " open" if version == latest else ""
+        cards.append(
+            f'<details class="card plan" id="plan-v{version}"{opened}><summary><h3>{icon}{heading}</h3></summary>'
             f'<div class="plan-body">{body}</div></details>'
         )
-
-    legacy = {}
-    if path.is_file():
-        title, _, rest = path.read_text(encoding="utf-8").lstrip().partition("\n")
-        metadata, _, body = rest.lstrip().partition("\n")
-        numbered = re.fullmatch(r"# Plan v[1-9][0-9]*", title)
-        status = re.fullmatch(r"<!-- plan-status: (draft|pending|approved) -->", metadata)
-        if status:
-            if not numbered:
-                raise ValueError("plan.md must start with '# Plan vN'")
-
-            heading = f'{title[2:]} <small>{label("plan-" + status[1])}</small>'
-            return details(heading, plan_body(body, path.parent))
-
-        # Older plans mix public steps with private notes outside the report table.
-        legacy = tables(path)
-        if metadata.startswith("<!-- plan-status") or (numbered and not legacy.get("Report plan")):
-            raise ValueError("plan.md must give plan-status as draft, pending, or approved")
-
-    steps = rows(legacy, "plan", ["Revision", "Step"])
-    revisions = {rev for rev, step in steps}
-    if len(revisions) > 1 or any(not re.fullmatch(r"[1-9][0-9]*", rev) or not step for rev, step in steps):
-        raise ValueError("Report plan must contain steps from one numbered plan")
-    if steps:
-        items = "".join(f"<li>{report_prose(step)}</li>" for _, step in steps)
-        return details(f"Plan v{steps[0][0]}", f'<ol class="items">{items}</ol>')
-
-    return f'<section class="card"><h2>{icon}{label("plan")}</h2><p class="empty">{label("empty-plan")}</p></section>'
+    if cards:
+        content = f'<h2 class="plan-history-heading">{label("plan-history")}</h2>' + "".join(cards)
+    else:
+        content = (
+            f'<section class="card"><h2>{icon}{label("plan")}</h2><p class="empty">{label("empty-plan")}</p></section>'
+        )
+    return f'<div class="plan-history" id="plan">{content}</div>'
 
 
 def render(task):
@@ -324,18 +405,25 @@ def render(task):
     lang = info["Language"].lower().strip()
     catalog = json.loads((ASSETS / "labels.json").read_text(encoding="utf-8"))
     base = catalog.get(lang.split("-")[0])
-    required_labels = {key for key in catalog["en"] if not key.startswith(("plan-", "review-"))}
-    if not base and not overrides.keys() >= required_labels:
+    required_labels = {key for key in catalog["en"] if not key.startswith(("plan-", "review-", "event-", "updated"))}
+    if not base and (not overrides.keys() >= required_labels or not {"event-change", "change"} & overrides.keys()):
         raise ValueError("Provide localized Report labels for this language (see report.md)")
     labels = dict(base or {})
     labels.update(overrides)
+    labels.setdefault("plan-history", labels["plan"])
+    for status in ("draft", "pending", "approved"):
+        key = "plan-" + status
+        labels.setdefault(key, catalog["en"][key])
+    labels.setdefault("event-decision", labels["decision"])
+    if "event-change" not in labels:
+        labels["event-change"] = labels["change"]
 
     def label(key):
         if key not in labels:
             raise ValueError(f"Provide a localized Report labels value for {key} (see report.md)")
         return escape(labels[key])
 
-    def tile(badge, body, caption="", priority="", status=""):
+    def tile(badge, body, caption="", priority="", status="", kind="", authors=""):
         status_attr = f' data-status="{status}"' if status else ""
         badge_class = "tile-priority" if priority else "tile-badge"
         heading = f'<span class="{badge_class}">{badge}</span>' if badge else ""
@@ -343,21 +431,31 @@ def render(task):
             heading += f" · {caption}"
         if heading:
             heading = f"<small>{heading}</small>"
+        if authors:
+            heading = f'<div class="tile-review-header">{heading}<div class="tile-reviewers">{authors}</div></div>'
         verdict = ""
         if status:
             icon = section_icon(VERDICT_ICONS[status])
             verdict = f'<div class="tile-verdict">{icon}{label("review-" + status)}</div>'
         priority_attr = f' data-priority="{priority}"' if priority else ""
-        return f'<li class="tile"{status_attr}{priority_attr}>{heading}{body}{verdict}</li>'
+        kind_attr = f' data-kind="{kind}"' if kind else ""
+        return f'<li class="tile"{status_attr}{priority_attr}{kind_attr}>{heading}{body}{verdict}</li>'
 
-    def event_card(kind):
+    def event_card(section):
         items = "".join(
-            tile(f"#{number}", f"<p>{report_prose(summary)}</p>", label(f"stage{n}"))
-            for number, n, summary in events[kind]
+            tile(
+                f"#{number}", f"<p>{report_prose(summary)}</p>",
+                f'{label("event-" + kind)} · {label(f"stage{n}")}' if section == "decision" else label(f"stage{n}"),
+                kind=kind,
+            )
+            for number, (n, kind, summary) in enumerate(events[section], 1)
         )
-        content = f'<ol class="tiles">{items}</ol>' if items else f'<p class="empty">{label("empty-" + kind)}</p>'
+        content = f'<ol class="tiles">{items}</ol>' if items else f'<p class="empty">{label("empty-" + section)}</p>'
 
-        return f'<section class="card" data-event="{kind}"><h2>{section_icon(kind)}{label(kind)}</h2>{content}</section>'
+        return (
+            f'<section class="card" data-event="{section}"><h2>{section_icon(section)}{label(section)}</h2>'
+            f'{content}</section>'
+        )
 
     current_stage = next(
         (n for n, state in states.items() if state in ("active", "waiting", "blocked")),
@@ -392,16 +490,25 @@ def render(task):
         )
 
     stage_list = "".join(stage_item(n) for n in range(1, 11))
-    plan_html = render_plan(task / "plan.md", label)
+    plan_html = render_plans(task, label)
     if review:
+        reviewer_ids = set()
+        for _, _, authors, _, _ in review:
+            reviewer_ids.update(authors)
+        portraits = {}
+        for author in reviewer_ids:
+            name = REVIEWERS[author]
+            source = b64encode((ASSETS / f"{author}.jpg").read_bytes()).decode("ascii")
+            portraits[author] = f'<img src="data:image/jpeg;base64,{source}" alt="{name}" title="{name}">'
         findings = "".join(
             tile(
                 label("review-priority-" + priority) if priority else "",
                 f"<p><strong>{report_prose(finding)}</strong></p><p>{report_prose(outcome)}</p>",
                 priority=priority,
                 status=status,
+                authors="".join(portraits[author] for author in authors),
             )
-            for status, priority, finding, outcome in review
+            for status, priority, authors, finding, outcome in review
         )
         review_body = f'<ul class="tiles">{findings}</ul>'
     else:
@@ -418,6 +525,7 @@ def render(task):
         f'{review_body}</section>'
     )
     tab_title = re.sub(INLINE_MARKUP, lambda match: match[1] or match[2], info["Title"])
+    updated = label("updated") + " " if "updated" in labels else ""
 
     rider = (ASSETS / "wings.svg").read_text(encoding="utf-8")
     css = (ASSETS / "style.css").read_text(encoding="utf-8")
@@ -428,9 +536,10 @@ def render(task):
 <h2 class="rail-heading" id="workflow-title">{section_icon("workflow")}{label("workflow")}</h2>
 <ol class="stages" tabindex="0">{stage_list}</ol>
 </aside><main class="content" tabindex="0" aria-labelledby="report-title"><header class="summary">
-<p class="eyebrow">{section_icon("report")}{label("report")}</p>
+<div class="summary-meta"><p class="eyebrow">{section_icon("report")}{label("report")}</p>
+<p class="publication">{section_icon("clock")}{updated}{PUBLICATION_TIME}</p></div>
 <h1 id="report-title">{inline_text(info["Title"])}</h1><p class="subtitle">{report_prose(info.get("Goal", ""))}</p></header>
-{plan_html}{review_html}{event_card("decision")}{event_card("change")}{event_card("accepted-risk")}
+{plan_html}{review_html}{event_card("decision")}{event_card("accepted-risk")}
 </main></div>'''
     # The generated page and the tiny revision signal survive agent restarts.
     script = (ASSETS / "refresh.js").read_text(encoding="utf-8")
@@ -450,16 +559,72 @@ def replace_file(path, text):
                 os.unlink(temp.name)
 
 
-def build(task):
+@contextmanager
+def publication_lock(task):
+    # Keep one lock file for all publishers. The OS releases its lock when a process exits.
+    with (task / ".report.lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                yield
+            finally:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
+
+
+def _publish(task):
     version, html = render(task)
-    page = task / "report.html"
-    revision = task / "report-version.js"
+    page = task / PAGE_NAME
+    revision = task / REVISION_NAME
     signal = f'window.husarzReportVersion = "{version}";\n'
-    creating = not (page.is_file() and revision.is_file())
-    if creating or revision.read_text(encoding="utf-8") != signal:
-        replace_file(page, html)
+    page_exists = page.is_file()
+    revision_exists = revision.is_file()
+    existing = page.read_text(encoding="utf-8", errors="replace") if page_exists else ""
+    content, published_times = PUBLISHED_TIME.subn(PUBLICATION_TIME, existing, count=1)
+    # A previous build may have written the page before a signal write failed.
+    if not published_times or content != html:
+        timestamp = datetime.fromtimestamp(time.time(), timezone.utc).isoformat(timespec="seconds")
+        published = f'<time class="updated-time" datetime="{timestamp}">{timestamp}</time>'
+        replace_file(page, html.replace(PUBLICATION_TIME, published, 1))
+    if not revision_exists or revision.read_text(encoding="utf-8", errors="replace") != signal:
         replace_file(revision, signal)
-    return creating
+    return not (page_exists and revision_exists)
+
+
+def build(task):
+    with publication_lock(task):
+        return _publish(task)
+
+
+def output_signature(task):
+    files = []
+    for name in (PAGE_NAME, REVISION_NAME):
+        try:
+            stat = (task / name).stat()
+        except FileNotFoundError:
+            files.append(None)
+        else:
+            files.append((stat.st_ino, stat.st_mtime_ns, stat.st_size))
+    return tuple(files)
+
+
+def watch_checkpoint(task, previous):
+    with publication_lock(task):
+        inputs = tuple(
+            (path.name, path.read_bytes() if path.is_file() else None)
+            for path in (task / "progress.md", *plan_paths(task))
+        )
+        if (inputs, output_signature(task)) == previous:
+            return previous, None
+        creating = _publish(task)
+        return (inputs, output_signature(task)), creating
 
 
 def open_report(page):
@@ -478,15 +643,15 @@ def main():
     previous = None
     while True:
         try:
-            signature = tuple(p.read_bytes() if p.is_file() else None for p in
-                              (args.task / "progress.md", args.task / "plan.md"))
-            if signature != previous:
+            if args.watch:
+                previous, creating = watch_checkpoint(args.task, previous)
+            else:
                 creating = build(args.task)
-                page = args.task.resolve() / "report.html"
+            if creating is not None:
+                page = args.task.resolve() / PAGE_NAME
                 print(page, flush=True)
                 if creating and args.open_on_create and not open_report(page):
                     print("Could not open the report in the default browser.", file=sys.stderr)
-            previous = signature
         except (ValueError, OSError) as error:
             if not args.watch:
                 parser.exit(1, f"{error}\n")
