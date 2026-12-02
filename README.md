@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/husarz-logo.png" alt="Husarz logo" width="240">
+</p>
+
 # Husarz
 
 Husarz coordinates development tasks in Codex from requirements through verification. The lead agent presents a plan for approval, delegates implementation and testing, and coordinates two independent reviews. It records progress in the project's local checkout.
