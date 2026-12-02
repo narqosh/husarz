@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="docs/assets/husarz-logo.png" alt="Husarz logo" width="240">
-</p>
+![Husarz — a winged rider and red lance framed by feathers and armor](docs/assets/husarz-banner.svg)
 
 # Husarz
 
