@@ -62,12 +62,12 @@ The plan file, chat, and report carry the same plan content. Technical journal e
 
 ## Subagents
 
-| Name in chat and reports | Responsibility |
-|---|---|
-| **Kubica** | Investigates current behavior, dependencies, and test coverage. |
-| **Pudzian** | Implements the approved plan, runs tests, and fixes reported defects. |
-| **Kopernik** | Reviews changes against acceptance criteria and verifies fixes. |
-| **Małysz** | Independently reviews the same changes and fixes, focusing on regressions, failure paths, and gaps in test coverage. |
+| Avatar | Name in chat and reports | Responsibility |
+|:---:|---|---|
+| <img src="docs/assets/kubica.jpg" alt="Kubica in an ORLEN cap and black racing sunglasses" width="72" height="72"> | **Kubica** | Investigates current behavior, dependencies, and test coverage. |
+| <img src="docs/assets/pudzian.jpg" alt="Pudzian squinting in the sun" width="72" height="72"> | **Pudzian** | Implements the approved plan, runs tests, and fixes reported defects. |
+| <img src="skills/husarz-development/assets/report/kopernik.jpg" alt="Painted portrait of Kopernik" width="72" height="72"> | **Kopernik** | Reviews changes against acceptance criteria and verifies fixes. |
+| <img src="skills/husarz-development/assets/report/malysz.jpg" alt="Małysz in a ski helmet and goggles" width="72" height="72"> | **Małysz** | Independently reviews the same changes and fixes, focusing on regressions, failure paths, and gaps in test coverage. |
 
 The agents keep these names in every language.
 
