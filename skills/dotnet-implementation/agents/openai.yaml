@@ -1,0 +1,4 @@
+interface:
+  display_name: ".NET Implementation"
+  short_description: "Focused C#/.NET implementation rules"
+  default_prompt: "Use $dotnet-implementation to implement this C#/.NET change in repo style, with focused tests when they matter."

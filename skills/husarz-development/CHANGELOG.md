@@ -4,6 +4,8 @@
 
 Planned first release: `0.1.0`.
 
+- Ship the workflow and five supporting skills together on macOS and native Windows. The installer recommends missing optional integrations and links to their repositories. The workflow runs with any combination of these integrations.
+
 - Both .NET reviewers verify LINQ translation, the reason for any raw SQL, and explicit status lists in metrics.
 
 - Plans that change architecture illustrate the proposal with a text diagram or a labeled image in the approval chat and offline report.

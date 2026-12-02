@@ -34,6 +34,14 @@ After verifying the task directory is ignored and filling in `progress.md` for a
 python3 "$HOME/.agents/skills/husarz-development/scripts/report.py" --open-on-create "$task_dir"
 ```
 
+In Windows PowerShell use the same arguments with the installed Python 3 interpreter:
+
+```powershell
+py -3 "$HOME/.agents/skills/husarz-development/scripts/report.py" --open-on-create "$task_dir"
+```
+
+For later checkpoints, omit `--open-on-create`. Substitute `python` for `py -3` if the Python launcher is unavailable.
+
 After each update to the journal or plan, including immediately before waiting for an answer and after recording one, run the regular checkpoint command. Use it on resume before continuing and link the report in chat. Check the exit status. If validation fails, correct the affected record and retry. The previous valid report remains readable.
 
 ```sh

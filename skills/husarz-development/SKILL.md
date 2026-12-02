@@ -28,6 +28,10 @@ Create [progress.md](assets/progress.md) at stage 1 and [plan.md](assets/plan.md
 
 On resume, read the journal and any plan. Restore the recorded conversation language. For older records missing that field, use the original user request if available, otherwise the language of the resume request. Record the choice and continue new technical entries in English. Preserve historical entries, decisions, and plan numbers. Compare the saved branch, HEAD, working changes, and relevant files against the current checkout. Check interrupted operations before retrying. Repeat checks with missing results or whose inputs changed. Honor approval for the same `Plan vN`. If approval was pending, return to that decision. Convert an older plan to the current format in the task language before publishing it. A format or language change alone preserves its number and approval.
 
+## Running the local helpers
+
+Use the installed Python 3.9+ interpreter. The examples below and in the references use `python3` on macOS. In Windows PowerShell, use `py -3` (or `python` if that is the installed Python 3 command). Set `$task_dir` to the absolute task directory and `$scripts` to `"$HOME/.agents/skills/husarz-development/scripts"`. Quote paths on both platforms. Write task records in UTF-8.
+
 ## Context handoff
 
 At task entry, if the journal directory contains `.context-handoffs`, follow the [ownership check](references/context-handoff.md) before refreshing the journal or report.
@@ -114,7 +118,7 @@ After both reports arrive, compare their evidence. Merge duplicate findings, ret
 | 9. Fixes | Have the implementer apply the agreed fixes and rerun relevant tests. Have both reviewers verify the delta in parallel and reconcile their results. Update each public finding with the verified fix or the reason for skipping it. Recheck modified tests. If a defect recurs, revisit the diagnosis. Continue until the criteria pass and blocking findings are closed, or report a specific blocker. |
 | 10. Completion | Run `$clean-code-separations` as the final editing step across the task's code changes, including after a clean first review. Exclude Markdown from formatting. If cleanup changes code, inspect the final diff, build, run relevant checks, and have both reviewers verify the delta in parallel. Reconcile their results before completion. Record and report the outcome once the final changes satisfy the criteria. |
 
-Use `$ponytail` in `full` mode for code work and `$caveman` for communication according to user preferences. Follow the applicable `RTK.md`: run commands normally and use `rtk bypass` when condensed output is unusable. Include the relevant skill names in each assignment.
+When installed, use `$ponytail` in `full` mode for code work and `$caveman` for communication according to user preferences. When RTK is configured, follow its `RTK.md`: run commands normally and use `rtk bypass` when condensed output is unusable. Continue the workflow with the user's usual style and shell commands when an optional integration is absent. Include the available, relevant skill names in each assignment.
 
 ## Skill versions
 

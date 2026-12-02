@@ -1,6 +1,6 @@
 # Continue an active task in a fresh chat
 
-Run the commands below in the same checkout as the task. Resolve `scripts` relative to the installed Husarz skill. The task directory must already be excluded from Git.
+Run the commands below in the same checkout as the task. Resolve `scripts` relative to the installed Husarz skill. The task directory must already be excluded from Git. For all commands on Windows PowerShell, substitute `py -3` (or your installed `python` command) for `python3`. Use the same interpreter when composing a resume message for a Windows checkout.
 
 The local helper compares `last_token_usage.total_tokens` to `model_context_window` for the lead's session. Exactly 60% yields `continue`. A higher reading yields `handoff`. After the first check, the helper also looks for crossings between checks, including across compaction. It saves the reading under `.context-usage/` for this chat. A handoff result with `"persisted": false` still calls for a checkpoint. If the client supplies a context measurement but no usable thread identity, save the checkpoint and provide the normal manual resume instruction.
 

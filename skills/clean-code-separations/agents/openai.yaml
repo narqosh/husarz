@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clean code (separations)"
+  short_description: "Improve the formatting of current Git changes"
+  default_prompt: "Use $clean-code-separations to format the current Git changes while preserving behavior."

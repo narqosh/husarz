@@ -2,6 +2,44 @@
 
 Husarz prowadzi zadania programistyczne w Codexie od ustalenia wymagań po weryfikację zmian. Główny agent przedstawia plan do akceptacji, zleca implementację i testy, a następnie koordynuje dwa niezależne przeglądy zmian. Postęp zapisuje w lokalnej kopii repozytorium projektu.
 
+## Instalacja i aktualizacja
+
+Husarz działa w Codexie na **Windows i macOS**. Do instalacji na koncie użytkownika potrzebne są Git, Python 3.9 lub nowszy oraz Codex z obsługą skilli i subagentów. Repozytorium klonuje się do katalogu, który pozostanie na komputerze.
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/narqosh/husarz.git
+cd husarz
+.\husarz.cmd install
+```
+
+**macOS (Terminal)**
+
+```sh
+git clone https://github.com/narqosh/husarz.git
+cd husarz
+./husarz install
+```
+
+Instalator umieszcza sześć skilli w `~/.agents/skills` i cztery profile w katalogu `agents` użytkownika Codexa (domyślnie `~/.codex/agents`). Po ustawieniu `CODEX_HOME` profile trafiają do jego podkatalogu `agents`. Instalacja w Windows działa bez WSL, trybu deweloperskiego i uprawnień administratora.
+
+### Opcjonalne dodatki
+
+Husarz działa również bez dodatków. Podczas instalacji sprawdza się lokalnie obecność RTK, Ponytail i Caveman. Jeśli któregoś brakuje, instalator wyświetla zalecenie i linki do repozytoriów brakujących dodatków. Każdy z nich można zainstalować samodzielnie. Przy komplecie dodatków lub przy uruchomieniu bez interaktywnego terminala instalacja kończy się automatycznie.
+
+### Aktualizacja
+
+Na obu systemach aktualizację można uruchomić z dowolnego katalogu:
+
+```text
+husarz update
+```
+
+Polecenie pobiera zmiany ze śledzonej gałęzi zachowanego klonu i odświeża skille oraz profile w lokalizacji zapisanej podczas instalacji. Zmiany lokalne w klonie należy najpierw uporządkować. Przy konflikcie instalator wskazuje plik lub katalog. Aby zachować własną wersję skilla albo profilu, przed ponowieniem polecenia można przenieść ją do osobnej lokalizacji. Po przeniesieniu klonu ponownie uruchamia się polecenie instalacyjne z jego nowej lokalizacji.
+
+Jeżeli powłoka nie znajduje polecenia `husarz`, do zmiennej użytkownika `PATH` dodaje się katalog wskazany przez instalator. Na macOS z domyślną powłoką zsh służy do tego wpis `export PATH="$HOME/.local/bin:$PATH"` w `~/.zprofile`. W Windows w oknie **Edytuj zmienne środowiskowe dla konta** dodaje się katalog `%USERPROFILE%\.local\bin` jako nowy wpis zmiennej `Path`. Po zmianie otwiera się nowy terminal.
+
 ## Pierwsze zadanie
 
 Po instalacji zadanie rozpoczyna się w nowym czacie Codexa otwartym w repozytorium projektu. W poniższym przykładzie celem jest eksport zamówień.
@@ -19,34 +57,6 @@ Wyraźna akceptacja bieżącej wersji, np. **„Akceptuję Plan v1”**, pozwala
 Język pierwszego polecenia opisującego zadanie wyznacza język rozmowy, planu i raportu. Wybór zapisuje się w dzienniku i zachowuje po wznowieniu zadania. Język można zmienić na wyraźną prośbę.
 
 Plan w pliku, czacie i raporcie ma tę samą treść. Techniczne wpisy w dzienniku oraz wiadomości między agentami powstają po angielsku.
-
-## Instalacja dla wszystkich projektów
-
-Do pracy potrzebne są Git, Codex z obsługą skilli i subagentów, Python 3.9 lub nowszy oraz narzędzia do budowania i testowania projektu docelowego. Poniższe polecenia wykonuje się **w głównym katalogu repozytorium Husarza**. Dowiązania wskazują pliki w tej kopii repozytorium, więc po jej aktualizacji kolejne zadania korzystają z nowych instrukcji i profili.
-
-```sh
-mkdir -p "$HOME/.agents/skills"
-ln -s "$PWD/skills/husarz-development" "$HOME/.agents/skills/"
-readlink "$HOME/.agents/skills/husarz-development"
-```
-
-Jeśli dowiązanie już istnieje, do sprawdzenia instalacji wystarczy polecenie `readlink`. Wynik powinien wskazywać katalog `skills/husarz-development` w tym repozytorium.
-
-Profile czterech subagentów instaluje się z tego samego katalogu. Pętla dodaje brakujące dowiązania i zgłasza uszkodzone.
-
-```sh
-mkdir -p "$HOME/.codex/agents"
-for profile in "$PWD"/agents/husarz_*.toml; do
-  target="$HOME/.codex/agents/${profile##*/}"
-  if [ -L "$target" ] && [ ! -e "$target" ]; then
-    printf 'Uszkodzone dowiązanie profilu: %s\n' "$target" >&2
-  elif [ ! -e "$target" ]; then
-    ln -s "$profile" "$target"
-  fi
-done
-```
-
-Przy aktualizacji starszej instalacji ta sama pętla dodaje m.in. brakujący profil Pudziana. Profile Kubicy i Małysza są już aktualne, jeśli istniejące dowiązania wskazują pliki w tym repozytorium. Stare dowiązania `husarz_banach.toml`, `husarz_robert_kubica.toml` i `husarz_kukuczka.toml` można usunąć z `~/.codex/agents/` po sprawdzeniu, że prowadzą do tego repozytorium.
 
 ## Subagenci
 
@@ -139,6 +149,8 @@ Podczas ręcznej edycji dziennika lub planu można włączyć ciągłe generowan
 python3 "$HOME/.agents/skills/husarz-development/scripts/report.py" --watch ".husarz/tasks/dd-mm-yyyy-task-name"
 ```
 
+W PowerShellu zamiast `python3` używa się `py -3` lub polecenia `python` wskazującego Python 3.9+.
+
 ## Decyzje użytkownika
 
 Jeśli plan zmienia architekturę, przed akceptacją pokazuje się, które komponenty się zmienią i jak będą współpracować. Służy do tego schemat tekstowy lub podpisana ilustracja. Wybraną formę zachowuje się w pliku planu, czacie i raporcie.
@@ -151,7 +163,7 @@ Sposób włączenia trybu planowania zależy od klienta Codexa. Jeśli klient ud
 
 ## Skille i narzędzia
 
-Repozytorium dostarcza skill `husarz-development`, profile subagentów i skrypty pomocnicze. Pozostałe skille i narzędzia pochodzą ze środowiska Codexa.
+Repozytorium dostarcza skill `husarz-development`, pięć skilli pomocniczych, profile subagentów i skrypty raportowania. RTK, Ponytail i Caveman instaluje się opcjonalnie.
 
 | Zastosowanie | Skill lub narzędzie |
 |---|---|
@@ -165,4 +177,4 @@ Repozytorium dostarcza skill `husarz-development`, profile subagentów i skrypty
 
 ## Wersjonowanie
 
-Do pierwszego wydania skill `husarz-development` zachowuje wersję `0.1.0` w polu `metadata.version`. Zmiany zapisuje się w sekcji `Unreleased`. W kolejnych wydaniach zwiększa się numer PATCH przy poprawkach zgodnych wstecznie, MINOR przy zgodnych rozszerzeniach, a MAJOR przy zmianach zrywających zgodność zachowania lub formatu wznowienia. Plany numeruje się osobno dla każdego zadania, niezależnie od wersji skilla. [Definicja skilla](skills/husarz-development/SKILL.md) · [Historia zmian](skills/husarz-development/CHANGELOG.md)
+Każdy skill dostarczany w repozytorium ma własną wersję w polu `metadata.version` i plik `CHANGELOG.md` w swoim katalogu. Do pierwszego wydania obowiązuje wersja `0.1.0`. Zmiany zapisuje się w sekcji `Unreleased`. W kolejnych wydaniach zwiększa się numer PATCH przy poprawkach zgodnych wstecznie, MINOR przy zgodnych rozszerzeniach, a MAJOR przy zmianach zrywających zgodność zachowania lub formatu wznowienia. Plany numeruje się osobno dla każdego zadania, niezależnie od wersji skilla. [Definicja skilla](skills/husarz-development/SKILL.md) · [Historia zmian](skills/husarz-development/CHANGELOG.md)
