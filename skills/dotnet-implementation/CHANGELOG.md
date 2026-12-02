@@ -1,5 +1,7 @@
 # dotnet-implementation changelog
 
-## Unreleased
+## 1.0.0 - 2026-12-02
 
-- Included in the Husarz distribution for the first release (`0.1.0`).
+### Added
+
+- Guidance for implementing and verifying C#/.NET changes against project conventions and the latest released behavior.

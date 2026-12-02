@@ -1,5 +1,7 @@
 # test-case-designer changelog
 
-## Unreleased
+## 1.0.0 - 2026-12-02
 
-- Included in the Husarz distribution for the first release (`0.1.0`).
+### Added
+
+- Test planning for C# code that prioritizes expected behavior, edge cases, and failure paths.

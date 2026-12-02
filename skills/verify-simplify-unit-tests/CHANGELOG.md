@@ -1,5 +1,7 @@
 # verify-simplify-unit-tests changelog
 
-## Unreleased
+## 1.0.0 - 2026-12-02
 
-- Included in the Husarz distribution for the first release (`0.1.0`).
+### Added
+
+- A review workflow for simplifying C# unit tests, removing duplicate cases, and filling gaps in behavior coverage.

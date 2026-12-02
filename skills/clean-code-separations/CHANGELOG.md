@@ -1,5 +1,7 @@
 # clean-code-separations changelog
 
-## Unreleased
+## 1.0.0 - 2026-12-02
 
-- Included in the Husarz distribution for the first release (`0.1.0`).
+### Added
+
+- Formatting guidance for separating logical steps and breaking up dense expressions while preserving behavior.

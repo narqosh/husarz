@@ -2,7 +2,7 @@
 name: dotnet-implementation
 description: Write, fix, or refactor C#/.NET production code in new or existing applications, following project conventions and verifying changed behavior.
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
 ---
 
 # .NET Implementation

@@ -2,7 +2,7 @@
 name: test-case-designer
 description: Design test cases for a class, method, handler, service, or feature by reading the provided code and identifying valuable scenarios, edge cases, failure paths, and non-testable areas before writing tests. Use when Codex needs to decide what should be tested, what should be skipped, how to prioritize coverage, or how to turn C# implementation logic into a focused test plan.
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
 ---
 
 # Test Case Designer

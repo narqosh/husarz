@@ -182,4 +182,4 @@ The repository includes `husarz-development`, five supporting skills, subagent p
 
 ## Versioning
 
-Each bundled skill has its own `metadata.version` and `CHANGELOG.md`. Before the first release, the version stays at `0.1.0` and changes go under `Unreleased`. Subsequent releases increment PATCH for compatible fixes, MINOR for compatible extensions, and MAJOR for incompatible changes to behavior or the resume format. Plan numbers are local to each task and independent of skill versions. [Skill definition](skills/husarz-development/SKILL.md) · [Changelog](skills/husarz-development/CHANGELOG.md)
+Each bundled skill has its own `metadata.version` and `CHANGELOG.md`. Pending changes go under `Unreleased`. Releases increment PATCH for compatible fixes, MINOR for compatible extensions, and MAJOR for incompatible changes to behavior or the resume format. Plan numbers are local to each task and independent of skill versions. [Skill definition](skills/husarz-development/SKILL.md) · [Husarz changelog](CHANGELOG.md)

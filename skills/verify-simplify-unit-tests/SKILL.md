@@ -2,7 +2,7 @@
 name: verify-simplify-unit-tests
 description: Review production behavior and changed unit tests, then edit the tests to remove redundancy, improve readability and cover significant gaps. Use when verifying and simplifying test coverage.
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
 ---
 
 # Verify and simplify unit tests

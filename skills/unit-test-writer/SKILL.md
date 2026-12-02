@@ -2,7 +2,7 @@
 name: unit-test-writer
 description: Write, update, or review C# unit tests using xUnit, NSubstitute, Shouldly, and behavior-focused testing conventions.
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
 ---
 
 # Unit Test Writer

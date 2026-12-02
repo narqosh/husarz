@@ -2,7 +2,7 @@
 name: husarz-development
 description: Lead a development task from requirements and plan approval through implementation, testing, and independent review. Use to start or resume a Husarz task in a Git repository.
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
 ---
 
 # Husarz
@@ -128,6 +128,6 @@ When installed, use `$ponytail` in `full` mode for code work and `$caveman` for 
 
 ## Skill versions
 
-Each Husarz skill has its own SemVer in `SKILL.md` under `metadata.version` and a [changelog](CHANGELOG.md). Keep `0.1.0` for all work leading up to the first release. Record changes under `Unreleased`. At the first release, date the entry for `0.1.0`. Bump the version only for subsequent releases. Use PATCH for compatible fixes, MINOR for compatible extensions, and MAJOR for incompatible behavior or resume-format changes.
+Each Husarz skill has its own SemVer in `SKILL.md` under `metadata.version` and a [changelog](CHANGELOG.md). Record pending changes under `Unreleased`. At release, update the skill version and move those changes into a dated entry for that version. Use PATCH for compatible fixes, MINOR for compatible extensions, and MAJOR for incompatible behavior or resume-format changes.
 
 Record the name and version of every Husarz skill used. On resume, retain its initial version and note any version change. If the new version is incompatible with the approved plan or saved state, preserve existing records and agree on how to continue. Number plans independently of skill versions.
