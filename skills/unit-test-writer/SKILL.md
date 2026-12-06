@@ -24,13 +24,14 @@ Read [verify-simplify-unit-tests](../verify-simplify-unit-tests/SKILL.md) once p
 
 ## Test Structure
 
-- Use AAA comments: `// Arrange` only when useful, `// Act`, `// Assert`, or `// Act & Assert` when separation is fake ceremony.
+- Place `// Arrange` before the first setup statement in every test that prepares data, configures a substitute, or constructs its subject, even when setup is a single line. When all setup is in the fixture, start with `// Act`. Mark the outcome with `// Assert`, or use `// Act & Assert` for an inseparable action and assertion.
 - Initialize stable shared substitutes, default dependencies, and SUT in the test-class constructor. Keep scenario-specific setup inside each test.
 - Use helpers only when they improve readability.
 - Do not put empty lines between consecutive declarations or assignments in constructor/setup blocks or between object-initializer assignments.
 - In `// Assert`, separate assertion groups with one empty line.
 
-Field layout rule:
+Field naming and layout:
+- Name private dependency fields after the full type in `_camelCase`, dropping the leading `I` for interfaces. For example, store `IConsumerControlService` in `_consumerControlService` and `IConnectorsRepository` in `_connectorsRepository`. If two fields share a type, add a qualifier that explains each role. Apply the same naming to substitutes and the subject under test.
 - No empty lines inside the same field group.
 - One empty line between groups only: collaborators/dependencies/services/repos/SUT, then scalar/captured values (`DateTime`, `int`, `long`, `List<>`, etc.).
 
@@ -61,7 +62,7 @@ dependency
 
 ~~~csharp
 // Act
-var act = () => _service.UpdateMetrics(CancellationToken.None);
+var act = () => _metricsService.UpdateMetrics(CancellationToken.None);
 
 // Assert
 await act.ShouldThrowAsync<InvalidOperationException>();
@@ -88,7 +89,7 @@ dependency
 Split fluent substitute chains across lines:
 
 ~~~csharp
-_repository
+_issueInvoiceRequestRepository
     .GetSuccessfullySentNotConfirmedRequests(fromDate, toDate, CancellationToken.None)
     .Returns([confirmedRequest]);
 ~~~
@@ -98,7 +99,7 @@ Use the same style for `Received(...)`, `DidNotReceive(...)`, `Returns(...)`, `T
 Keep multiline assertions readable:
 
 ~~~csharp
-_dbContext.IssueInvoiceRequests
+_serviceDbContext.IssueInvoiceRequests
     .Any(x => x.InvGuid == "InvGuid1")
     .ShouldBeTrue();
 ~~~

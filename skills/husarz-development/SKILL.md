@@ -38,7 +38,9 @@ At task entry, if the journal directory contains `.context-handoffs`, follow the
 
 The lead checks its context on task entry and after each logical operation, before beginning another or waiting for input. A successful one-shot report command includes this check when `CODEX_THREAD_ID` is set. When no journal update is due, run `python3 "$HOME/.agents/skills/husarz-development/scripts/context_usage.py" "$task_dir"` directly. An operation ends when the current edit, command, test run, or delegated assignment returns its result. Poll unfinished operations through completion. Exclude monitoring, reporting, and handoff calls themselves from this loop.
 
-On `handoff` (strictly above 60%) with work remaining, finish collecting results from outstanding operations, then [checkpoint and continue automatically in a fresh chat](references/context-handoff.md). Apply this workflow to the lead only. Complete a finished task normally. If the measurement returns `unavailable`, use an actual client-supplied context reading when available; otherwise continue with journal checkpoints and retry at the next operation. Never substitute account limits or cumulative tokens.
+On `handoff` (strictly above 60%) with work remaining, collect outstanding results, [save a checkpoint and continue in a new chat](references/context-handoff.md) in the same checkout. Apply the user's standing handoff instruction from their Codex instructions to every task and subsequent handoff it covers. Proceed without asking for confirmation. If the client cannot create the chat or the user authorization it requires is missing, continue in the current chat. The helper retains the crossing for this chat, so reuse the saved checkpoint on repeated readings.
+
+Apply this workflow to the lead only. Complete a finished task normally. If the measurement returns `unavailable`, use an actual client-supplied context reading when available; otherwise continue with journal checkpoints and retry at the next operation. Never substitute account limits or cumulative tokens.
 
 ## Local report and interactive planning
 

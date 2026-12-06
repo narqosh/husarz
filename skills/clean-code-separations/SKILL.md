@@ -19,6 +19,7 @@ Read the project instructions, formatter settings and existing changes first. Ap
 
 ## Formatting
 
+- Leave one blank line before a `try` block, `while` loop, or `foreach` loop only when it follows another statement in the same block. When it is the first statement, start on the next line after `{`. Keep any introductory comment directly above the statement it describes.
 - Separate preparation, validation, I/O, processing and return steps where a blank line makes the flow easier to follow. Keep related operations together.
 - Format analogous statements consistently across a method. Wrap long calls, constructors, conditions and fluent chains at natural boundaries. Keep short calls together when readable.
 - Expand crowded blocks and leave space between methods and class sections. About 120 characters is a guideline. Preserve literals, URLs and comments when wrapping would change their content.

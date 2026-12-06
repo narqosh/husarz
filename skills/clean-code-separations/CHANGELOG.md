@@ -1,5 +1,11 @@
 # clean-code-separations changelog
 
+## Unreleased
+
+### Added
+
+- Separate `try`, `while`, and `foreach` from a preceding statement with one blank line. Omit the blank line at the start of a block.
+
 ## 1.0.0 - 2026-12-02
 
 ### Added

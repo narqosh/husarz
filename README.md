@@ -130,9 +130,9 @@ Before writing task records, Husarz checks that Git ignores them. If necessary, 
 
 Husarz checks the lead agent's context usage at task entry and after completed operations such as edits and tests. A one-shot report build in a chat with `CODEX_THREAD_ID` set includes this check. Handoff starts when usage is **above 60%** of the context window. The first check uses the latest available measurement. Subsequent checks also detect threshold crossings between checks, including across context compaction.
 
-If work remains after a threshold crossing, Husarz collects results from outstanding operations and writes a checkpoint in `progress.md` with the source chat ID. Automatic handoff requires a client that can create a chat in the same checkout. If the client requires explicit authorization, the initial request can include “When context usage exceeds 60%, automatically resume this task in a new chat.”
+If work remains after a threshold crossing, Husarz collects outstanding results, saves a checkpoint in `progress.md`, and resumes in a new chat in the same checkout. A standing user instruction in `~/.codex/AGENTS.md` can request this for every Husarz task and each subsequent handoff without repeated confirmation. A request in the task itself can also cover that task. If the client cannot create the chat or lacks the required authorization, work continues in the current chat.
 
-The destination chat resumes from the checkpoint. Previous plan approval remains valid and pending questions stay open. If a chat cannot be created, Husarz supplies manual resume instructions. If context usage cannot be measured, work continues in the current chat and the next operation triggers another check. [Handoff procedure](skills/husarz-development/references/context-handoff.md)
+The destination chat resumes from the checkpoint. Previous plan approval remains valid and pending questions stay open. If context usage cannot be measured, work continues in the current chat and the next operation triggers another check. [Handoff procedure](skills/husarz-development/references/context-handoff.md)
 
 ### Resuming an interrupted task
 

@@ -22,6 +22,8 @@ metadata:
 - After a release, assess the impact on published contracts, persisted data, and existing consumers. Add compatibility handling only where the change affects released behavior.
 - Preserve public contracts and side-effect order unless the task requires changes. Keep status, retries, errors, and metrics consistent.
 - Keep orchestration readable and validation near the behavior it protects. Add helpers or abstractions only when they remove real complexity.
+- Name private dependency fields after the full type in `_camelCase`, dropping the leading `I` for interfaces. For example, store `IConsumerControlService` in `_consumerControlService` and `IConnectorsRepository` in `_connectorsRepository`. If two fields share a type, add a qualifier that explains each role.
+- Name methods so the caller can tell what they do from the call site. Use a specific verb and name the object when it is not already clear from the type. If a method name uses a broad term such as `Context`, `Handle`, or `Process`, check whether it identifies the actual operation. Prefer the shortest name that makes the behavior clear. Omit the `Async` suffix unless an interface or base class requires it.
 - Write comments about business rules in plain language. Say when the rule applies and what happens, using familiar verbs and exact domain names where they help.
 - Keep blank lines between property declarations in production models and entities.
 - Use implicit numbering for enum members. Omit explicit sequential integer assignments.

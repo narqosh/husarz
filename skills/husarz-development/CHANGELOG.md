@@ -1,5 +1,9 @@
 # husarz-development changelog
 
+## Unreleased
+
+- A standing user request for automatic handoff now applies across Husarz tasks. When context usage exceeds 60%, unfinished work resumes in a new chat without repeated confirmation on clients that support chat creation.
+
 ## 1.0.0 - 2026-12-02
 
 ### Added
