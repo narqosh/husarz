@@ -126,13 +126,16 @@ Each task has a directory inside the project. Its name contains the local start 
 .husarz/tasks/30-11-2026-order-export/
 ├── progress.md
 ├── plan-v1.md
+├── rules-v1.md
 ├── plan-v2.md
+├── rules-v2.md
 ├── report.html
 └── report-version.js
 ```
 
 - **`progress.md`** starts at the requirements stage. It records the current stage, repository state, skill version, decisions, results, and next action. [Journal template](skills/husarz-development/assets/progress.md)
 - **`plan-vN.md`** contains one numbered plan, its approval status, and the full text presented to the user. Each new version gets a separate file. Older tasks can still have a single `plan.md`. [Plan template](skills/husarz-development/assets/plan.md)
+- **`rules-vN.md`** contains the applicable rules and expected evidence for the matching plan. The plan links to this file. Pudzian and both reviewers use the approved version through fixes and task resumes.
 
 On the first writable run, Husarz adds `/.husarz/` to the repository's root `.gitignore`, creating the file if needed. This covers both task records and local rule overrides. Files already tracked by Git stay tracked.
 
@@ -162,7 +165,7 @@ The report shows the title, goal, time since the last public update, and the sta
 
 Decisions and changes of scope or plan share one chronological list. Blue cards show decisions and purple cards show changes. Each entry and explicitly accepted risk identifies its stage. The review section appears from the start. Findings are sorted by priority and show their status and outcome, such as a verified fix or the reason for skipping one. Each attributed finding shows the corresponding reviewer's portrait, or both portraits for a shared finding.
 
-Husarz runs the generator at each checkpoint. A visible browser tab checks the local `report-version.js` about every 2.5 seconds and reloads when a new version appears. Keep `report.html`, `report-version.js`, and any PNG illustrations referenced by plans in the same directory. The report works offline without a server. When resuming an older task, missing report tables are populated from journal evidence. [Report format](skills/husarz-development/references/report.md)
+Husarz runs the generator at each checkpoint. A visible browser tab checks the local `report-version.js` about every 2.5 seconds and reloads when a new version appears. Keep `report.html`, `report-version.js`, all linked rules files, and any PNG illustrations referenced by plans in the same directory. The report works offline without a server. When resuming an older task, missing report tables are populated from journal evidence. [Report format](skills/husarz-development/references/report.md)
 
 For continuous reporting while editing the journal or plans manually, run the following command from the project root, substituting the task directory name.
 

@@ -1,5 +1,9 @@
 # husarz-development changelog
 
+## Unreleased
+
+- Each new plan links to its own versioned rules file. Implementation and both reviews use the approved file, including after a task resumes.
+
 ## 1.1.0 - 2026-12-06
 
 - Added global and .NET rules for implementation, testing, and review. Projects can customize them in `.husarz/rule-overrides.md`.

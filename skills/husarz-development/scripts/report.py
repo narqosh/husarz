@@ -281,13 +281,23 @@ def plan_blocks(markdown):
                 yield "prose", block
 
 
-def plan_body(markdown, task):
+def plan_body(markdown, task, version):
     blocks = []
     has_section = False
 
     for kind, block in plan_blocks(markdown):
         if kind == "diagram":
             blocks.append(f'<pre class="plan-diagram">{escape(block)}</pre>')
+            continue
+
+        rules = re.fullmatch(r"\[([^\]\n]+)\]\((rules-v[1-9][0-9]*\.md)\)", block)
+        if rules:
+            label, filename = rules.groups()
+            if filename != f"rules-v{version}.md":
+                raise ValueError(f"Plan v{version} must link to rules-v{version}.md")
+            if not (task / filename).is_file():
+                raise ValueError(f"Missing plan rules: {filename}")
+            blocks.append(f'<p><a href="{filename}">{escape(label)}</a></p>')
             continue
 
         image = re.fullmatch(r"!\[([^\]\n]+)\]\(([A-Za-z0-9_-]+\.png)\)", block)
@@ -385,7 +395,7 @@ def render_plans(task, label):
             items = "".join(f"<li>{report_prose(step)}</li>" for _, step in steps)
             body = f'<ol class="items">{items}</ol>'
         else:
-            body = plan_body(markdown, task)
+            body = plan_body(markdown, task, version)
         opened = " open" if version == latest else ""
         cards.append(
             f'<details class="card plan" id="plan-v{version}"{opened}><summary><h3>{icon}{heading}</h3></summary>'

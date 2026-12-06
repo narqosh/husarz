@@ -359,6 +359,27 @@ class ReportTest(unittest.TestCase):
         )
         self.assertIn("<li>Add the worker.</li>", self.page())
 
+    def test_plans_link_only_to_their_own_saved_rules(self):
+        template = (SKILL / "assets/plan.md").read_text()
+        for version in (1, 2):
+            plan = self.task / f"plan-v{version}.md"
+            rules = self.task / f"rules-v{version}.md"
+            plan.write_text(template.replace("v1", f"v{version}").replace("Project rules", "Reguły & testy"))
+            with self.assertRaisesRegex(ValueError, f"Missing plan rules: {rules.name}"):
+                report.build(self.task)
+            rules.write_text(f"Frozen rule text for v{version}")
+
+        report.build(self.task)
+        page = self.page()
+        self.assertNotIn("Frozen rule text", page)
+        for version in (1, 2):
+            card = page.split(f'id="plan-v{version}"', 1)[1].split("</details>", 1)[0]
+            self.assertIn(f'<a href="rules-v{version}.md">Reguły &amp; testy</a>', card)
+
+        plan.write_text(plan.read_text().replace("rules-v2.md", "rules-v1.md"))
+        with self.assertRaisesRegex(ValueError, "Plan v2 must link to rules-v2.md"):
+            report.build(self.task)
+
     def test_plan_image_resolves_beside_report(self):
         self.plan.write_text(
             "# Plan v1\n\n<!-- plan-status: pending -->\n\n## Architecture\n\n"
@@ -374,6 +395,7 @@ class ReportTest(unittest.TestCase):
         )
 
     def test_expanded_plan_starts_with_summary(self):
+        (self.task / "rules-v1.md").touch()
         plan = (SKILL / "assets/plan.md").read_text().replace(
             "## TL;DR", "## TL;DR\n\n- Export `orders.csv`.\n- Keep <filters>."
         )
@@ -585,6 +607,7 @@ class ReportTest(unittest.TestCase):
         self.assertEqual((self.task / "report-version.js").read_text(), signal)
 
     def test_invalid_plan_status_keeps_last_valid_report_and_signal(self):
+        (self.task / "rules-v1.md").touch()
         template = (SKILL / "assets/plan.md").read_text().replace("## TL;DR", "## TL;DR\n\nExport orders.")
         valid_status = "<!-- plan-status: draft -->"
         self.plan.write_text(template)

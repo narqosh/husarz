@@ -12,7 +12,7 @@
 
 ## Steps and verification
 
-## Applicable project rules
+[Project rules](rules-v1.md)
 
 ## Acceptance criteria
 

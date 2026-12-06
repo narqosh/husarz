@@ -6,7 +6,7 @@
 - `GLOBAL-RELEASE-BASELINE` — When compatibility matters, compare the specific behavior, name or format being changed with the relevant released artifact or deployment. Cite the version and the affected contract in the plan. A local change, commit or merge alone does not establish that the contract shipped.
 - `GLOBAL-SCOPE` — Make the smallest complete change. Skip generic explanations and unrelated cleanup.
 - `GLOBAL-INSPECTION` — Start with target code, relevant configuration, and one or two nearby examples. Expand inspection only to resolve a specific uncertainty; exclude generated files and migrations unless needed.
-- `GLOBAL-CONVENTIONS` — Follow specific rules in the approved plan for the changed code. For choices those rules leave open, follow the project's templates, architecture, dependencies and formatting. Reuse existing infrastructure.
+- `GLOBAL-CONVENTIONS` — Follow the rules approved with the plan for the changed code. For choices those rules leave open, follow the project's templates, architecture, dependencies and formatting. Reuse existing infrastructure.
 - `GLOBAL-FEATURE-FOLDERS` — Group files by the feature or business process that owns them. Within existing layers, use the same feature name and add role folders such as Models, Services or Repositories where needed. Place code in Common only when multiple features share it.
 - `GLOBAL-SHARED-DEPENDENCIES` — Keep convention searches within the project. When a project explicitly refers to a shared library or CI template, inspect the referenced version if it is available and within the authorized scope.
 
