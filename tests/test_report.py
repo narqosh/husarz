@@ -99,6 +99,23 @@ class ReportTest(unittest.TestCase):
                 self.fail(f"Builder did not reach {names}")
             time.sleep(0.01)
 
+    def test_application_below_logo_uses_project_directory(self):
+        worktree = self.task / "Orders"
+        worktree.mkdir()
+        (worktree / ".git").touch()
+        cases = (
+            (self.task / "Sales & Orders/.husarz/tasks/export", "Sales &amp; Orders"),
+            (worktree / "records/export", "Orders"),
+            (self.task / "Standalone", "Standalone"),
+        )
+        for task, expected in cases:
+            with self.subTest(task=task):
+                task.mkdir(parents=True)
+                (task / "progress.md").write_text(self.progress.read_text())
+                report.build(task)
+                page = (task / "report.html").read_text()
+                self.assertIn(f'<span>Husarz</span></div><p class="application">{expected}</p>', page)
+
     def test_decisions_and_changes_share_a_stable_chronological_number(self):
         progress = self.progress.read_text().replace("| Language | en |", "| Language | pl |")
         self.progress.write_text(

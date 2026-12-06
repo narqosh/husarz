@@ -52,16 +52,26 @@ svg { display: block; }
   border-radius: 14px;
   overflow-wrap: anywhere;
 }
-.brand {
+.brand-block {
   flex: none;
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: .5em;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
   margin-bottom: 18px;
   font: 300 clamp(1.18rem, 2.24vw, 1.51rem)/1 "Helvetica Neue", system-ui, sans-serif;
   letter-spacing: .12em;
   text-transform: uppercase;
+}
+.application {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-align: center;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .5em;
 }
 .brand svg { width: clamp(52px, 5.6vw, 76px); height: auto; color: #fff; }
 .brand span::after {

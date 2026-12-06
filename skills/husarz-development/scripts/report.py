@@ -400,6 +400,17 @@ def render_plans(task, label):
     return f'<div class="plan-history" id="plan">{content}</div>'
 
 
+def project_name(task):
+    task = task.resolve()
+    if task.parent.match(".husarz/tasks"):
+        return task.parents[2].name
+
+    for directory in (task, *task.parents):
+        if (directory / ".git").exists():
+            return directory.name
+    return task.name
+
+
 def render(task):
     info, states, events, review, overrides = read_task(task)
     lang = info["Language"].lower().strip()
@@ -532,7 +543,8 @@ def render(task):
     body = f'''<!doctype html>
 <html lang="{escape(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>{escape(tab_title)} · Husarz</title><style>{css}</style></head>
-<body><div class="layout"><aside class="rail" aria-labelledby="workflow-title"><div class="brand">{rider}<span>Husarz</span></div>
+<body><div class="layout"><aside class="rail" aria-labelledby="workflow-title">
+<div class="brand-block"><div class="brand">{rider}<span>Husarz</span></div><p class="application">{escape(project_name(task))}</p></div>
 <h2 class="rail-heading" id="workflow-title">{section_icon("workflow")}{label("workflow")}</h2>
 <ol class="stages" tabindex="0">{stage_list}</ol>
 </aside><main class="content" tabindex="0" aria-labelledby="report-title"><header class="summary">
