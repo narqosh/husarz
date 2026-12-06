@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 
@@ -48,6 +49,30 @@ def apply_rules(catalog, path, *, project=False):
     return seen
 
 
+def ignore_husarz_directory(repo):
+    path = repo / ".gitignore"
+    if path.is_symlink():
+        raise ValueError(f"{path}: Git requires a regular ignore file")
+    try:
+        contents = path.read_bytes()
+    except FileNotFoundError:
+        contents = b""
+    rule = b"/.husarz/"
+    lines = contents.splitlines()
+    if lines and lines[-1] == rule:
+        return
+    if rule in lines:
+        check = subprocess.run(["git", "check-ignore", "--no-index", "-q", "--", ".husarz/"], cwd=repo)
+        if check.returncode == 0:
+            return
+        if check.returncode != 1:
+            raise ValueError(f"{path}: could not check the existing Husarz ignore rule")
+    newline = b"\r\n" if b"\r\n" in contents else b"\n"
+    separator = newline if contents and not contents.endswith(b"\n") else b""
+    with path.open("ab") as entry:
+        entry.write(separator + rule + newline)
+
+
 def initialize_overrides(path):
     if path.exists():
         return
@@ -67,6 +92,7 @@ def resolve(repo, *, dotnet=False, read_only=False):
     dotnet_ids = apply_rules(catalog, references / "dotnet-rules.md")
     project_file = repo / ".husarz" / "rule-overrides.md"
     if not read_only:
+        ignore_husarz_directory(repo)
         initialize_overrides(project_file)
     try:
         project_ids = apply_rules(catalog, project_file, project=True)

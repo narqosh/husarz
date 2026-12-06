@@ -134,7 +134,7 @@ Each task has a directory inside the project. Its name contains the local start 
 - **`progress.md`** starts at the requirements stage. It records the current stage, repository state, skill version, decisions, results, and next action. [Journal template](skills/husarz-development/assets/progress.md)
 - **`plan-vN.md`** contains one numbered plan, its approval status, and the full text presented to the user. Each new version gets a separate file. Older tasks can still have a single `plan.md`. [Plan template](skills/husarz-development/assets/plan.md)
 
-Before writing task records, Husarz checks that Git ignores them. If necessary, it adds `/.husarz/tasks/` to the local exclude file identified by `git rev-parse --git-path info/exclude`. It reports a conflict if Git already tracks task records.
+On the first writable run, Husarz adds `/.husarz/` to the repository's root `.gitignore`, creating the file if needed. This covers both task records and local rule overrides. Files already tracked by Git stay tracked.
 
 ### Handoff to a new chat
 

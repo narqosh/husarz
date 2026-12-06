@@ -20,7 +20,7 @@ Own the workflow in the main chat. Spawn subagents, collect results, and advance
 
 Work at the project repository root. Before writing task records, check `git ls-files -- .husarz/tasks/`. Report any tracked records before writing and preserve the user's files and index.
 
-Run `git check-ignore -q -- <path>` for the intended record. If necessary, append `/.husarz/tasks/` on its own line to the local file from `git rev-parse --git-path info/exclude`, preserving existing entries. Confirm exclusion before creating records. Keep task records out of staging, commits, and publication.
+At startup, run the project rules helper described below before creating task records. On a writable run it adds `/.husarz/` to the root `.gitignore` before creating project files. Confirm exclusion with `git check-ignore -q -- <path>` for the intended record. Keep task records out of staging, commits, and publication.
 
 Create `.husarz/tasks/dd-mm-yyyy-task-name/` using the local start date and a short English kebab-case slug. For distinct tasks with the same name and date, add a numeric suffix. Resume in the original directory, including older directories with non-English names.
 

@@ -26,13 +26,35 @@ class ProjectRulesTest(unittest.TestCase):
     def test_first_run_creates_an_inactive_starter_file(self):
         self.file.parent.rmdir()
         first = self.resolve("--dotnet")
+        ignore = self.project / ".gitignore"
+        self.assertEqual(ignore.read_bytes(), b"/.husarz/\n")
         self.assertIn(str(self.file), first.stderr)
         self.assertTrue(self.file.read_text(encoding="utf-8").startswith("# Project rule overrides\n"))
         self.assertIn("- `CS-ASYNC` — Omit", first.stdout)
         self.assertNotIn("## Project rules", first.stdout)
         second = self.resolve("--dotnet")
+        self.assertEqual(ignore.read_bytes(), b"/.husarz/\n")
         self.assertEqual(second.stdout, first.stdout)
         self.assertEqual(second.stderr, "")
+
+    def test_existing_gitignore_preserves_content_and_ignores_only_root_husarz(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.project, check=True)
+        ignore = self.project / ".gitignore"
+        for original in (b"build/\r\n# local", b"/.husarz/\r\n!/.husarz/"):
+            with self.subTest(original=original):
+                ignore.write_bytes(original)
+                self.resolve()
+                self.resolve()
+                self.assertEqual(ignore.read_bytes(), original + b"\r\n/.husarz/\r\n")
+                for path, expected in ((".husarz/rule-overrides.md", 0), (".husarz/tasks/a/report.html", 0),
+                                       ("nested/.husarz/file", 1)):
+                    result = subprocess.run(["git", "check-ignore", "-q", "--", path], cwd=self.project)
+                    self.assertEqual(result.returncode, expected, path)
+
+        original = b"/.husarz/\n# other rules\nbuild/\n"
+        ignore.write_bytes(original)
+        self.resolve()
+        self.assertEqual(ignore.read_bytes(), original)
 
     def test_planning_reads_defaults_without_creating_project_files(self):
         self.file.parent.rmdir()
