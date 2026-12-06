@@ -1,5 +1,9 @@
 # verify-simplify-unit-tests changelog
 
+## Unreleased
+
+- Verify tests in any language using the approved project rules, including after fixes. Standalone review uses the user's instructions and local test conventions.
+
 ## 1.0.0 - 2026-12-02
 
 ### Added

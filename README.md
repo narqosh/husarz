@@ -24,7 +24,7 @@ cd husarz
 ./husarz install
 ```
 
-The installer places six skills in `~/.agents/skills` and four profiles in the Codex user's `agents` directory (normally `~/.codex/agents`). If `CODEX_HOME` is set, the installer uses its `agents` subdirectory. Windows supports installation without WSL, Developer Mode, or administrator privileges.
+The installer places four skills in `~/.agents/skills` and four profiles in the Codex user's `agents` directory (normally `~/.codex/agents`). If `CODEX_HOME` is set, the installer uses its `agents` subdirectory. Windows supports installation without WSL, Developer Mode, or administrator privileges.
 
 ### Optional add-ons
 
@@ -47,6 +47,16 @@ If the shell cannot find `husarz`, add the directory printed by the installer to
 `husarz uninstall` removes the installed Husarz skills from `~/.agents/skills`. The source files stay in the clone. The command can also run from the clone as `./husarz uninstall` on macOS or `.\husarz.cmd uninstall` on Windows, including for older installations that linked skills to the clone.
 
 The installer tracks ownership, so personal skills are preserved even when their names match a bundled skill. If an installed skill contains local edits, the command reports its path before removing any skills. Move the customized directory aside and rerun the command. The installed launcher and agent profiles remain available. Subsequent updates refresh the profiles. Running `install` from the clone restores the skills.
+
+## Repository rules
+
+Repository rules define how code, tests, and documentation should be written and reviewed. [Global rules](skills/husarz-development/references/global-rules.md) apply across languages. [.NET rules](skills/husarz-development/references/dotnet-rules.md) add conventions for .NET work.
+
+Husarz creates `.husarz/rule-overrides.md` for project-specific changes. Use an existing rule ID to change its instruction, set it to `off` to disable it, or add a new ID for a team convention. For example, a project that uses NUnit can override the default test framework with one line.
+
+~~~markdown
+- `NET-TEST-FRAMEWORK` — Use NUnit.
+~~~
 
 ## First task
 
@@ -174,13 +184,13 @@ Plan mode availability depends on the Codex client. If the user controls mode se
 
 ## Skills and tools
 
-The repository includes `husarz-development`, five supporting skills, subagent profiles, and reporting scripts. RTK, Ponytail, and Caveman are optional.
+The repository includes `husarz-development`, three supporting skills, subagent profiles, and reporting scripts. RTK, Ponytail, and Caveman are optional.
 
 | Purpose | Skill or tool |
 |---|---|
-| Select .NET test scenarios | `$test-case-designer` |
-| Implement C#/.NET production code | `$dotnet-implementation` |
-| Write and verify C# unit tests | `$unit-test-writer`, followed by `$verify-simplify-unit-tests` |
+| Select test scenarios | `$test-case-designer` when requested or when scenario selection is unclear, according to the project rules |
+| Implement changes and write tests | Pudzian uses the approved rules for the affected language and project |
+| Verify changed unit tests | `$verify-simplify-unit-tests` applies the same approved rules through fixes and rechecks |
 | Format changed code before completion | `$clean-code-separations` |
 | Keep code changes focused | `$ponytail` in `full` mode |
 | Communication style | `$caveman` according to user preferences |

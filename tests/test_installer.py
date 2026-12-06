@@ -1,6 +1,7 @@
 import contextlib
 import errno
 import io
+import json
 import os
 from pathlib import Path
 import shutil
@@ -95,6 +96,31 @@ class InstallationTest(unittest.TestCase):
     def skill(self, name):
         return self.home / ".agents" / "skills" / name
 
+    def test_update_relinquishes_ownership_of_previously_bundled_skills(self):
+        self.husarz("install")
+        standalone_skills = [self.skill(name) for name in ("dotnet-implementation", "unit-test-writer")]
+        state = self.home / ".local" / "state" / "husarz" / "install.json"
+        data = json.loads(state.read_text(encoding="utf-8"))
+        for standalone in standalone_skills:
+            standalone.mkdir()
+            entry = standalone / "SKILL.md"
+            entry.write_text("Previously bundled skill", encoding="utf-8")
+            previous = husarz_installer.fingerprint(standalone)
+            for records in (data["files"], data["pending"]):
+                records[str(standalone)] = previous
+            entry.write_text("Personal instructions", encoding="utf-8")
+        state.write_text(json.dumps(data), encoding="utf-8")
+
+        self.husarz("update")
+        self.husarz("update")
+        data = json.loads(state.read_text(encoding="utf-8"))
+        for records in (data["files"], data["pending"]):
+            for standalone in standalone_skills:
+                self.assertNotIn(str(standalone), records)
+        self.husarz("uninstall")
+        for standalone in standalone_skills:
+            self.assertEqual((standalone / "SKILL.md").read_text(encoding="utf-8"), "Personal instructions")
+
     def test_uninstall_keeps_skills_in_clone_until_explicit_reinstall(self):
         self.husarz("install")
         personal = self.skill("personal-skill")
@@ -160,8 +186,11 @@ class InstallationTest(unittest.TestCase):
         legacy.symlink_to(source)
         personal = self.skill(SKILLS[1])
         personal.symlink_to(self.project)
-        standalone = self.skill(SKILLS[2])
-        shutil.copytree(self.repo / "skills" / standalone.name, standalone)
+        standalone = self.skill("dotnet-implementation")
+        independent = self.project / "personal-dotnet"
+        independent.mkdir()
+        (independent / "SKILL.md").write_text("Personal skill", encoding="utf-8")
+        standalone.symlink_to(independent)
 
         self.husarz("uninstall", cwd=self.repo)
         self.husarz("uninstall", cwd=self.repo)
@@ -169,6 +198,7 @@ class InstallationTest(unittest.TestCase):
         self.assertFalse(legacy.is_symlink())
         self.assertTrue((source / "SKILL.md").is_file())
         self.assertEqual(personal.resolve(), self.project)
+        self.assertTrue(standalone.is_symlink())
         self.assertTrue((standalone / "SKILL.md").is_file())
 
     def test_install_repair_and_update_from_another_project(self):
@@ -183,12 +213,24 @@ class InstallationTest(unittest.TestCase):
         for name in SKILLS:
             self.assertTrue((self.skill(name) / "SKILL.md").is_file(), name)
             self.assertFalse(self.skill(name).is_symlink(), name)
+        self.assertFalse(self.skill("dotnet-implementation").exists())
+        self.assertFalse(self.skill("unit-test-writer").exists())
+        shared = Path("references") / "dotnet-rules.md"
+        upstream = self.origin / "skills" / "husarz-development" / shared
+        installed = self.skill("husarz-development") / shared
+        self.assertEqual(installed.read_bytes(), upstream.read_bytes())
+        command = [sys.executable, str(self.skill("husarz-development") / "scripts" / "rules.py"), ".", "--dotnet"]
+        result = subprocess.run(command, cwd=self.project, capture_output=True, encoding="utf-8", check=True)
+        self.assertIn("- `CS-ASYNC`", result.stdout)
+        self.assertIn("- `NET-POLLY`", result.stdout)
+        self.assertIn("- `DOC-CURRENT`", result.stdout)
         for name in PROFILES:
             self.assertTrue((self.codex / "agents" / f"husarz_{name}.toml").is_file(), name)
         self.assertTrue((self.bin / LAUNCHER).exists())
         self.assertTrue((self.bin / INSTALLER).is_file())
 
         updated = "Fixture update\n"
+        upstream.write_text("- `NEW` — Updated upstream rule.\n", encoding="utf-8")
         (self.origin / "skills" / SKILLS[0] / "SKILL.md").write_text(updated, encoding="utf-8")
         profile = "husarz_kubica.toml"
         (self.origin / "agents" / profile).write_text('name = "updated"\n', encoding="utf-8")
@@ -201,6 +243,7 @@ class InstallationTest(unittest.TestCase):
         self.assertFalse(other_codex.exists())
         self.assertEqual(self.git(self.repo, "rev-parse", "HEAD"), self.git(self.origin, "rev-parse", "HEAD"))
         self.assertEqual((self.skill(SKILLS[0]) / "SKILL.md").read_text(encoding="utf-8"), updated)
+        self.assertEqual(installed.read_bytes(), upstream.read_bytes())
         self.assertEqual((self.codex / "agents" / profile).read_text(encoding="utf-8"), 'name = "updated"\n')
         self.assertEqual(hooks.read_text(encoding="utf-8"), "Personal hook configuration")
         self.assertEqual(self.husarz("update").returncode, 0)

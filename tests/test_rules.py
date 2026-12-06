@@ -1,0 +1,142 @@
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "skills" / "husarz-development" / "scripts"
+
+
+class ProjectRulesTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.project = Path(temp.name)
+        self.file = self.project / ".husarz" / "rule-overrides.md"
+        self.file.parent.mkdir()
+
+    def resolve(self, *args, check=True):
+        return subprocess.run(
+            [sys.executable, str(SCRIPTS / "rules.py"), str(self.project), *args],
+            capture_output=True, encoding="utf-8", check=check,
+        )
+
+    def test_first_run_creates_an_inactive_starter_file(self):
+        self.file.parent.rmdir()
+        first = self.resolve("--dotnet")
+        self.assertIn(str(self.file), first.stderr)
+        self.assertTrue(self.file.read_text(encoding="utf-8").startswith("# Project rule overrides\n"))
+        self.assertIn("- `CS-ASYNC` — Omit", first.stdout)
+        self.assertNotIn("## Project rules", first.stdout)
+        second = self.resolve("--dotnet")
+        self.assertEqual(second.stdout, first.stdout)
+        self.assertEqual(second.stderr, "")
+
+    def test_planning_reads_defaults_without_creating_project_files(self):
+        self.file.parent.rmdir()
+        for args in ((), ("--dotnet",)):
+            planned = self.resolve("--read-only", *args)
+            self.assertIn("`DOC-CURRENT`", planned.stdout)
+            self.assertEqual("`CS-ASYNC`" in planned.stdout, bool(args))
+            self.assertEqual(planned.stderr, "")
+            self.assertEqual(list(self.project.iterdir()), [])
+        self.assertEqual(self.resolve("--dotnet").stdout, planned.stdout)
+        self.assertTrue(self.file.is_file())
+
+    def test_planning_applies_and_validates_existing_overrides(self):
+        for content in ("- `DOC-CURRENT` — Add an example.", "invalid"):
+            with self.subTest(content=content):
+                self.file.write_text(content, encoding="utf-8")
+                result = self.resolve("--read-only", check=False)
+                if content == "invalid":
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(f"{self.file}:1:", result.stderr)
+                else:
+                    self.assertEqual(result.returncode, 0)
+                    self.assertIn(content, result.stdout)
+                self.assertEqual(self.file.read_text(encoding="utf-8"), content)
+
+    def test_existing_rules_file_is_preserved_byte_for_byte(self):
+        for content in (b"", "# Custom\r\n- `GLOBAL-SCOPE` — off\r\n".encode("utf-8-sig"), b"invalid"):
+            with self.subTest(content=content):
+                self.file.write_bytes(content)
+                result = self.resolve(check=False)
+                self.assertEqual(result.returncode == 0, content != b"invalid")
+                self.assertNotIn("Created", result.stderr)
+                self.assertEqual(self.file.read_bytes(), content)
+
+    def test_readme_task_uses_global_rules_and_dotnet_work_adds_its_own(self):
+        (self.project / "App.csproj").touch()
+        self.file.write_text(
+            "- `DOC-CURRENT` — Include a working example.\n"
+            "- `DOC-RELEASED` — off\n"
+            "- `CS-ASYNC` — Append Async.\n"
+            "- `NET-POLLY` — off\n"
+            "- `TEAM` — Follow team conventions.\n",
+            encoding="utf-8",
+        )
+        readme = self.resolve().stdout
+        mixed = self.resolve("--dotnet").stdout
+        for output in (readme, mixed):
+            self.assertIn("- `DOC-CURRENT` — Include a working example.", output)
+            self.assertNotIn("`DOC-RELEASED`", output)
+            self.assertNotIn("`NET-POLLY`", output)
+            self.assertIn("- `TEAM` — Follow team conventions.", output)
+        self.assertNotIn("`CS-ASYNC`", readme)
+        self.assertNotIn("`EF-LINQ`", readme)
+        self.assertIn("- `CS-ASYNC` — Append Async.", mixed)
+        self.assertIn("`EF-LINQ`", mixed)
+
+    def test_global_ids_are_language_neutral(self):
+        for args in ((), ("--dotnet",)):
+            global_rules = self.resolve(*args).stdout.split("## ", 2)[1]
+            self.assertNotIn("- `NET-", global_rules)
+            self.assertNotIn("- `CS-", global_rules)
+
+    def test_test_stack_overrides_apply_only_to_dotnet_work(self):
+        defaults = self.resolve("--dotnet", "--read-only").stdout
+        self.assertIn("xUnit", defaults)
+        self.assertIn("Shouldly", defaults)
+
+        self.file.write_text(
+            "- `NET-TEST-FRAMEWORK` — Use NUnit.\n"
+            "- `NET-TEST-ASSERTIONS` — Use native assertions.\n",
+            encoding="utf-8",
+        )
+        dotnet = self.resolve("--dotnet", "--read-only").stdout
+        self.assertIn("Use NUnit.", dotnet)
+        self.assertIn("Use native assertions.", dotnet)
+        self.assertIn("NSubstitute", dotnet)
+        self.assertNotIn("xUnit", dotnet)
+        self.assertNotIn("Shouldly", dotnet)
+
+        other = self.resolve("--read-only").stdout
+        self.assertIn("`GLOBAL-TEST-DESIGN`", other)
+        self.assertNotIn("NET-TEST-", other)
+        self.assertNotIn("NUnit", other)
+
+    def test_project_can_replace_disable_and_add_to_defaults(self):
+        defaults = self.resolve("--dotnet").stdout
+        self.assertIn("- `CS-ASYNC` — Omit", defaults)
+        self.assertIn("- `NET-POLLY`", defaults)
+        self.file.write_text(
+            "# Project rules\n\n- `CS-ASYNC` — Append Async.\n"
+            "- `NET-POLLY` — off\n- `HTTP-CLIENT` — Use the common client.\n",
+            encoding="utf-8-sig",
+        )
+        entries = self.resolve("--dotnet").stdout.splitlines()
+        self.assertEqual([e for e in entries if "`CS-ASYNC`" in e], ["- `CS-ASYNC` — Append Async."])
+        self.assertFalse(any("`NET-POLLY`" in e for e in entries))
+        self.assertIn("- `HTTP-CLIENT` — Use the common client.", entries)
+        self.assertEqual(sum(e.startswith("- ") for e in entries), defaults.count("- `"))
+
+    def test_invalid_project_reports_source_line_without_partial_catalog(self):
+        for invalid in ("- `CS-ASYNC` — repeated", "- `UNKNOWN` — off", "- `CS-ASYNC` — ", "bad entry"):
+            with self.subTest(invalid=invalid):
+                self.file.write_text(f"# Rules\n- `CS-ASYNC` — Override\n{invalid}\n", encoding="utf-8")
+                result = self.resolve(check=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"{self.file}:3:", result.stderr)
+                self.assertEqual(result.stdout, "")

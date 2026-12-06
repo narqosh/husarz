@@ -12,6 +12,8 @@
 
 ## Steps and verification
 
+## Applicable project rules
+
 ## Acceptance criteria
 
 ## Risks and open decisions

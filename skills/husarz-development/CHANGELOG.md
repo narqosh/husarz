@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- A standing user request for automatic handoff now applies across Husarz tasks. When context usage exceeds 60%, unfinished work resumes in a new chat without repeated confirmation on clients that support chat creation.
+- Added global and .NET rules for implementation, testing, and review. Projects can customize them in `.husarz/rule-overrides.md`.
+- On supported clients, users can request automatic handoff across tasks. Unfinished work then resumes in a new chat when context usage exceeds 60%.
 
 ## 1.0.0 - 2026-12-02
 

@@ -21,9 +21,7 @@ else:
 SKILLS = (
     "husarz-development",
     "clean-code-separations",
-    "dotnet-implementation",
     "test-case-designer",
-    "unit-test-writer",
     "verify-simplify-unit-tests",
 )
 PROFILES = ("kubica", "kopernik", "malysz", "pudzian")
@@ -69,6 +67,11 @@ class Installation:
             or any(not isinstance(data.get(key), dict) for key in ("files", "pending"))
         ):
             raise InstallerError(f"Invalid installation state at {self.state}")
+        # Copies installed by earlier releases now belong to the user.
+        for name in ("dotnet-implementation", "unit-test-writer"):
+            standalone = str(self.skills.resolve() / name)
+            data["files"].pop(standalone, None)
+            data["pending"].pop(standalone, None)
         return data
 
     def save_state(self, data):
