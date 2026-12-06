@@ -1,5 +1,9 @@
 # Husarz changelog
 
+## Unreleased
+
+- Added `husarz uninstall` to remove installed skills while preserving their sources in the clone.
+
 ## 1.0.0 - 2026-12-02
 
 Initial release of Husarz for Codex.

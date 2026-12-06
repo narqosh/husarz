@@ -77,10 +77,14 @@ class Installation:
             entry.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             entry.replace(self.state)
 
-    def core(self, repo):
+    def core(self, repo, *, restore_skills=False):
         data = self.read_state()
+        self.clear_uninstall_stage(data)
+        if restore_skills:
+            data.pop("skills_uninstalled", None)
+        skills = () if data.get("skills_uninstalled") else SKILLS
         files = {}
-        for skill in SKILLS:
+        for skill in skills:
             source = repo / "skills" / skill
             if not (source / "SKILL.md").is_file():
                 raise InstallerError(f"Missing skill file at {source / 'SKILL.md'}")
@@ -135,6 +139,67 @@ class Installation:
         data["files"].update(desired)
         data["pending"].clear()
         self.save_state(data)
+
+    def clear_uninstall_stage(self, data):
+        stage_path = data.pop("uninstall_stage", None)
+        if stage_path is None:
+            return
+        if not isinstance(stage_path, str):
+            raise InstallerError(f"Invalid uninstall directory in {self.state}")
+        stage = Path(stage_path)
+        if stage.parent != self.skills.resolve() or not stage.name.startswith(".husarz-uninstall-"):
+            raise InstallerError(f"Invalid uninstall directory in {self.state}")
+        if path_stat(stage):
+            shutil.rmtree(stage)
+
+    def uninstall(self, repo):
+        data = self.read_state()
+        self.clear_uninstall_stage(data)
+        recorded_repo = Path(data["repo"]) if data["repo"] else None
+        repo = repo or recorded_repo
+        checkouts = {root for root in (repo, recorded_repo) if root}
+        skills = self.skills.resolve()
+        targets = []
+        for skill in SKILLS:
+            target = skills / skill
+            key = str(target)
+            legacy = repo and old_link(target, repo / "skills" / skill, repo, data["repo"])
+            if not legacy and key not in data["files"] and key not in data["pending"]:
+                continue
+            if any(target.is_relative_to(root) or root.is_relative_to(target) for root in checkouts):
+                raise InstallerError(f"Skill path overlaps the Husarz checkout at {target}")
+            before = legacy or fingerprint(target)
+            if before is None:
+                continue
+            if not legacy and before not in (data["files"].get(key), data["pending"].get(key)):
+                raise InstallerError(f"Modified skill at {target}. Move it aside and retry uninstall.")
+            targets.append((target, before))
+
+        stage = None
+        for target, before in targets:
+            if before.startswith("link:"):
+                if not target.is_symlink() or f"link:{os.readlink(target)}" != before:
+                    raise InstallerError(f"Skill changed during uninstall at {target}")
+                target.unlink()
+            else:
+                if stage is None:
+                    # Record the directory first so an interrupted recursive delete can resume.
+                    stage = Path(tempfile.mkdtemp(prefix=".husarz-uninstall-", dir=skills))
+                    data["uninstall_stage"] = str(stage)
+                    self.save_state(data)
+                if fingerprint(target) != before:
+                    raise InstallerError(f"Skill changed during uninstall at {target}")
+                target.rename(stage / target.name)
+
+        self.clear_uninstall_stage(data)
+        if self.state.exists():
+            for skill in SKILLS:
+                key = str(skills / skill)
+                data["files"].pop(key, None)
+                data["pending"].pop(key, None)
+            data["skills_uninstalled"] = True
+            self.save_state(data)
+        print(f"Removed {len(targets)} of {len(SKILLS)} bundled skills from the user installation.")
 
 
 def path_stat(path):
@@ -309,14 +374,17 @@ def main(argv=None):
     repo = Path(__file__).resolve().parent
     installed = repo == installation.bin.resolve()
     parser = argparse.ArgumentParser(prog="husarz")
-    parser.add_argument("command", choices=["update" if installed else "install"])
-    parser.parse_args(argv)
+    parser.add_argument("command", choices=["update" if installed else "install", "uninstall"])
+    args = parser.parse_args(argv)
     with installation.lock():
-        if installed:
+        if args.command == "uninstall":
+            installation.uninstall(None if installed else repo)
+            return
+        if args.command == "update":
             update(installation)
             return
         require_checkout(repo)
-        installation.core(repo)
+        installation.core(repo, restore_skills=True)
 
     print("Husarz skills and profiles installed.")
     found = find_tool("husarz")

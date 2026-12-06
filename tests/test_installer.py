@@ -72,12 +72,13 @@ class InstallationTest(unittest.TestCase):
         )
 
     def husarz(self, command, cwd=None, check=True):
+        from_clone = command == "install" or cwd == self.repo
         if os.name == "nt":
-            launcher = ".\\husarz.cmd" if command == "install" else "husarz"
+            launcher = ".\\husarz.cmd" if from_clone else "husarz"
             shell = Path(os.environ["SystemRoot"]) / "System32" / "cmd.exe"
             args = [str(shell), "/d", "/c", launcher, command]
         else:
-            launcher = "./husarz" if command == "install" else "husarz"
+            launcher = "./husarz" if from_clone else "husarz"
             args = [launcher, command]
         result = subprocess.run(
             args,
@@ -93,6 +94,82 @@ class InstallationTest(unittest.TestCase):
 
     def skill(self, name):
         return self.home / ".agents" / "skills" / name
+
+    def test_uninstall_keeps_skills_in_clone_until_explicit_reinstall(self):
+        self.husarz("install")
+        personal = self.skill("personal-skill")
+        personal.mkdir()
+        (personal / "SKILL.md").write_text("Personal skill", encoding="utf-8")
+
+        self.husarz("uninstall")
+        self.husarz("uninstall")
+        self.husarz("update")
+
+        for name in SKILLS:
+            self.assertFalse(self.skill(name).exists(), name)
+            self.assertTrue((self.repo / "skills" / name / "SKILL.md").is_file(), name)
+        for profile in PROFILES:
+            self.assertTrue((self.codex / "agents" / f"husarz_{profile}.toml").is_file(), profile)
+        self.assertEqual(self.git(self.repo, "status", "--porcelain"), "")
+        self.assertEqual((personal / "SKILL.md").read_text(encoding="utf-8"), "Personal skill")
+
+        self.husarz("install")
+        self.assertTrue(all((self.skill(name) / "SKILL.md").is_file() for name in SKILLS))
+
+    def test_uninstall_preserves_modified_skills_before_removing_anything(self):
+        self.husarz("install")
+        modified = self.skill(SKILLS[-1]) / "SKILL.md"
+        modified.write_text("Personal edit", encoding="utf-8")
+
+        result = self.husarz("uninstall", check=False)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(str(modified.parent), result.stderr)
+        self.assertEqual(modified.read_text(encoding="utf-8"), "Personal edit")
+        self.assertTrue(all(self.skill(name).is_dir() for name in SKILLS))
+
+        modified.parent.rename(self.project / "customized skill")
+        self.husarz("uninstall")
+        self.assertTrue(all(not self.skill(name).exists() for name in SKILLS))
+
+    def test_uninstall_resumes_after_partial_directory_removal(self):
+        self.husarz("install")
+        real_rmtree = shutil.rmtree
+
+        def partial_removal(path, *args, **kwargs):
+            directory = Path(path)
+            if directory.name.startswith(".husarz-uninstall-"):
+                (directory / SKILLS[0] / "SKILL.md").unlink()
+                raise OSError("Fixture deletion interrupted")
+            return real_rmtree(path, *args, **kwargs)
+
+        with patch.dict(os.environ, self.env):
+            with patch("husarz_installer.shutil.rmtree", side_effect=partial_removal):
+                with self.assertRaisesRegex(OSError, "Fixture deletion interrupted"):
+                    Installation().uninstall(self.repo)
+
+        self.husarz("uninstall")
+        self.assertEqual(list(self.skill(SKILLS[0]).parent.iterdir()), [])
+        self.assertEqual(self.git(self.repo, "status", "--porcelain"), "")
+
+    @unittest.skipIf(os.name == "nt", "Legacy installations used Unix symlinks")
+    def test_uninstall_from_clone_unlinks_legacy_skill_and_preserves_personal_skills(self):
+        legacy = self.skill(SKILLS[0])
+        legacy.parent.mkdir(parents=True)
+        source = self.repo / "skills" / legacy.name
+        legacy.symlink_to(source)
+        personal = self.skill(SKILLS[1])
+        personal.symlink_to(self.project)
+        standalone = self.skill(SKILLS[2])
+        shutil.copytree(self.repo / "skills" / standalone.name, standalone)
+
+        self.husarz("uninstall", cwd=self.repo)
+        self.husarz("uninstall", cwd=self.repo)
+
+        self.assertFalse(legacy.is_symlink())
+        self.assertTrue((source / "SKILL.md").is_file())
+        self.assertEqual(personal.resolve(), self.project)
+        self.assertTrue((standalone / "SKILL.md").is_file())
 
     def test_install_repair_and_update_from_another_project(self):
         hooks = self.codex / "hooks.json"

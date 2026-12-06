@@ -4,7 +4,7 @@
 
 Husarz coordinates development tasks in Codex from requirements through verification. The lead agent presents a plan for approval, delegates implementation and testing, and coordinates two independent reviews. It records progress in the project's local checkout.
 
-## Installation and updates
+## Installation, updates, and removal
 
 Husarz runs in Codex on **Windows and macOS**. A per-user installation requires Git, Python 3.9 or later, and a Codex client with skill and subagent support. Clone the repository into a directory that will remain on the computer.
 
@@ -41,6 +41,12 @@ husarz update
 The command fetches changes from the retained clone's tracked branch and refreshes the skills and profiles in the location recorded during installation. Resolve local changes in the clone first. If the installer reports a conflict, it identifies the file or directory. To keep a customized skill or profile, move it aside before retrying. After moving the clone, rerun the install command from its new location.
 
 If the shell cannot find `husarz`, add the directory printed by the installer to the user's `PATH`. On macOS with the default zsh shell, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zprofile`. On Windows, open **Edit environment variables for your account** and add `%USERPROFILE%\.local\bin` to the user `Path`. Open a new terminal after making the change.
+
+### Removing installed skills
+
+`husarz uninstall` removes the installed Husarz skills from `~/.agents/skills`. The source files stay in the clone. The command can also run from the clone as `./husarz uninstall` on macOS or `.\husarz.cmd uninstall` on Windows, including for older installations that linked skills to the clone.
+
+The installer tracks ownership, so personal skills are preserved even when their names match a bundled skill. If an installed skill contains local edits, the command reports its path before removing any skills. Move the customized directory aside and rerun the command. The installed launcher and agent profiles remain available. Subsequent updates refresh the profiles. Running `install` from the clone restores the skills.
 
 ## First task
 
