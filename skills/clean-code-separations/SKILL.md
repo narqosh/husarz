@@ -2,7 +2,7 @@
 name: clean-code-separations
 description: Improve the readability of compressed code through formatting, line breaks, and spacing between logical steps. Edit the current Git changes by default. Review the entire application only on explicit request. Use for layout and spacing while preserving behavior.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Clean code (separations)

@@ -1,6 +1,6 @@
 # clean-code-separations changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-06
 
 ### Added
 

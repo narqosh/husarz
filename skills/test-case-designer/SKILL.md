@@ -2,7 +2,7 @@
 name: test-case-designer
 description: Design test cases before implementation or test writing in any language. Use when selecting scenarios, prioritizing coverage, or deciding which behavior needs a higher-level test.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Test Case Designer

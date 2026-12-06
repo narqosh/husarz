@@ -1,11 +1,11 @@
 # Husarz changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-06
 
-- Split repository-overridable rules into global and .NET catalogs for implementation and review. C# test conventions now live in the .NET catalog. Test design and verification support any project language.
-- Removed `dotnet-implementation` and `unit-test-writer` from the distribution. The installer manages four skills and releases ownership of previously installed copies of the removed skills.
-
+- Added global and .NET rule catalogs for implementation and review. Projects can customize them in `.husarz/rule-overrides.md`. Test design and verification now support any project language.
+- Moved C# implementation and unit test guidance into the rule catalogs. The installer now manages four skills and releases ownership of existing copies of `dotnet-implementation` and `unit-test-writer`.
 - Added `husarz uninstall` to remove installed skills while preserving their sources in the clone.
+- Added opt-in automatic context handoff on supported clients. Task reports now display the project directory name.
 
 ## 1.0.0 - 2026-12-02
 

@@ -1,9 +1,10 @@
 # husarz-development changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-06
 
 - Added global and .NET rules for implementation, testing, and review. Projects can customize them in `.husarz/rule-overrides.md`.
 - On supported clients, users can request automatic handoff across tasks. Unfinished work then resumes in a new chat when context usage exceeds 60%.
+- Task reports display the project directory name below the Husarz logo.
 
 ## 1.0.0 - 2026-12-02
 
