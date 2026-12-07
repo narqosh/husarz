@@ -177,6 +177,8 @@ In PowerShell, use `py -3` or a `python` command that runs Python 3.9 or later.
 
 ## User decisions
 
+During planning, the user chooses the full set of unit test changes the task normally requires, essential changes only, or no unit test changes. The plan records that choice. Relevant existing tests still run during verification.
+
 When a plan changes the architecture, Husarz shows the affected components and their interactions before approval. A text diagram or labeled illustration appears in the plan file, chat, and report.
 
 Choices affecting scope, product behavior, acceptance criteria, or accepted risk are resolved before plan approval. This includes new obligations such as maintaining a dependency fork or publishing another package. If a choice arises during implementation or review, the affected work pauses until the user answers.

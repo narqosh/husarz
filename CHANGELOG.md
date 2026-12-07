@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Planning now asks the user to choose full, minimum, or no unit test changes before plan approval.
 - Each new plan links to its own versioned rules file. Implementation and both reviews use the approved file, including after a task resumes.
 
 ## 1.1.0 - 2026-12-06
