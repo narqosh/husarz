@@ -1,10 +1,11 @@
 # Husarz changelog
 
-## Unreleased
+## 1.2.0 - 2026-12-07
 
 - Planning now asks the user to choose full, minimum, or no unit test changes before plan approval.
 - Each new plan links to its own versioned rules file. Implementation and both reviews use the approved file, including after a task resumes.
 - The default startup verification rule requires Pudzian to check a fresh instance of the affected application after build and tests, and record its readiness result before review.
+- On the first writable run, Husarz adds `/.husarz/` to the project's root `.gitignore` before creating local task files.
 
 ## 1.1.0 - 2026-12-06
 

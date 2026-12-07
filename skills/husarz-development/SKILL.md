@@ -2,7 +2,7 @@
 name: husarz-development
 description: Lead a development task from requirements and plan approval through implementation, testing, and independent review. Use to start or resume a Husarz task in a Git repository.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Husarz
