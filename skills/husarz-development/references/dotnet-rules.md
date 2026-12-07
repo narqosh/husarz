@@ -3,6 +3,7 @@
 ## Implementation
 
 - `CS-FIELDS` — Name private dependency fields after the full type in `_camelCase`, dropping the leading `I` for interfaces. For example, store `IConsumerControlService` in `_consumerControlService` and `IConnectorsRepository` in `_connectorsRepository`. Use the same convention for test doubles and the subject under test. If two fields share a type, add a qualifier that explains each role.
+- `CS-CONSUMER-NAMES` — Name classes that consume messages from a broker with the `Consumer` suffix, for example `SendGreenItemConsumer`. Keep the entry-point method name expected by the messaging framework.
 - `CS-ASYNC` — Omit the `Async` suffix on new methods and methods renamed within the approved scope, except when an interface or base class requires it. Preserve published names unless the approved change covers their compatibility impact.
 - `CS-PROPERTIES` — Keep blank lines between property declarations in production models and entities.
 - `CS-ENUMS` — Use implicit numbering for ordinary enum members. Preserve numeric mappings used in storage, serialization, interop or published contracts. Assign explicit bit values for flags where the bitmask requires them.
