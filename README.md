@@ -135,7 +135,7 @@ Each task has a directory inside the project. Its name contains the local start 
 
 - **`progress.md`** starts at the requirements stage. It records the current stage, repository state, skill version, decisions, results, and next action. [Journal template](skills/husarz-development/assets/progress.md)
 - **`plan-vN.md`** contains one numbered plan, its approval status, and the full text presented to the user. Each new version gets a separate file. Older tasks can still have a single `plan.md`. [Plan template](skills/husarz-development/assets/plan.md)
-- **`rules-vN.md`** contains the applicable rules and expected evidence for the matching plan. The plan links to this file. Pudzian and both reviewers use the approved version through fixes and task resumes.
+- **`rules-vN.md`** records the applicable rules and expected evidence in English. The matching plan links to this file in the task language. Pudzian and both reviewers use the approved version through fixes and task resumes.
 
 On the first writable run, Husarz adds `/.husarz/` to the repository's root `.gitignore`, creating the file if needed. This covers both task records and local rule overrides. Files already tracked by Git stay tracked.
 
@@ -158,6 +158,10 @@ $husarz-development Resume task 30-11-2026-order-export.
 If a handoff has started, Husarz checks which chat owns the task. It compares the saved journal with the current branch, revision, and working files. It repeats checks whose results are missing or whose inputs have changed. It resumes the highest numbered plan and presents it again if approval is pending. Translating an older plan or adapting its format preserves its number and recorded approval.
 
 ## Local task report
+
+The example below shows a CSV export task during the fixes stage.
+
+![Husarz report for REPOSITORY-NAME showing the workflow, approved CSV export plan, review findings, decisions, and accepted risks](docs/assets/example-task-report.png)
 
 At startup, Husarz saves the report and asks the default browser to open it. The chat includes a link to the local `report.html` even if the browser cannot open. Husarz shares the link again on resume.
 
