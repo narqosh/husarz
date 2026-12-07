@@ -97,10 +97,12 @@ The agents keep these names in every language.
 | 4. Risk assessment | Identify failure consequences and choices that need a user decision. |
 | 5. Approval | Present the full plan in chat and wait for approval of that version. |
 | 6. Implementation | Pudzian makes the approved changes. |
-| 7. Testing | Pudzian builds the project, writes and runs tests, and records any gaps. |
+| 7. Testing | Pudzian builds the project, writes and runs tests within the approved scope, and checks startup where applicable. |
 | 8. Independent review | Kopernik and Małysz independently check the same snapshot in parallel. Husarz reconciles their findings against code and tests. |
-| 9. Fixes | Pudzian fixes defects and reruns tests. Both reviewers verify the fixes. |
+| 9. Fixes | Pudzian fixes defects, reruns tests, and repeats applicable startup checks when a fix can affect startup. Both reviewers verify the fixes. |
 | 10. Completion | Format changed code, excluding Markdown. If formatting changes code, rebuild, rerun checks, and have both reviewers verify the result. |
+
+The default startup rule requires the plan to identify a startup command and an existing readiness signal for the affected application. After the build and tests, Pudzian checks a fresh local or test instance before review. The check looks for expected visible content, such as a Swagger UI operation or a dashboard panel, or an app-specific signal such as a readiness endpoint for an application without a UI. Reviewers receive the startup command, the check attempted, and the result, including any prerequisite that prevented verification.
 
 Each task allows three automatic review rounds, including checks after fixes or formatting. If findings or required checks remain open after the third round, Husarz pauses. The user can authorize one extra round, revise the scope, or close the task with documented limitations.
 

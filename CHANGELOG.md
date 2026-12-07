@@ -4,6 +4,7 @@
 
 - Planning now asks the user to choose full, minimum, or no unit test changes before plan approval.
 - Each new plan links to its own versioned rules file. Implementation and both reviews use the approved file, including after a task resumes.
+- The default startup verification rule requires Pudzian to check a fresh instance of the affected application after build and tests, and record its readiness result before review.
 
 ## 1.1.0 - 2026-12-06
 
