@@ -18,12 +18,12 @@
 - `GLOBAL-ORCHESTRATION` — Keep orchestration readable and validation near the behavior it protects.
 - `GLOBAL-ABSTRACTIONS` — Add helpers or abstractions only when they remove real complexity.
 - `GLOBAL-METHODS` — Name methods with a familiar verb and, when needed, the object it acts on. Prefer a short domain name that makes the operation clear at the call site, such as `FindRequest` or `MarkDeliverySent`. Qualify broad verbs such as `Handle` or `Process` when their purpose is unclear.
-- `GLOBAL-COMMENTS` — Use plain language in code comments and documentation annotations. When a method or field needs explanation, say what the method does or what the field represents. For a business rule, explain when it applies and what happens. Skip comments that only repeat the name.
+- `GLOBAL-COMMENTS` — Keep an existing comment verbatim when the logic it describes stays the same, unless the user explicitly asks to edit the comment. When writing or updating code comments and documentation annotations, use plain language. When a method or field needs explanation, say what the method does or what the field represents. For a business rule, explain when it applies and what happens. Skip adding comments that only repeat the name.
 - `GLOBAL-REPOSITORIES` — Put database queries and writes in repository classes for the feature. Services coordinate the process and may make small in-memory changes to a loaded entity, such as setting a status or failure reason. Persist through the repository or the project's existing unit of work.
 
 ## Operations
 
-- `GLOBAL-PROCESS-LOGS` — Use the Information level for the start of meaningful stages and for successful completion. Name the operation and include a run or business identifier so its progress is clear from the console. On failure, identify the stage and cause. Summarize batches with counts and log each event once.
+- `GLOBAL-PROCESS-LOGS` — Use the Information level for the start of meaningful stages and for successful completion. Name the operation and make its run or business identifier visible in the console. When the logging context already supplies the identifier, render it in the console formatter and omit it from the event message. On failure, identify the stage and cause. Summarize batches with counts and log each event once.
 - `GLOBAL-SECRET-GENERATORS` — When adding a deployment Secret or changing its keys, add or update the generator script alongside the deployment manifests for each affected environment. Take secret values at execution time and follow the project's secret-management tooling. Keep plaintext values out of source control and logs.
 
 ## Cancellation
