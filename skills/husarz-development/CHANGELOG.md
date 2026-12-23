@@ -5,6 +5,12 @@
 - Shared project rules, delegation, task records and verification across all four entry skills. Both direct reviews reuse the Development review rounds and report.
 - Development and Review (with fixes) require an explicit choice before a substantial correction, even within the original scope.
 - Before the first independent review, Development asks the user to approve the tested implementation and authorize both reviewers to start.
+- Updated process logging guidance to use existing operation names and identifiers. An operation name suffices when no business or persisted run identifier exists.
+- Specified lambda parameter names for single items and expressions involving several items.
+- Added `CS-BOOL-NAMES` to require C# boolean variable and parameter names that read as yes/no questions in production code and tests.
+- Clarified verb-first naming for methods that build or return queries.
+- Clarified `GLOBAL-COMMENTS` to preserve comments verbatim when moving or reformatting code, update inaccurate comments and remove comments only on explicit request.
+- Clarified how to place feature models by their direct consumers and when to use an API folder.
 
 ## 1.2.0 - 2026-12-07
 
