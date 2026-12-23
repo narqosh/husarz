@@ -33,6 +33,8 @@
 
 ## README
 
+- `DOC-LANGUAGE` — Follow explicit language requirements. Otherwise, keep the language of the existing README. When creating a README, use the language of the application's existing documentation if it has one. Default to Polish.
+- `DOC-STYLE` — Use plain language and keep the README concise. Explain what the application does, cover its important features, and include what readers need to get started and use it correctly. Omit implementation details and minor specifics that readers do not need for those purposes.
 - `DOC-CURRENT` — Describe current behavior and usage in the present tense. Before the first release, omit implementation history, comparisons with earlier behavior, and migration notes.
 - `DOC-RELEASED` — After a release, mention a significant change from the released version when readers need to understand its impact or take action. Update the README for an internal refactor only if it affects documented behavior or usage.
 

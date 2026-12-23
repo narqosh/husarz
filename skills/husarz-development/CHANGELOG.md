@@ -6,6 +6,7 @@
 - Updated model selection and reasoning effort for delegated tasks.
 - Added approval before the first review and before substantial corrections.
 - Refined naming, logging, comments and C# conventions. Added rules for storing enum names as text in database columns.
+- Added rules for concise, plain-language application READMEs. Default to Polish and follow the language of existing documentation.
 
 ## 1.2.0 - 2026-12-07
 
