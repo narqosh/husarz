@@ -5,7 +5,7 @@
 - Shared project rules, task tracking and verification across Husarz modes.
 - Updated model selection and reasoning effort for delegated tasks.
 - Added approval before the first review and before substantial corrections.
-- Refined naming, logging, comments and C# conventions.
+- Refined naming, logging, comments and C# conventions. Added rules for storing enum names as text in database columns.
 
 ## 1.2.0 - 2026-12-07
 

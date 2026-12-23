@@ -4,7 +4,7 @@
 
 - Added Fix for direct tasks, Clean code for approved cleanup and two review modes with optional fixes.
 - Updated how Husarz selects subagents and reasoning effort, verifies changes and requests approval.
-- Refined coding conventions and C# model guidelines.
+- Refined coding conventions and C# model guidelines. Husarz now requires storing enum names as text in database columns.
 
 ## 1.2.0 - 2026-12-07
 

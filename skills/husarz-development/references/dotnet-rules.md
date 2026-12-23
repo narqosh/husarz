@@ -16,8 +16,9 @@
 - `NET-CANCELLATION` — Pass cancellation tokens through I/O.
 - `NET-TIME` — Use injected `TimeProvider` when deterministic time matters or the service already uses it.
 
-## EF Core queries
+## EF Core mappings and queries
 
+- `EF-ENUM-CONVERSION` — Apply `GLOBAL-ENUM-STORAGE` to every mapped enum property, including nullable enums. Use `.HasConversion<string>()` or an equivalent model-wide convention. Keep the property typed as an enum in C#.
 - `EF-LINQ` — Write database queries in LINQ whenever EF Core and the project's provider can translate the required operation. Use raw SQL only when the required operation cannot be expressed as translatable LINQ. Include evidence of the provider's specific translation limitation in the handoff, such as a translation error or provider documentation for the version in use.
 - `EF-SERVER-QUERY` — Keep filtering, grouping and aggregation on the server when the result should be bounded.
 - `EF-STATUS-GROUPS` — When counts depend on domain statuses, keep named collections of enum values for each category, such as processing and error statuses, visible in C# and use them in the LINQ predicates.
