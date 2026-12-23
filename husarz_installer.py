@@ -20,6 +20,7 @@ else:
 
 SKILLS = (
     "husarz-development",
+    "husarz-fix",
     "husarz-review-with-fixes",
     "husarz-review-without-fixes",
     "husarz-clean-code",

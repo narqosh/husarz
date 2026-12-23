@@ -2,4 +2,4 @@
 
 ## Unreleased
 
-- Added Review (with fixes) for existing Git changes with two independent reviewers and an offline HTML report.
+- Added independent review with fixes and verification.

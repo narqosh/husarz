@@ -12,7 +12,7 @@ Use `husarz-clean-code` as the task mode. Read and follow the [shared instructio
 ## Analyze before editing
 
 1. Give Kubica the selected rules and scope for read-only analysis. Inspect necessary references, direct consumers, project configuration and nearby examples. Trace behavior and existing tests before proposing moves. For broad requests work in batches and track coverage.
-2. Compare the code to each applicable rule. Look for misplaced models, mixed responsibilities, naming, dependencies, redundant logic, missing separations and formatting. Identify affected imports, project entries, registrations and tests. Respect project overrides and exclusions. Distinguish required corrections from preferences. Keep unrelated defects separate.
+2. Apply the [clean code checks](../husarz-development/references/common.md#clean-code-checks) to the selected scope.
 3. Save the findings and proposal in the task language as `analysis-v1.md` in the task directory before presenting them. Include scope, rule IDs, file and symbol evidence, proposed code changes and [unit test changes](../husarz-development/references/common.md#verification), risks, verification and anything unverified. For moves, name the source and destination. Report staged-only findings even when the worktree already follows the rule. Record the analysis version, rule source, snapshot and decision status in the journal. Show the saved analysis in chat. If no cleanup is proposed, report the findings and finish.
 
 ## Approve and apply

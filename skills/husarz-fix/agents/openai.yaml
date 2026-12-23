@@ -1,0 +1,3 @@
+interface:
+  display_name: "Fix"
+  short_description: "Delegate and verify a Husarz task without review"

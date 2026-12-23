@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Require one parameter per line in positional C# records, including short declarations.
+- Updated formatting for positional C# records.
 
 ## 1.1.0 - 2026-12-06
 

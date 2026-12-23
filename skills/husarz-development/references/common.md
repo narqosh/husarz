@@ -17,7 +17,7 @@ Use the installed Python 3.9+ interpreter. The examples below and in the referen
 
 Work at the project repository root. Use `.husarz/tasks/` for in-checkout records. Before writing there, check `git --no-optional-locks ls-files -- .husarz/tasks/` and `git --no-optional-locks check-ignore -q -- <intended-record>`. Report any tracked records and preserve the user's files and index. Use an ignored path for new in-checkout records.
 
-For a new task, determine the scope and run the project rules helper before creating records. Development uses the writable helper when permitted. It adds `/.husarz/` to the root `.gitignore` before creating project files. All other modes follow the [existing changes procedure](existing-changes.md) to choose the record location. Keep task records out of staging, commits, and publication.
+For a new task, determine the scope and run the project rules helper before creating records. Development uses the writable helper when permitted. It adds `/.husarz/` to the root `.gitignore` before creating project files. All other modes use the [private record location rules](existing-changes.md#start-and-resume). Keep task records out of staging, commits, and publication.
 
 Name the task directory `dd-mm-yyyy-task-name` using the local start date and a short English kebab-case slug. For distinct tasks with the same name and date, add a numeric suffix. Set `$task_dir` to the absolute path and share it in chat. Preserve the path on handoff and resume, including for external records and older directories with non-English names.
 
@@ -29,7 +29,7 @@ After confirming the checkout, check ownership. Restore the recorded mode and re
 
 ## Project rules
 
-For a new task, run `python3 "$scripts/rules.py" .` at the project root before assigning analysis. On Windows use the Python launcher described above. Include `--read-only` for all existing-change tasks, during Plan mode or whenever project writes are restricted. It reads existing overrides and uses shipped defaults when the file is absent. For Development only, on the first writable checkpoint, run the command without `--read-only` to create the starter if missing. An approved plan keeps its recorded rules.
+For a new task, run `python3 "$scripts/rules.py" .` at the project root before assigning analysis. On Windows use the Python launcher described above. Include `--read-only` outside Development, during Plan mode or whenever project writes are restricted. It reads existing overrides and uses shipped defaults when the file is absent. For Development only, on the first writable checkpoint, run the command without `--read-only` to create the starter if missing. An approved plan keeps its recorded rules.
 
 Use the [global rules](global-rules.md) for all tasks. Add `--dotnet` when the affected work involves .NET, including the .NET portion of a mixed task. If discovery reveals .NET work, rerun with the flag before freezing rules, retaining any required `--read-only` flag. When the helper reports creating `.husarz/rule-overrides.md`, link to it in the task update. An override keeps the scope of its built-in ID. A project entry replaces the same ID, adds a new ID, or disables an existing ID with `off`. Report configuration errors and resolve them before using the rules.
 
@@ -43,21 +43,25 @@ In each assignment, give Pudzian or the assigned reviewer (Kopernik or Małysz) 
 
 Record the exact inputs to an approval or review. Identify the snapshot by commit for committed changes, or by base commit and a digest covering all reviewed changes, including new files, for a dirty checkout. Record the scope and how the digest was computed so the comparison can be repeated after an interruption. Include both index and working tree changes, paths and contents of new files and any unchanged files covered by an explicit scope.
 
+## Clean code checks
+
+Compare the code to each applicable rule. Look for misplaced models, mixed responsibilities, naming, dependencies, redundant logic, missing separations and formatting. Identify affected imports, project entries, registrations and tests. Respect project overrides and exclusions. Distinguish required corrections from preferences. Keep unrelated defects separate.
+
 ## Verification
 
-For existing-change tasks with authorized fixes, default to all relevant unit test changes required by the saved rules. Respect any user limits and record the selected scope before assigning edits. Clean code includes its proposed test changes in the analysis for approval.
+For authorized edits in Fix, Review (with fixes) and Clean code, default to all relevant unit test changes required by the saved rules. Respect any user limits and record the selected scope before assigning edits. Clean code includes its proposed test changes in the analysis for approval.
 
 For authorized edits, Pudzian writes tests within the approved scope using the saved rules for each affected language and the project's conventions where those rules leave a choice open. Apply `$verify-simplify-unit-tests` to new or changed unit tests with those same rules, including after fixes. Build and run relevant checks. Then apply the startup verification rule when applicable. Record readiness evidence and supply it to any assigned reviewers. Distinguish verified results from outstanding checks. Repeat affected checks after corrections, including startup when it can be affected.
 
 ## Reports
 
-For Development and both Review modes, follow [the report contract](report.md) when creating, updating, or resuming task records. The startup command saves the first report and asks the default browser to open it. Publish the local browser report at every checkpoint, including before waiting for a decision. The report tables and plan use the task language. Technical records stay in English. For Clean code omit the public tables and all report operations.
+For Development and both Review modes, follow [the report contract](report.md) when creating, updating, or resuming task records. The startup command saves the first report and asks the default browser to open it. Publish the local browser report at every checkpoint, including before waiting for a decision. The report tables and plan use the task language. Technical records stay in English. For Fix and Clean code, omit the public tables and all report operations.
 
 ## Context handoff
 
 At task entry, verify the recorded checkout before running context checks. If the journal directory contains `.context-handoffs`, follow the [ownership check](context-handoff.md) before refreshing the journal or report.
 
-The lead checks its context on task entry and after each logical operation, before beginning another or waiting for input. A successful one-shot report command includes this check when `CODEX_THREAD_ID` is set. For Clean code and whenever no report command runs, run `python3 "$HOME/.agents/skills/husarz-development/scripts/context_usage.py" "$task_dir"` directly. An operation ends when the current edit, command, test run, or delegated assignment returns its result. Poll unfinished operations through completion. Exclude monitoring, reporting, and handoff calls themselves from this loop.
+The lead checks its context on task entry and after each logical operation, before beginning another or waiting for input. A successful one-shot report command includes this check when `CODEX_THREAD_ID` is set. Whenever no report command runs, run `python3 "$HOME/.agents/skills/husarz-development/scripts/context_usage.py" "$task_dir"` directly. An operation ends when the current edit, command, test run, or delegated assignment returns its result. Poll unfinished operations through completion. Exclude monitoring, reporting, and handoff calls themselves from this loop.
 
 On `handoff` (strictly above 60%) with work remaining, collect outstanding results, [save a checkpoint and continue in a new chat](context-handoff.md) in the same checkout. Apply the user's standing handoff instruction from their Codex instructions to every task and subsequent handoff it covers. Proceed without asking for confirmation. If the client cannot create the chat or the user authorization it requires is missing, continue in the current chat. The helper retains the crossing for this chat, so reuse the saved checkpoint on repeated readings.
 
@@ -82,7 +86,7 @@ Use the named Husarz roles when delegating. Husarz remains the lead.
 
 Use the display name in chat messages, journal entries, and reports in every language. Include it in the report's Current field while a subagent owns the current action. When spawning an agent, pass the ASCII task name from the table as `task_name` and use the exact display name in public text. Select the profile separately when available and give the role in the brief. Reuse the agent for follow-up work within the same role. When resuming older tasks, match agents by their recorded assignment before reusing a thread. Start a fresh thread with the current profile if its role or model settings changed. Keep implementation and review in separate agent threads.
 
-Apply these rules across Development, both Review modes and Clean code. Use only the stages authorized by the entry skill. The role assignments below adapt the [Codex model guide](https://learn.chatgpt.com/docs/models) and [subagent guidance](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+Apply these rules across all task modes. Use only the stages authorized by the entry skill. The role assignments below adapt the [Codex model guide](https://learn.chatgpt.com/docs/models) and [subagent guidance](https://learn.chatgpt.com/docs/agent-configuration/subagents).
 
 For the user-controlled lead chat, recommend Sol (`gpt-6.2-sol`) at `medium` for routine work or Astra (`gpt-6.3-astra`) at `medium` for complex planning across systems. Recommend Astra at `high` for difficult logic or serious failure consequences. Keep requirements, planning, risk assessment, approvals, reconciliation and the final report in that chat.
 

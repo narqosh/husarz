@@ -2,18 +2,10 @@
 
 ## Unreleased
 
-- Added `CS-ENUM-LOCATION` and `CS-RECORD-LAYOUT` for enum folders and one parameter per line in positional records.
-- Updated `CS-ENUMS` to require implicit numbering and flag conflicts with bitmasks, stored data or published contracts before editing.
-- Updated model selection across all workflows to GPT-6.3 Astra, GPT-6.2 Sol and GPT-6 Luna. Routine delegations start with the lead's Astra or Sol settings. Luna lookups and Małysz's reviews now default to `high`.
-- Shared project rules, delegation, task records and verification across all four entry skills. Both direct reviews reuse the Development review rounds and report.
-- Development and Review (with fixes) require an explicit choice before a substantial correction, even within the original scope.
-- Before the first independent review, Development asks the user to approve the tested implementation and authorize both reviewers to start.
-- Updated process logging guidance to use existing operation names and identifiers. An operation name suffices when no business or persisted run identifier exists.
-- Specified lambda parameter names for single items and expressions involving several items.
-- Added `CS-BOOL-NAMES` to require C# boolean variable and parameter names that read as yes/no questions in production code and tests.
-- Clarified verb-first naming for methods that build or return queries.
-- Clarified `GLOBAL-COMMENTS` to preserve comments verbatim when moving or reformatting code, update inaccurate comments and remove comments only on explicit request.
-- Clarified how to place feature models by their direct consumers and when to use an API folder.
+- Shared project rules, task tracking and verification across Husarz modes.
+- Updated model selection and reasoning effort for delegated tasks.
+- Added approval before the first review and before substantial corrections.
+- Refined naming, logging, comments and C# conventions.
 
 ## 1.2.0 - 2026-12-07
 

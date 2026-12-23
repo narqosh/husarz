@@ -2,4 +2,4 @@
 
 ## Unreleased
 
-- Added convention analysis and approved structural cleanup with verification in chat.
+- Added code cleanup with approval and verification in chat.

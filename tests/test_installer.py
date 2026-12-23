@@ -126,7 +126,7 @@ class InstallationTest(unittest.TestCase):
         released_skills = {
             "husarz-development", "clean-code-separations", "test-case-designer", "verify-simplify-unit-tests"
         }
-        new_modes = {"husarz-review-with-fixes", "husarz-review-without-fixes", "husarz-clean-code"}
+        new_modes = {"husarz-fix", "husarz-review-with-fixes", "husarz-review-without-fixes", "husarz-clean-code"}
         with patch.dict(os.environ, self.env), patch.object(husarz_installer, "SKILLS", tuple(sorted(released_skills))):
             installation = Installation()
             with installation.lock():

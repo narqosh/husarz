@@ -2,13 +2,13 @@
 
 # Husarz
 
-Husarz coordinates development, independent reviews and code cleanup in Codex. Each task has a local journal tied to its checkout. Reviews and cleanup can store the journal privately outside worktrees.
+Husarz coordinates development, direct fixes, independent reviews and code cleanup in Codex. Each task has a local journal tied to its checkout. Fixes, reviews and cleanup can store the journal privately outside worktrees.
 
 ## Installation
 
 Husarz runs in Codex on **Windows and macOS**. A per-user installation requires Git, Python 3.9 or later, and a Codex client with skill and subagent support. Clone the repository into a directory that will remain on the computer.
 
-The installer places seven skills in `~/.agents/skills` and four profiles in the Codex user's `agents` directory (normally `~/.codex/agents`). If `CODEX_HOME` is set, the installer uses its `agents` subdirectory. Windows supports installation without WSL, Developer Mode, or administrator privileges.
+The installer places eight skills in `~/.agents/skills` and four profiles in the Codex user's `agents` directory (normally `~/.codex/agents`). If `CODEX_HOME` is set, the installer uses its `agents` subdirectory. Windows supports installation without WSL, Developer Mode, or administrator privileges.
 
 RTK, Ponytail, and Caveman are optional. The installer lists missing add-ons and links to their repositories.
 
@@ -35,11 +35,22 @@ Start a task with the skill that matches the intended outcome.
 | Skill | Workflow | HTML report |
 |---|---|---|
 | `$husarz-development` | Approve a plan, implement, test and approve the first review. | Yes |
+| `$husarz-fix` | Delegate the requested task and verify project rules and clean code without independent review. | No |
 | `$husarz-review-with-fixes` | Review existing changes, correct accepted defects and verify fixes. | Yes |
 | `$husarz-review-without-fixes` | Review existing changes and return findings without editing or formatting. | Yes |
 | `$husarz-clean-code` | Inspect conventions, approve the proposed cleanup and verify the result without independent review. | No |
 
-The three skills for existing code use staged, unstaged and new nonignored files by default. An explicit scope takes precedence. With no changes or target, Husarz asks for a scope. All four entry skills use the [shared instructions](skills/husarz-development/references/common.md) bundled with Development.
+Both Review skills and Clean code use staged, unstaged and new nonignored files by default. An explicit scope takes precedence. With no changes or target, Husarz asks for a scope. All entry skills use the [shared instructions](skills/husarz-development/references/common.md) bundled with Development.
+
+### Applying a direct fix
+
+```text
+$husarz-fix Preserve the active filters when exporting orders to CSV.
+```
+
+Fix takes its scope from the request and also works in a clean checkout. Husarz selects the subagent and reasoning effort for each assignment. Kubica investigates when needed. Pudzian implements the change, checks the code structure and formatting, and runs the relevant tests.
+
+Husarz verifies the result against the saved rules and reports any gaps in chat. Fix skips plan approval and independent review.
 
 ### Reviewing existing changes
 
@@ -140,7 +151,7 @@ Development and Review (with fixes) allow three automatic review rounds, includi
 
 ## Models and reasoning effort
 
-The [shared model rules](skills/husarz-development/references/common.md#models-and-delegation) apply to all four workflows. The user selects the lead model in Codex. Routine assignments start with the lead's model and effort on GPT-6.3 Astra or GPT-6.2 Sol, up to `high`. Otherwise they start with GPT-6.2 Sol at `medium`.
+The [shared model rules](skills/husarz-development/references/common.md#models-and-delegation) apply to all workflows. The user selects the lead model in Codex. Routine assignments start with the lead's model and effort on GPT-6.3 Astra or GPT-6.2 Sol, up to `high`. Otherwise they start with GPT-6.2 Sol at `medium`.
 
 | Stages and role | Model selection |
 |---|---|
@@ -165,7 +176,7 @@ Husarz uses an ignored `.husarz/tasks/` directory in the project checkout when a
 └── report-version.js
 ```
 
-The [journal](skills/husarz-development/assets/progress.md) records the entry skill, decisions, results and next action. Each Development [plan version](skills/husarz-development/assets/plan.md) has a matching rules file. Direct reviews and Clean code save the applicable rules without a plan. Development adds `/.husarz/` to the root `.gitignore` on the first writable run. For checkouts without task record exclusions, direct reviews and Clean code use a private location outside worktrees and show the absolute path in chat.
+The [journal](skills/husarz-development/assets/progress.md) records the entry skill, decisions, results and next action. Each Development [plan version](skills/husarz-development/assets/plan.md) has a matching rules file. Fix, direct reviews and Clean code save the applicable rules without a plan. Development adds `/.husarz/` to the root `.gitignore` on the first writable run. For checkouts without task record exclusions, Fix, direct reviews and Clean code use a private location outside worktrees and show the absolute path in chat.
 
 ### Handoff to a new chat
 
@@ -189,7 +200,7 @@ For Development and both Review skills, Husarz opens `report.html` in the defaul
 
 ## User decisions
 
-During Development planning, the user chooses the full set of unit test changes the task normally requires, essential changes only, or no unit test changes. The plan records that choice. Review (with fixes) and Clean code use the full relevant unit test scope by default, subject to user limits. Clean code includes proposed test changes in the cleanup approval. Relevant existing tests still run during verification.
+During Development planning, the user chooses the full set of unit test changes the task normally requires, essential changes only, or no unit test changes. The plan records that choice. Fix, Review (with fixes) and Clean code use the full relevant unit test scope by default, subject to user limits. Clean code includes proposed test changes in the cleanup approval. Relevant existing tests still run during verification.
 
 When a plan changes the architecture, Husarz shows the affected components and their interactions before approval. A text diagram or labeled illustration appears in the plan file, chat, and report.
 
@@ -201,7 +212,7 @@ Plan mode availability depends on the Codex client. If the user controls mode se
 
 ## Skills and tools
 
-The repository includes four entry skills, three supporting skills, subagent profiles, and reporting scripts. RTK, Ponytail, and Caveman are optional.
+The repository includes five entry skills, three supporting skills, subagent profiles, and reporting scripts. RTK, Ponytail, and Caveman are optional.
 
 | Purpose | Skill or tool |
 |---|---|

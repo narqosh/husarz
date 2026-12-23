@@ -2,10 +2,9 @@
 
 ## Unreleased
 
-- Updated model selection across all workflows to GPT-6.3 Astra, GPT-6.2 Sol and GPT-6 Luna. Routine delegations start with the lead's Astra or Sol settings. Luna lookups and Małysz's reviews now default to `high`.
-- Added separate skills for reviewing existing changes with or without fixes and for approved convention cleanup without a browser report.
-- Shared review decisions across Development and Review (with fixes). Substantial corrections require explicit approval.
-- Added `CS-MODEL-CONSTRUCTORS` for C# data models. Define all data properties as positional record parameters or declare them all explicitly without a user-defined constructor.
+- Added Fix for direct tasks, Clean code for approved cleanup and two review modes with optional fixes.
+- Updated how Husarz selects subagents and reasoning effort, verifies changes and requests approval.
+- Refined coding conventions and C# model guidelines.
 
 ## 1.2.0 - 2026-12-07
 
