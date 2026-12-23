@@ -4,6 +4,7 @@
 
 - Added separate skills for reviewing existing changes with or without fixes and for approved convention cleanup without a browser report.
 - Shared review decisions across Development and Review (with fixes). Substantial corrections require explicit approval.
+- Added `CS-MODEL-CONSTRUCTORS` for C# data models. Define all data properties as positional record parameters or declare them all explicitly without a user-defined constructor.
 
 ## 1.2.0 - 2026-12-07
 

@@ -62,6 +62,7 @@ class ProjectRulesTest(unittest.TestCase):
             planned = self.resolve("--read-only", *args)
             self.assertIn("`DOC-CURRENT`", planned.stdout)
             self.assertEqual("`CS-ASYNC`" in planned.stdout, bool(args))
+            self.assertEqual("`CS-MODEL-CONSTRUCTORS`" in planned.stdout, bool(args))
             self.assertEqual(planned.stderr, "")
             self.assertEqual(list(self.project.iterdir()), [])
         self.assertEqual(self.resolve("--dotnet").stdout, planned.stdout)
@@ -110,6 +111,17 @@ class ProjectRulesTest(unittest.TestCase):
         self.assertNotIn("`EF-LINQ`", readme)
         self.assertIn("- `CS-ASYNC` — Append Async.", mixed)
         self.assertIn("`EF-LINQ`", mixed)
+
+    def test_project_can_replace_or_disable_model_constructor_rule(self):
+        rule = "`CS-MODEL-CONSTRUCTORS`"
+        override = f"- {rule} — Use explicit properties for all models."
+        self.file.write_text(override, encoding="utf-8")
+        entries = self.resolve("--dotnet").stdout.splitlines()
+        self.assertEqual([entry for entry in entries if rule in entry], [override])
+        self.assertNotIn(rule, self.resolve().stdout)
+
+        self.file.write_text(f"- {rule} — off", encoding="utf-8")
+        self.assertNotIn(rule, self.resolve("--dotnet").stdout)
 
     def test_global_ids_are_language_neutral(self):
         for args in ((), ("--dotnet",)):
