@@ -70,7 +70,7 @@ Resume an existing reservation on its recorded snapshot. If that snapshot cannot
 | Stage | Action and exit condition |
 |---|---|
 | 1. Requirements | Establish the goal, constraints, and acceptance criteria. Start analysis once the affected area is clear. Ask when competing interpretations would change its scope. |
-| 2. Repository analysis | Delegate to Sol at `medium` to trace behavior, dependencies, and tests. Use Luna at `low` for narrow lookups, Astra at `medium` for cross-service analysis, and higher effort for critical dependencies as described above. Read an obvious single file directly. |
+| 2. Repository analysis | Delegate to Kubica using the [shared model rules](references/common.md#models-and-delegation) to trace behavior, dependencies, and tests. Read an obvious single file directly. |
 | 3. Plan | Map requirements to changes and checks. When `GLOBAL-STARTUP-VERIFY` applies, identify the startup command and readiness signal. Inspect code again when evidence is missing. Apply the resolved test-design rule and pass the relevant project rules to the designer when used. |
 | 4. Risks | Cover material failure modes, handling, and verification. Resolve routine technical choices independently. Raise choices that change product behavior, scope, or accepted risk. |
 | 5. Approval | Present `Plan vN` in chat with requirements, sourced findings, and assumptions to correct. Wait for explicit approval of that plan. Apply feedback and present the next version for approval. |

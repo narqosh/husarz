@@ -140,15 +140,17 @@ Development and Review (with fixes) allow three automatic review rounds, includi
 
 ## Models and reasoning effort
 
-| Task | Model selection |
-|---|---|
-| Leadership, planning, and risk assessment | Astra 6.2 at `medium` by default. |
-| Repository analysis | Usually Sol 6.2 at `medium`. Use Luna 6 at `low` for a narrow lookup and Astra 6.2 at `medium` for cross-service analysis. |
-| Implementation and testing | Sol 6.2 at `medium` for local refactoring and routine changes, `high` for well-defined changes involving older data or several failure paths, and `low` for mechanical edits. |
-| Kopernik's review | Astra 6.2 at `medium` for routine changes or `high` for user-visible behavior, API contracts, or writes. Sol 6.2 at `low` for mechanical edits. |
-| Małysz's review | Sol 6.2 at `xhigh` for every round, including verification of fixes. If this configuration is unavailable, Małysz's review is blocked. |
+The [shared model rules](skills/husarz-development/references/common.md#models-and-delegation) apply to all four workflows. The user selects the lead model in Codex. Routine assignments start with the lead's model and effort on GPT-6.3 Astra or GPT-6.2 Sol, up to `high`. Otherwise they start with GPT-6.2 Sol at `medium`.
 
-For roles other than Małysz, Astra 6.2 at `high` is appropriate for complex logic or serious failure consequences. Reserve `xhigh` for an exceptionally difficult question where a mistake would have serious consequences, such as concurrent payment retries after a partial write. Record the reason for the selection in the journal.
+| Stages and role | Model selection |
+|---|---|
+| 1, 3–5, 8–10 · Husarz | Sol at `medium` for routine planning and coordination. Astra at `medium` for complex planning or `high` for difficult, high-risk decisions. |
+| 2 · Kubica | Routine settings for analysis. GPT-6 Luna at `high` for narrow lookups. Astra at `medium` for cross-service tracing or `high` for complex interactions. |
+| 6–7, 9–10 · Pudzian | Routine settings for implementation, tests and fixes. Sol at `low` for mechanical edits and formatting or `high` for compatibility and multiple failure paths. Astra at `high` for difficult or high-risk changes. |
+| 8–10 · Kopernik | Astra at `medium` for routine reviews or `high` for complex logic, user-visible behavior, API contracts or writes. Sol at `low` for purely mechanical edits. |
+| 8–10 · Małysz | Sol at `high` for regression and coverage checks, including follow-up rounds. An unavailable Sol configuration blocks this review. |
+
+Husarz reserves `xhigh` for exceptionally difficult questions with serious consequences. The assignment uses Astra, or Sol for Małysz. The journal records the reason. The same selection rules apply to follow-up checks.
 
 ## Saving and resuming tasks
 
