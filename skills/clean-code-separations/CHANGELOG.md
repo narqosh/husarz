@@ -1,5 +1,9 @@
 # clean-code-separations changelog
 
+## Unreleased
+
+- Require one parameter per line in positional C# records, including short declarations.
+
 ## 1.1.0 - 2026-12-06
 
 ### Added

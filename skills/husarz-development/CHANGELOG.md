@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added `CS-ENUM-LOCATION` and `CS-RECORD-LAYOUT` for enum folders and one parameter per line in positional records.
+- Updated `CS-ENUMS` to require implicit numbering and flag conflicts with bitmasks, stored data or published contracts before editing.
 - Updated model selection across all workflows to GPT-6.3 Astra, GPT-6.2 Sol and GPT-6 Luna. Routine delegations start with the lead's Astra or Sol settings. Luna lookups and Małysz's reviews now default to `high`.
 - Shared project rules, delegation, task records and verification across all four entry skills. Both direct reviews reuse the Development review rounds and report.
 - Development and Review (with fixes) require an explicit choice before a substantial correction, even within the original scope.

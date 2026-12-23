@@ -9,7 +9,9 @@
 - `CS-ASYNC` — Omit the `Async` suffix on new methods and methods renamed within the approved scope, except when an interface or base class requires it. Preserve published names unless the approved change covers their compatibility impact.
 - `CS-PROPERTIES` — Keep blank lines between property declarations in production models and entities.
 - `CS-MODEL-CONSTRUCTORS` — When creating, extending or reviewing data models, DTOs, requests and responses, use one of two forms. Define every data property as a positional record parameter, or declare all properties explicitly in a class or record without user-defined constructors. Never mix positional parameters with additional data properties, even optional or `init` properties. Do not add constructor overloads that accept only part of the model. Exclude services, classes that receive injected dependencies and domain entities that require constructors to enforce invariants.
-- `CS-ENUMS` — Use implicit numbering for ordinary enum members. Preserve numeric mappings used in storage, serialization, interop or published contracts. Assign explicit bit values for flags where the bitmask requires them.
+- `CS-ENUMS` — Declare enum members without explicit numeric values. Let C# assign values in declaration order. If implicit numbering would break a bitmask, stored data or a published contract, flag the conflict before changing the enum.
+- `CS-ENUM-LOCATION` — Place each enum in the `Enums` subfolder of its owning feature or model folder. Match the namespace to the folder and update all references when moving an enum.
+- `CS-RECORD-LAYOUT` — In a positional C# record, put each parameter on its own indented line, starting on the line after the opening parenthesis, even for short declarations.
 - `NET-CANCELLATION` — Pass cancellation tokens through I/O.
 - `NET-TIME` — Use injected `TimeProvider` when deterministic time matters or the service already uses it.
 

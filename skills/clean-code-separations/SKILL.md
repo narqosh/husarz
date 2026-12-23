@@ -22,6 +22,7 @@ Read the project instructions, formatter settings and existing changes first. Ap
 - Leave one blank line before a `try` block, `while` loop, or `foreach` loop only when it follows another statement in the same block. When it is the first statement, start on the next line after `{`. Keep any introductory comment directly above the statement it describes.
 - Separate preparation, validation, I/O, processing and return steps where a blank line makes the flow easier to follow. Keep related operations together.
 - Format analogous statements consistently across a method. Wrap long calls, constructors, conditions and fluent chains at natural boundaries. Keep short calls together when readable.
+- In positional C# records, start the first parameter on the line after the opening parenthesis. Put each parameter on its own indented line, even when the declaration fits on one line. Keep attributes with their parameters.
 - Expand crowded blocks and leave space between methods and class sections. About 120 characters is a guideline. Preserve literals, URLs and comments when wrapping would change their content.
 - Preserve names, order, behavior, API, error handling, UI and comment text. Limit edits to whitespace. Leave a fragment alone if safe formatting would require another token, parentheses or braces.
 - Account for significant whitespace, indentation, automatic semicolon insertion, line continuation, directives, end-of-line comments, multiline strings, JSX and template whitespace.
