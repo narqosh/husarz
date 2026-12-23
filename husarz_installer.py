@@ -20,6 +20,9 @@ else:
 
 SKILLS = (
     "husarz-development",
+    "husarz-review-with-fixes",
+    "husarz-review-without-fixes",
+    "husarz-clean-code",
     "clean-code-separations",
     "test-case-designer",
     "verify-simplify-unit-tests",

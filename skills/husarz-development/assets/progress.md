@@ -2,13 +2,18 @@
 
 | Field | Value |
 |---|---|
+| Task mode | |
 | Goal and constraints | |
+| Scope, snapshot and rule source | |
+| Pending decision or approved proposal | |
 | Conversation language | |
 | Acceptance criteria or plan reference | |
+| Checkout path | |
 | Branch and HEAD | |
 | Husarz skills and versions | |
 | Stage and status | |
 | Approved plan version and user decision | |
+| First review approval | |
 | Last completed step | |
 | Work in progress, assignee, and relevant files | |
 | Blocker or open findings | |

@@ -1,5 +1,11 @@
 # husarz-development changelog
 
+## Unreleased
+
+- Shared project rules, delegation, task records and verification across all four entry skills. Both direct reviews reuse the Development review rounds and report.
+- Development and Review (with fixes) require an explicit choice before a substantial correction, even within the original scope.
+- Before the first independent review, Development asks the user to approve the tested implementation and authorize both reviewers to start.
+
 ## 1.2.0 - 2026-12-07
 
 - Planning now asks the user to choose full, minimum, or no unit test changes before plan approval.

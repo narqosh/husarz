@@ -1,5 +1,10 @@
 # Husarz changelog
 
+## Unreleased
+
+- Added separate skills for reviewing existing changes with or without fixes and for approved convention cleanup without a browser report.
+- Shared review decisions across Development and Review (with fixes). Substantial corrections require explicit approval.
+
 ## 1.2.0 - 2026-12-07
 
 - Planning now asks the user to choose full, minimum, or no unit test changes before plan approval.

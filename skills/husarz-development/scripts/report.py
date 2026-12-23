@@ -375,7 +375,7 @@ def read_plan(path):
     return int(revision), recorded[2] if recorded else "", "", steps
 
 
-def render_plans(task, label):
+def render_plans(task, label, *, planning_skipped):
     icon = section_icon("plan")
     plans = {}
     for path in plan_paths(task):
@@ -403,6 +403,8 @@ def render_plans(task, label):
         )
     if cards:
         content = f'<h2 class="plan-history-heading">{label("plan-history")}</h2>' + "".join(cards)
+    elif planning_skipped:
+        return ""
     else:
         content = (
             f'<section class="card"><h2>{icon}{label("plan")}</h2><p class="empty">{label("empty-plan")}</p></section>'
@@ -511,7 +513,7 @@ def render(task):
         )
 
     stage_list = "".join(stage_item(n) for n in range(1, 11))
-    plan_html = render_plans(task, label)
+    plan_html = render_plans(task, label, planning_skipped=states[3] == "skipped")
     if review:
         reviewer_ids = set()
         for _, _, authors, _, _ in review:

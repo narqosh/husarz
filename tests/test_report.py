@@ -143,14 +143,56 @@ class ReportTest(unittest.TestCase):
 
     def test_review_card_explains_upcoming_review_from_the_first_stage(self):
         template = self.progress.read_text().replace("| Language | en |", "| Language | pl |")
-        for stage in (1, 3, 5, 6, 8):
+        for stage in (1, 3, 5, 6, 7, 8):
             with self.subTest(stage=stage):
                 progress = template.replace("| 1 | active |", "| 1 | done |") if stage != 1 else template
-                self.progress.write_text(progress.replace(f"| {stage} | pending |", f"| {stage} | active |"))
+                state = "waiting" if stage == 7 else "active"
+                self.progress.write_text(progress.replace(f"| {stage} | pending |", f"| {stage} | {state} |"))
                 report.build(self.task)
                 section = self.page().split("Wyniki review</h2>")[1].split("</section>")[0]
-                expected = "Po testach Kopernik i Małysz sprawdzą zmiany." if stage < 8 else "W toku. Brak zapisanych wyników review."
+                expected = (
+                    "Kopernik i Małysz sprawdzą zmiany po testach, gdy zatwierdzisz implementację i zgodzisz się na review."
+                    if stage < 8 else "W toku. Brak zapisanych wyników review."
+                )
                 self.assertIn(f'<p class="empty">{expected}', section)
+
+    def test_direct_review_omits_empty_plan_and_publishes_each_outcome(self):
+        progress = self.progress.read_text().replace("| 1 | active |", "| 1 | skipped |")
+        for stage in range(2, 8):
+            progress = progress.replace(f"| {stage} | pending |", f"| {stage} | skipped |")
+        progress = progress.replace("| 8 | pending |", "| 8 | active |")
+        self.progress.write_text(progress)
+        report.build(self.task)
+        page = self.page()
+        self.assertNotIn('id="plan"', page)
+        stages = page.split('<ol class="stages"', 1)[1].split("</ol>", 1)[0]
+        self.assertEqual(
+            re.findall(r'<li data-status="(\w+)"', stages), ["skipped"] * 7 + ["active", "pending", "pending"]
+        )
+        self.assertIn("In progress. No review results recorded.", page)
+
+        for corrections, status, outcome in (
+            ("done", "fixed", "Verified export retries after the fix."),
+            ("skipped", "open", "Report the retry issue to the user."),
+        ):
+            with self.subTest(corrections=corrections):
+                completed = progress.replace("| 8 | active |", "| 8 | done |")
+                completed = completed.replace("| 9 | pending |", f"| 9 | {corrections} |")
+                completed = completed.replace("| 10 | pending |", f"| 10 | {corrections} |")
+                completed = completed.replace(
+                    "## Report events",
+                    f"| {status} | mid | kopernik | Export retries are missing. | {outcome} |\n\n## Report events",
+                )
+                self.progress.write_text(completed)
+                report.build(self.task)
+                page = self.page()
+                self.assertNotIn('id="plan"', page)
+                stages = page.split('<ol class="stages"', 1)[1].split("</ol>", 1)[0]
+                self.assertEqual(
+                    re.findall(r'<li data-status="(\w+)"', stages), ["skipped"] * 7 + ["done", corrections, corrections]
+                )
+                self.assertIn(f'data-status="{status}" data-priority="mid"', page)
+                self.assertIn(outcome, page)
 
     def test_polish_review_cards_publish_findings_and_current_outcomes(self):
         progress = self.progress.read_text().replace("| Language | en |", "| Language | pl |")
@@ -531,6 +573,7 @@ class ReportTest(unittest.TestCase):
             self.assertIn(f"Public version {content}.", card)
 
         (self.task / "plan-v1.md").write_text("# Plan v1\n\n<!-- plan-status: approved -->\n\nExplicit version one.\n")
+        self.progress.write_text(self.progress.read_text().replace("| 3 | pending |", "| 3 | skipped |"))
         report.build(self.task)
         self.assertEqual(self.page().count('id="plan-v1"'), 1)
         self.assertIn("Explicit version one.", self.page())
