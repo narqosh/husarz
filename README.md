@@ -55,15 +55,15 @@ An explicit language requirement takes precedence. Otherwise, edits keep the doc
 
 The skill checks instructions and examples against available project sources. A final editing pass checks that the wording preserves conditions, limits and warnings. Review requests produce findings and suggested corrections without changing files.
 
-### Applying a direct fix
+### Husarz Fix
 
 ```text
 $husarz-fix Preserve the active filters when exporting orders to CSV.
 ```
 
-Fix takes its scope from the request and also works in a clean checkout. Husarz selects the subagent and reasoning effort for each assignment. Kubica investigates when needed. Pudzian implements the change, checks the code structure and formatting, and runs the relevant tests.
+Husarz Fix takes its scope from the request and also works in a clean checkout. Husarz selects the subagent and reasoning effort for each assignment. Kubica investigates when needed. Pudzian implements the change, checks the code structure and formatting, and runs the relevant tests.
 
-Husarz verifies the result against the saved rules and reports any gaps in chat. Fix skips plan approval and independent review.
+Husarz verifies the result against the saved rules and reports any gaps in chat. Husarz Fix skips plan approval and independent review.
 
 ### Reviewing existing changes
 
@@ -191,7 +191,7 @@ Husarz uses an ignored `.husarz/tasks/` directory in the project checkout when a
 └── report-version.js
 ```
 
-The [journal](skills/husarz-development/assets/progress.md) records the entry skill, decisions, results and next action. Each Development [plan version](skills/husarz-development/assets/plan.md) has a matching rules file. Fix, direct reviews and Clean code save the applicable rules without a plan. Development adds `/.husarz/` to the root `.gitignore` on the first writable run. For checkouts without task record exclusions, Fix, direct reviews and Clean code use a private location outside worktrees and show the absolute path in chat.
+The [journal](skills/husarz-development/assets/progress.md) records the entry skill, decisions, results and next action. Each Development [plan version](skills/husarz-development/assets/plan.md) has a matching rules file. Husarz Fix, direct reviews and Clean code save the applicable rules without a plan. Development adds `/.husarz/` to the root `.gitignore` on the first writable run. For checkouts without task record exclusions, Husarz Fix, direct reviews and Clean code use a private location outside worktrees and show the absolute path in chat.
 
 ### Handoff to a new chat
 
@@ -215,7 +215,7 @@ For Development and both Review skills, Husarz opens `report.html` in the defaul
 
 ## User decisions
 
-During Development planning, the user chooses the full set of unit test changes the task normally requires, essential changes only, or no unit test changes. The plan records that choice. Fix, Review (with fixes) and Clean code use the full relevant unit test scope by default, subject to user limits. Clean code includes proposed test changes in the cleanup approval. Relevant existing tests still run during verification.
+During Development planning, the user chooses the full set of unit test changes the task normally requires, essential changes only, or no unit test changes. The plan records that choice. Husarz Fix, Review (with fixes) and Clean code use the full relevant unit test scope by default, subject to user limits. Clean code includes proposed test changes in the cleanup approval. Relevant existing tests still run during verification.
 
 When a plan changes the architecture, Husarz shows the affected components and their interactions before approval. A text diagram or labeled illustration appears in the plan file, chat, and report.
 

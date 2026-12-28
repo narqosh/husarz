@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Added Fix for direct tasks, Clean code for approved cleanup and two review modes with optional fixes.
+- Added Husarz Fix for direct tasks, Clean code for approved cleanup and two review modes with optional fixes.
 - Updated how Husarz selects subagents and reasoning effort, verifies changes and requests approval.
 - Updated coding, testing, review, and documentation rules across Husarz modes.
 

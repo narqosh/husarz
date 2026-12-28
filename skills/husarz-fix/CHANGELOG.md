@@ -2,4 +2,4 @@
 
 ## Unreleased
 
-- Added automatic delegation and code quality checks for tasks without independent review.
+- Added Husarz Fix with automatic delegation and code quality checks for tasks without independent review.

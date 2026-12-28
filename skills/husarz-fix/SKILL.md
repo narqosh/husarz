@@ -5,7 +5,7 @@ metadata:
   version: "0.1.0"
 ---
 
-# Fix
+# Husarz Fix
 
 Use `husarz-fix` as the task mode. Follow the [shared instructions](../husarz-development/references/common.md). Work through the private journal and chat. Skip plan approval, review rounds and HTML reporting. Never dispatch Kopernik or Małysz, including on resume.
 

@@ -53,7 +53,7 @@ Apply the saved `GLOBAL-METHOD-LENGTH` rule to every changed method, function, U
 
 ## Verification
 
-For authorized edits in Fix, Review (with fixes) and Clean code, default to all relevant unit test changes required by the saved rules. Respect any user limits and record the selected scope before assigning edits. Clean code includes its proposed test changes in the analysis for approval.
+For authorized edits in Husarz Fix, Review (with fixes) and Clean code, default to all relevant unit test changes required by the saved rules. Respect any user limits and record the selected scope before assigning edits. Clean code includes its proposed test changes in the analysis for approval.
 
 Use the bundled [`$test-case-designer`](../../test-case-designer/SKILL.md) when selected by the task rules. For authorized edits, Pudzian writes tests within the approved scope using the saved rules for each affected language and the project's conventions where those rules leave a choice open. Apply the bundled [`$verify-simplify-unit-tests`](../../verify-simplify-unit-tests/SKILL.md) to new or changed unit tests with those same rules, including after fixes.
 
@@ -61,7 +61,7 @@ Build and run relevant checks. Then apply the startup verification rule when app
 
 ## Reports
 
-For Development and both Review modes, follow [the report contract](report.md) when creating, updating, or resuming task records. The startup command saves the first report and asks the default browser to open it. Publish the local browser report at every checkpoint, including before waiting for a decision. The report tables and plan use the task language. Technical records stay in English. For Fix and Clean code, omit the public tables and all report operations.
+For Development and both Review modes, follow [the report contract](report.md) when creating, updating, or resuming task records. The startup command saves the first report and asks the default browser to open it. Publish the local browser report at every checkpoint, including before waiting for a decision. The report tables and plan use the task language. Technical records stay in English. For Husarz Fix and Clean code, omit the public tables and all report operations.
 
 ## Context handoff
 
