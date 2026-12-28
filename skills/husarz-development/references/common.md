@@ -47,7 +47,7 @@ Record the exact inputs to an approval or review. Identify the snapshot by commi
 
 Compare the code to each applicable saved rule. Look for misplaced models, mixed responsibilities, naming, dependencies, redundant logic, missing separations and formatting. Trace state changes through persistence and failure paths. Identify affected imports, project entries, registrations and tests. Respect project overrides and exclusions. Keep unrelated defects separate.
 
-Treat default size and nesting thresholds as review prompts. Exceeding one alone never justifies a violation or refactoring. For each proposed split, cite the affected symbol, explain which decision or dependency is hard to follow, and show the smallest useful change and the behavior to preserve. Distinguish required corrections from preferences. Pass the saved rules to formatting and test skills so they respect overrides and disabled rules.
+Treat default size and nesting thresholds as review prompts. Exceeding one alone never justifies a violation or refactoring. For proposed and implemented refactorings, check the saved `GLOBAL-REFACTORING` rule when applicable. Distinguish required corrections from preferences. Pass the saved rules to formatting and test skills so they respect overrides and disabled rules.
 
 ## Verification
 

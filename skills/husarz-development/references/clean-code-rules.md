@@ -2,15 +2,18 @@
 
 ## Simplicity and responsibility
 
+- `GLOBAL-REFACTORING` — Before proposing or applying a refactoring, including a split, name the affected symbol and explain what makes it hard to follow. Show how the smallest useful change improves readability and preserves behavior. Justify each added class, interface or dependency. If the benefit is unclear, leave the code alone.
 - `GLOBAL-ABSTRACTIONS` — Prefer the simplest solution that meets the current requirements (KISS). Check existing project code and standard library features first. Add a helper, dependency or abstraction only when it makes a concrete task simpler. Avoid wrappers that only forward arguments without serving a contract.
 - `GLOBAL-DRY` — Give each business rule one owner. Share logic when the same requirement would change every copy together. Keep similar code separate when the decisions can vary independently or sharing would require flags for unrelated cases.
 - `GLOBAL-RESPONSIBILITY` — Give each method one clear purpose. Keep code that changes for the same reason together. When extracting a step, try a private method first. Split a class when responsibilities change independently and the split makes their dependencies clearer.
+- `GLOBAL-LOCALITY` — Keep related steps close together so readers can follow a workflow without opening several files. Keep a helper near its only caller or within the feature that uses it. Preserve existing responsibility boundaries.
 - `GLOBAL-DI` — Pass external collaborators explicitly using the project's dependency injection conventions. Prefer constructor injection for stable service dependencies. Create simple values locally. Avoid introducing a container, interface or factory solely for injection.
 - `GLOBAL-DEAD-CODE` — Check for unused private code, parameters and obsolete copies of moved logic within scope. Trace direct and indirect uses, including registrations, jobs and framework conventions. Remove only confirmed dead code within the authorized change. Preserve published contracts and flag uncertain uses.
 
 ## Control flow and state
 
 - `GLOBAL-ORCHESTRATION` — Keep the main steps of a process at a consistent level of detail. Extract mapping or calculation details when they obscure the sequence. Keep validation near the operation it protects and make writes, external calls and failure paths easy to trace.
+- `GLOBAL-CONVERSIONS` — Use values in their existing form when the next operation accepts them. Avoid repeated model mappings, conversions to another type and back, and unnecessary collection materialization. Keep conversions and materialization needed for contracts, query semantics, resource lifetimes or ordering.
 - `GLOBAL-COMPLEXITY` — Look for nested branches, compound conditions and state that readers must track across branches. Use guard clauses and named business decisions when they clarify the normal path. Preserve evaluation order, short-circuiting and cleanup. Use length, depth and existing analyzer scores to guide inspection. Explain which decision or effect is hard to follow before proposing a change.
 - `GLOBAL-REPOSITORIES` — Keep state changes in the feature's service or repository. The service decides when to change state and may make a small update to a loaded object, such as setting a status or failure reason. Prefer a named repository operation for coordinated changes such as resetting retry counts, clearing errors and unblocking records together. Keep database queries and writes in repositories. Preserve existing save and transaction boundaries, including any unit of work. Keep transition logic out of entities and DTOs.
 - `GLOBAL-ROLES` — Follow existing feature boundaries. Keep transport handling in entry points, workflow decisions in services, external protocols in clients and transformations in mappings. Extract a reusable policy only for a decision shared by actual callers. Avoid creating a layer for every step.
@@ -18,6 +21,7 @@
 
 ## Readability
 
+- `GLOBAL-CALL-SITE` — Check whether readers can tell what a call does from its name and arguments alone. Make key inputs and effects such as writes or external requests clear without requiring readers to open the implementation.
 - `GLOBAL-LINE-LENGTH` — Aim for 100 characters including indentation. Above 120, look for a natural break. Respect explicit project formatting and preserve literals, URLs, comments and significant whitespace.
 - `GLOBAL-LAYOUT` — Separate logical steps with a blank line and group related statements. Wrap long declarations and calls with one parameter or argument per line. Break long chains at operation boundaries. Keep short calls together and format similar expressions consistently.
 - `GLOBAL-METHOD-LENGTH` — Aim for up to 30 lines per method or unit test and 20 for repository methods. Inspect bodies over 50 lines, or over 30 in repositories, including braces, comments and blank lines. Keep coherent mappings, configuration, SQL and test scenarios together when splitting would obscure them.

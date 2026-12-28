@@ -127,7 +127,10 @@ class ProjectRulesTest(unittest.TestCase):
                 self.assertEqual(rules.count("`GLOBAL-REPOSITORIES`"), 1)
                 self.assertNotIn("`GLOBAL-DI`", rules)
                 self.assertNotIn("## Project rules", rules)
-                for key in ("DRY", "RESPONSIBILITY", "COMPLEXITY", "METHOD-LENGTH", "LINE-LENGTH"):
+                for key in (
+                    "DRY", "RESPONSIBILITY", "COMPLEXITY", "METHOD-LENGTH", "LINE-LENGTH",
+                    "LOCALITY", "CALL-SITE", "CONVERSIONS", "REFACTORING",
+                ):
                     self.assertIn(f"`GLOBAL-{key}`", clean_code)
                 self.assertIn("`GLOBAL-TEST-CLARITY`", rules)
                 self.assertEqual("`NET-TEST-FIXTURE`" in rules, bool(args))
