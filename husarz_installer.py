@@ -25,6 +25,7 @@ SKILLS = (
     "husarz-review-without-fixes",
     "husarz-clean-code",
     "clean-code-separations",
+    "simple-documentation",
     "test-case-designer",
     "verify-simplify-unit-tests",
 )

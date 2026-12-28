@@ -5,9 +5,7 @@
 - Shared project rules, task tracking and verification across Husarz modes.
 - Updated model selection and reasoning effort for delegated tasks.
 - Added approval before the first review and before substantial corrections.
-- Added shared clean code rules with project overrides. They cover code locality, call sites, conversions, complexity, responsibilities, dependency injection and state changes. Refactoring requires a clear benefit. Test rules keep scenario inputs and outcomes visible.
-- Refined naming, logging, comments and C# conventions. Added rules for storing enum names as text in database columns.
-- Added rules for concise, plain-language application READMEs. Default to Polish and follow the language of existing documentation.
+- Refined development and verification rules for code, tests, and documentation.
 
 ## 1.2.0 - 2026-12-07
 

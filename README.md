@@ -8,9 +8,9 @@ Husarz coordinates development, direct fixes, independent reviews and code clean
 
 Husarz runs in Codex on **Windows and macOS**. A per-user installation requires Git, Python 3.9 or later, and a Codex client with skill and subagent support. Clone the repository into a directory that will remain on the computer.
 
-The installer places eight skills in `~/.agents/skills` and four profiles in the Codex user's `agents` directory (normally `~/.codex/agents`). If `CODEX_HOME` is set, the installer uses its `agents` subdirectory. Windows supports installation without WSL, Developer Mode, or administrator privileges.
+The installer places nine skills in `~/.agents/skills` and four profiles in the Codex user's `agents` directory (normally `~/.codex/agents`). If `CODEX_HOME` is set, the installer uses its `agents` subdirectory. Windows supports installation without WSL, Developer Mode, or administrator privileges.
 
-RTK, Ponytail, and Caveman are optional. The installer lists missing add-ons and links to their repositories.
+RTK and Caveman are optional. The installer lists missing add-ons and links to their repositories.
 
 **Windows (PowerShell)**
 
@@ -41,6 +41,19 @@ Start a task with the skill that matches the intended outcome.
 | `$husarz-clean-code` | Inspect conventions, approve the proposed cleanup and verify the result without independent review. | No |
 
 Both Review skills and Clean code use staged, unstaged and new nonignored files by default. An explicit scope takes precedence. With no changes or target, Husarz asks for a scope. All entry skills use the [shared instructions](skills/husarz-development/references/common.md) bundled with Development.
+
+### Writing documentation
+
+[`$simple-documentation`](skills/simple-documentation/SKILL.md) writes, simplifies and reviews technical documentation. It works independently and as part of Husarz README tasks.
+
+```text
+$simple-documentation Simplify the setup section of README.md. Keep the prerequisites and show how to check that the service started.
+$simple-documentation Review the deployment guide against the current configuration. Report any missing steps or incorrect defaults.
+```
+
+An explicit language requirement takes precedence. Otherwise, edits keep the document's language. New files follow the application's documentation for the same audience and default to Polish.
+
+The skill checks instructions and examples against available project sources. A final editing pass checks that the wording preserves conditions, limits and warnings. Review requests produce findings and suggested corrections without changing files.
 
 ### Applying a direct fix
 
@@ -103,7 +116,9 @@ The installer tracks ownership, so personal skills are preserved even when their
 
 ## Repository rules
 
-Repository rules define how code, tests, and documentation should be written and reviewed. [Global rules](skills/husarz-development/references/global-rules.md) apply across languages. [.NET rules](skills/husarz-development/references/dotnet-rules.md) add conventions for .NET work.
+Repository rules define how code, tests, and documentation should be written and reviewed. [Global rules](skills/husarz-development/references/global-rules.md) apply across languages. The built-in [clean code rules](skills/husarz-development/references/clean-code-rules.md) guide implementation and review in every mode. [.NET rules](skills/husarz-development/references/dotnet-rules.md) add conventions for .NET work.
+
+The clean code rules cover responsibilities, dependency injection, state changes and readability. Size guidelines help identify code worth a closer look. For example, a method longer than 50 lines warrants inspection. A proposed split must explain what makes the method hard to follow and how the change helps. A cohesive mapping can stay intact.
 
 Development creates `.husarz/rule-overrides.md` for project-specific changes. The other skills read existing overrides or use the defaults. Use an existing rule ID to change its instruction, set it to `off` to disable it, or add a new ID for a team convention. For example, a project that uses NUnit can override the default test framework with one line.
 
@@ -212,7 +227,7 @@ Plan mode availability depends on the Codex client. If the user controls mode se
 
 ## Skills and tools
 
-The repository includes five entry skills, three supporting skills, subagent profiles, and reporting scripts. RTK, Ponytail, and Caveman are optional.
+The repository includes five entry skills, four supporting skills, subagent profiles, and reporting scripts. RTK and Caveman are optional.
 
 | Purpose | Skill or tool |
 |---|---|
@@ -220,7 +235,8 @@ The repository includes five entry skills, three supporting skills, subagent pro
 | Implement changes and write tests | Pudzian uses the saved rules for the affected language and project |
 | Verify changed unit tests | `$verify-simplify-unit-tests` applies the same approved rules through fixes and rechecks |
 | Format changed code before completion | `$clean-code-separations` |
-| Keep code changes focused | `$ponytail` in `full` mode |
+| Write or review technical documentation | [`$simple-documentation`](#writing-documentation) |
+| Keep code changes focused | [Built-in clean code rules](skills/husarz-development/references/clean-code-rules.md) |
 | Communication style | `$caveman` according to user preferences |
 | Compact command output | RTK according to the local `RTK.md` |
 

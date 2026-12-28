@@ -122,11 +122,14 @@ class InstallationTest(unittest.TestCase):
         for standalone in standalone_skills:
             self.assertEqual((standalone / "SKILL.md").read_text(encoding="utf-8"), "Personal instructions")
 
-    def test_update_adds_task_modes_and_resolves_installed_references(self):
+    def test_update_adds_bundled_skills_and_resolves_installed_references(self):
         released_skills = {
             "husarz-development", "clean-code-separations", "test-case-designer", "verify-simplify-unit-tests"
         }
-        new_modes = {"husarz-fix", "husarz-review-with-fixes", "husarz-review-without-fixes", "husarz-clean-code"}
+        new_skills = {
+            "husarz-fix", "husarz-review-with-fixes", "husarz-review-without-fixes", "husarz-clean-code",
+            "simple-documentation",
+        }
         with patch.dict(os.environ, self.env), patch.object(husarz_installer, "SKILLS", tuple(sorted(released_skills))):
             installation = Installation()
             with installation.lock():
@@ -137,12 +140,13 @@ class InstallationTest(unittest.TestCase):
         self.husarz("update")
 
         self.assertEqual(
-            {entry.parent.name for entry in installed_skills.glob("*/SKILL.md")}, released_skills | new_modes
+            {entry.parent.name for entry in installed_skills.glob("*/SKILL.md")},
+            released_skills | new_skills,
         )
-        for name in new_modes:
+        for name in new_skills:
             directory = self.skill(name)
             instructions = (directory / "SKILL.md").read_text(encoding="utf-8")
-            links = re.findall(r"\]\((\.\./[^)\s]+)\)", instructions)
+            links = re.findall(r"\]\(((?:\.\.|references)/[^)\s]+)\)", instructions)
             self.assertTrue(links, name)
             for link in links:
                 with self.subTest(skill=name, link=link):

@@ -1,5 +1,9 @@
 # test-case-designer changelog
 
+## Unreleased
+
+- Refined guidance for designing test scenarios.
+
 ## 1.1.0 - 2026-12-06
 
 - Design scenarios across languages using the applicable project rules for naming and coverage scope.

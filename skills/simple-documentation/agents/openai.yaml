@@ -1,0 +1,4 @@
+interface:
+  display_name: "Simple documentation"
+  short_description: "Write clear technical docs in Polish or English"
+  default_prompt: "Use $simple-documentation to simplify this README and check the steps against the project."
