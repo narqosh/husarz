@@ -9,6 +9,8 @@ metadata:
 
 Read the project instructions, formatter settings and existing changes first. Apply improvements directly to files. Leave readable code as it stands.
 
+In Husarz, use the saved layout and line length rules, including project overrides. If a rule is disabled, leave that choice to the project. Apply only whitespace changes within the assigned scope.
+
 ## Scope
 
 - Inspect `git status --short`, `git diff` and `git diff --cached`. Include staged, unstaged and new nonignored files. For tracked files, format the changed portions and the minimum surrounding context needed for a coherent statement, block or method.
@@ -21,9 +23,9 @@ Read the project instructions, formatter settings and existing changes first. Ap
 
 - Leave one blank line before a `try` block, `while` loop, or `foreach` loop only when it follows another statement in the same block. When it is the first statement, start on the next line after `{`. Keep any introductory comment directly above the statement it describes.
 - Separate preparation, validation, I/O, processing and return steps where a blank line makes the flow easier to follow. Keep related operations together.
-- Format analogous statements consistently across a method. Wrap long calls, constructors, conditions and fluent chains at natural boundaries. Keep short calls together when readable.
+- Format analogous statements consistently across a method. When wrapping a long call or declaration, put each argument or parameter on its own line. Break long conditions and fluent chains at natural boundaries. Keep short calls together when readable.
 - In positional C# records, start the first parameter on the line after the opening parenthesis. Put each parameter on its own indented line, even when the declaration fits on one line. Keep attributes with their parameters.
-- Expand crowded blocks and leave space between methods and class sections. About 120 characters is a guideline. Preserve literals, URLs and comments when wrapping would change their content.
+- Expand crowded blocks and leave space between methods and class sections. For standalone work, aim for 100 characters and check lines over 120 for a natural break. Preserve literals, URLs and comments when wrapping would change their content.
 - Preserve names, order, behavior, API, error handling, UI and comment text. Limit edits to whitespace. Leave a fragment alone if safe formatting would require another token, parentheses or braces.
 - Account for significant whitespace, indentation, automatic semicolon insertion, line continuation, directives, end-of-line comments, multiline strings, JSX and template whitespace.
 - Follow project conventions. Keep existing configuration, imports and unrelated files intact. Inspect layout manually even when a formatter is available.

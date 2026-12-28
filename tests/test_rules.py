@@ -39,6 +39,9 @@ class ProjectRulesTest(unittest.TestCase):
 
     def test_existing_gitignore_preserves_content_and_ignores_only_root_husarz(self):
         subprocess.run(["git", "init", "-q"], cwd=self.project, check=True)
+        subprocess.run(
+            ["git", "config", "--local", "core.excludesFile", ".git/info/exclude"], cwd=self.project, check=True,
+        )
         ignore = self.project / ".gitignore"
         for original in (b"build/\r\n# local", b"/.husarz/\r\n!/.husarz/"):
             with self.subTest(original=original):
@@ -111,6 +114,23 @@ class ProjectRulesTest(unittest.TestCase):
         self.assertNotIn("`EF-LINQ`", readme)
         self.assertIn("- `CS-ASYNC` — Append Async.", mixed)
         self.assertIn("`EF-LINQ`", mixed)
+
+    def test_clean_code_overrides_apply_across_languages_without_changing_test_scope(self):
+        repository_rule = "- `GLOBAL-REPOSITORIES` — Keep state changes in the service."
+        self.file.write_text(f"{repository_rule}\n- `GLOBAL-DI` — off\n", encoding="utf-8")
+
+        for args in ((), ("--dotnet",)):
+            with self.subTest(args=args):
+                rules = self.resolve("--read-only", *args).stdout
+                clean_code = rules.split("## Clean code rules", 1)[1].split("## ", 1)[0]
+                self.assertIn(repository_rule, clean_code)
+                self.assertEqual(rules.count("`GLOBAL-REPOSITORIES`"), 1)
+                self.assertNotIn("`GLOBAL-DI`", rules)
+                self.assertNotIn("## Project rules", rules)
+                for key in ("DRY", "RESPONSIBILITY", "COMPLEXITY", "METHOD-LENGTH", "LINE-LENGTH"):
+                    self.assertIn(f"`GLOBAL-{key}`", clean_code)
+                self.assertIn("`GLOBAL-TEST-CLARITY`", rules)
+                self.assertEqual("`NET-TEST-FIXTURE`" in rules, bool(args))
 
     def test_project_can_replace_or_disable_model_constructor_rule(self):
         rule = "`CS-MODEL-CONSTRUCTORS`"

@@ -31,7 +31,7 @@ After confirming the checkout, check ownership. Restore the recorded mode and re
 
 For a new task, run `python3 "$scripts/rules.py" .` at the project root before assigning analysis. On Windows use the Python launcher described above. Include `--read-only` outside Development, during Plan mode or whenever project writes are restricted. It reads existing overrides and uses shipped defaults when the file is absent. For Development only, on the first writable checkpoint, run the command without `--read-only` to create the starter if missing. An approved plan keeps its recorded rules.
 
-Use the [global rules](global-rules.md) for all tasks. Add `--dotnet` when the affected work involves .NET, including the .NET portion of a mixed task. If discovery reveals .NET work, rerun with the flag before freezing rules, retaining any required `--read-only` flag. When the helper reports creating `.husarz/rule-overrides.md`, link to it in the task update. An override keeps the scope of its built-in ID. A project entry replaces the same ID, adds a new ID, or disables an existing ID with `off`. Report configuration errors and resolve them before using the rules.
+Use the [global rules](global-rules.md) for all tasks. For code work in every mode, include the applicable [clean code rules](clean-code-rules.md) from the same output. Add `--dotnet` when the affected work involves .NET, including the .NET portion of a mixed task. If discovery reveals .NET work, rerun with the flag before freezing rules, retaining any required `--read-only` flag. When the helper reports creating `.husarz/rule-overrides.md`, link to it in the task update. An override keeps the scope of its built-in ID. A project entry replaces the same ID, adds a new ID, or disables an existing ID with `off`. Report configuration errors and resolve them before using the rules.
 
 Apply project-defined rules wherever their stated scope fits. Select rules for the affected work, including applicable analysis, implementation, testing and documentation instructions. Give the analyst relevant rules during discovery.
 
@@ -45,13 +45,17 @@ Record the exact inputs to an approval or review. Identify the snapshot by commi
 
 ## Clean code checks
 
-Compare the code to each applicable rule. Look for misplaced models, mixed responsibilities, naming, dependencies, redundant logic, missing separations and formatting. Identify affected imports, project entries, registrations and tests. Respect project overrides and exclusions. Distinguish required corrections from preferences. Keep unrelated defects separate.
+Compare the code to each applicable saved rule. Look for misplaced models, mixed responsibilities, naming, dependencies, redundant logic, missing separations and formatting. Trace state changes through persistence and failure paths. Identify affected imports, project entries, registrations and tests. Respect project overrides and exclusions. Keep unrelated defects separate.
+
+Treat default size and nesting thresholds as review prompts. Exceeding one alone never justifies a violation or refactoring. For each proposed split, cite the affected symbol, explain which decision or dependency is hard to follow, and show the smallest useful change and the behavior to preserve. Distinguish required corrections from preferences. Pass the saved rules to formatting and test skills so they respect overrides and disabled rules.
 
 ## Verification
 
 For authorized edits in Fix, Review (with fixes) and Clean code, default to all relevant unit test changes required by the saved rules. Respect any user limits and record the selected scope before assigning edits. Clean code includes its proposed test changes in the analysis for approval.
 
-For authorized edits, Pudzian writes tests within the approved scope using the saved rules for each affected language and the project's conventions where those rules leave a choice open. Apply `$verify-simplify-unit-tests` to new or changed unit tests with those same rules, including after fixes. Build and run relevant checks. Then apply the startup verification rule when applicable. Record readiness evidence and supply it to any assigned reviewers. Distinguish verified results from outstanding checks. Repeat affected checks after corrections, including startup when it can be affected.
+Use the bundled [`$test-case-designer`](../../test-case-designer/SKILL.md) when selected by the task rules. For authorized edits, Pudzian writes tests within the approved scope using the saved rules for each affected language and the project's conventions where those rules leave a choice open. Apply the bundled [`$verify-simplify-unit-tests`](../../verify-simplify-unit-tests/SKILL.md) to new or changed unit tests with those same rules, including after fixes.
+
+Build and run relevant checks. Then apply the startup verification rule when applicable. Record readiness evidence and supply it to any assigned reviewers. Distinguish verified results from outstanding checks. Repeat affected checks after corrections, including startup when it can be affected.
 
 ## Reports
 
@@ -101,7 +105,7 @@ For routine delegation, match the lead's model and effort on GPT-6.3 Astra or GP
 
 Use only `low`, `medium`, `high` and `xhigh`. Never use `max`, `ultra` or `persistent`. Reserve `xhigh` for an exceptionally difficult question with serious failure consequences, such as concurrent payment retries after a partial write. Use Astra for that assignment, or Sol for Małysz. Record the reason in the journal and reassess effort for the next assignment. If the lead exceeds the ceiling, ask for a setting change. If a model is unavailable, disclose the actual selection and respect the ceiling.
 
-When installed, use `$ponytail` in `full` mode for code work and `$caveman` for communication according to user preferences. When RTK is configured, follow its `RTK.md`: run commands normally and use `rtk bypass` when condensed output is unusable. Continue the workflow with the user's usual style and shell commands when an optional integration is absent. Include the available, relevant skill names in each assignment.
+When installed, use `$caveman` for communication according to user preferences. When RTK is configured, follow its `RTK.md`. Run commands normally and use `rtk bypass` when condensed output is unusable. Continue the workflow with the user's usual style and shell commands when an optional integration is absent. Include the available, relevant skill names in each assignment.
 
 ## Skill versions
 

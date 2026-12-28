@@ -24,7 +24,8 @@ For each scenario, identify the behavior, the plausible regression it would catc
 
 ## Improve the tests
 
-- Keep each test focused on one scenario. Multiple assertions can describe the same outcome. Arrange only the data and substitutes needed to understand it.
+- Keep each test focused on one scenario. The decisive inputs, action and expected outcome should be clear from the test and any data row. Group related assertions. When extracting routine setup, pass scenario values explicitly. Allow repetition when it makes the case easier to read.
+- Check that expectations come from the contract. A test that calculates its expected result with the production logic can repeat the same defect. Isolate time, randomness and mutable state when they affect the result.
 - Prefer visible outcomes. Verify interactions and their order when the contract requires them, for example persistence before publication. Verify logs only when they are a required outcome. If excessive mocking obscures the behavior, identify the gap and suggest a higher-level test.
 - Parameterize genuinely shared scenarios when clearer. Avoid excessive helpers and extra cases added solely because parameterization makes them convenient.
 - Remove redundant cases, merge duplicates, simplify setup and strengthen ineffective assertions. Add tests only for meaningful uncovered behavior.

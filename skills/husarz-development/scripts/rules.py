@@ -89,6 +89,7 @@ def resolve(repo, *, dotnet=False, read_only=False):
     references = SKILL / "references"
     catalog = {}
     global_ids = apply_rules(catalog, references / "global-rules.md")
+    clean_code_ids = apply_rules(catalog, references / "clean-code-rules.md")
     dotnet_ids = apply_rules(catalog, references / "dotnet-rules.md")
     project_file = repo / ".husarz" / "rule-overrides.md"
     if not read_only:
@@ -100,10 +101,10 @@ def resolve(repo, *, dotnet=False, read_only=False):
         if not read_only or project_file.is_symlink():
             raise
         project_ids = set()
-    groups = {"Global rules": global_ids}
+    groups = {"Global rules": global_ids, "Clean code rules": clean_code_ids}
     if dotnet:
         groups[".NET rules"] = dotnet_ids
-    groups["Project rules"] = project_ids - global_ids - dotnet_ids
+    groups["Project rules"] = project_ids - global_ids - clean_code_ids - dotnet_ids
     return {
         heading: {key: value for key, value in catalog.items() if key in ids}
         for heading, ids in groups.items()

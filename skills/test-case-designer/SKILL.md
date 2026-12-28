@@ -15,7 +15,7 @@ For standalone test-planning requests, design tests only and use the output form
 
 1. Identify public behavior, contracts, branches, side effects, and collaborators.
 2. Separate valuable behavior from implementation detail.
-3. Map branches into equivalence groups and keep one representative test per group unless contract risk requires more.
+3. Group cases by the regression they detect. Keep separate cases when the same branch serves independently required behaviors.
 4. Propose the smallest test set that gives real confidence and covers all meaningful outcomes when feasible.
 5. Call out skipped, deprioritized, or higher-level cases.
 
@@ -29,12 +29,12 @@ For standalone test-planning requests, design tests only and use the output form
 
 ## Design Rules
 
-- Prefer behavior-focused tests over line-by-line coverage.
+- Describe one observable scenario per case. Identify the decisive input or precondition, the action and the expected outcome, including required side effects. Specify fixed time or other controlled inputs when needed for repeatability.
 - Group scenarios by responsibility, not code order.
 - If two tests prove the same behavior, keep the stronger one.
 - If one test is enough, say so.
 - Use consistent scenario names for public operations with equivalent behavior.
-- For each proposed case, justify why it is necessary and which unique branch/contract it covers.
+- For each proposed case, identify the regression it would catch.
 - If code is mostly plumbing, recommend fewer tests or no unit tests.
 - If code is over-mocked or hard to test, say so and suggest integration or higher-level coverage.
 - If responsibilities are mixed, call out the design problem instead of compensating with brittle tests.

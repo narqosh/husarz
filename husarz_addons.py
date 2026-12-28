@@ -4,7 +4,6 @@ import sys
 
 ADDONS = (
     ("RTK", "https://github.com/rtk-ai/rtk"),
-    ("Ponytail", "https://github.com/DietrichGebert/ponytail"),
     ("Caveman", "https://github.com/JuliusBrussee/caveman"),
 )
 

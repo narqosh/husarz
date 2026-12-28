@@ -53,7 +53,7 @@ class InstallationTest(unittest.TestCase):
         )
         shutil.copytree(ROOT / "agents", self.origin / "agents")
         self.commit(self.origin)
-        self.git(self.root, "clone", str(self.origin), str(self.repo))
+        self.git(self.root, "clone", "--no-local", str(self.origin), str(self.repo))
 
     def git(self, cwd, *args):
         return subprocess.run(
@@ -234,7 +234,6 @@ class InstallationTest(unittest.TestCase):
         hooks.write_text("Personal hook configuration", encoding="utf-8")
         result = self.husarz("install")
         self.assertIn("Husarz skills and profiles installed.", result.stdout)
-        self.assertIn("https://github.com/DietrichGebert/ponytail", result.stdout)
         self.assertIn("https://github.com/JuliusBrussee/caveman", result.stdout)
         self.assertNotIn("Press any key", result.stdout)
         for name in SKILLS:
@@ -250,6 +249,7 @@ class InstallationTest(unittest.TestCase):
         result = subprocess.run(command, cwd=self.project, capture_output=True, encoding="utf-8", check=True)
         self.assertIn("- `CS-ASYNC`", result.stdout)
         self.assertIn("- `NET-POLLY`", result.stdout)
+        self.assertIn("- `GLOBAL-COMPLEXITY`", result.stdout)
         self.assertIn("- `DOC-CURRENT`", result.stdout)
         for name in PROFILES:
             self.assertTrue((self.codex / "agents" / f"husarz_{name}.toml").is_file(), name)
@@ -470,26 +470,27 @@ class AddonsTest(unittest.TestCase):
 
     def test_present_addons_produce_no_message_or_wait(self):
         self.write(self.installation.skills / "caveman" / "SKILL.md")
-        self.write(self.installation.codex / "plugins/cache/ponytail/ponytail/5.3.3/plugin.json")
         self.assertEqual(self.recommend(program="rtk"), ("", 0))
 
-    def test_missing_ponytail_is_the_only_link(self):
+    def test_local_rtk_leaves_only_the_missing_caveman_link(self):
         name = "rtk.exe" if os.name == "nt" else "rtk"
         self.write(self.installation.bin / name).chmod(0o755)
-        self.write(self.installation.codex / "skills/caveman/SKILL.md")
 
         output, waits = self.recommend()
 
         self.assertIn("Husarz recommends installing these optional add-ons.", output)
-        self.assertIn("https://github.com/DietrichGebert/ponytail", output)
+        self.assertIn("https://github.com/JuliusBrussee/caveman", output)
         self.assertEqual(output.count("https://"), 1)
         self.assertEqual(waits, 1)
+
+        self.write(self.installation.codex / "skills/caveman/SKILL.md")
+        self.assertEqual(self.recommend(), ("", 0))
 
     def test_recommendations_do_not_wait_if_either_stream_is_redirected(self):
         output, waits = self.recommend()
         self.assertEqual(waits, 1)
         self.assertIn("https://github.com/rtk-ai/rtk", output)
-        self.assertIn("https://github.com/DietrichGebert/ponytail", output)
+        self.assertEqual(output.count("https://"), 2)
         self.assertIn("https://github.com/JuliusBrussee/caveman", output)
         for stdin_tty, stdout_tty in ((False, True), (True, False), (False, False)):
             with self.subTest(stdin_tty=stdin_tty, stdout_tty=stdout_tty):
@@ -497,13 +498,14 @@ class AddonsTest(unittest.TestCase):
 
     def test_matches_caveman_plugin_but_rejects_directory_manifest(self):
         cache = self.installation.codex / "plugins" / "cache"
-        self.write(cache / "custom-marketplace/caveman/1/.codex-plugin/plugin.json")
-        (cache / "ponytail/ponytail/1/.codex-plugin/plugin.json").mkdir(parents=True)
+        (cache / "custom-marketplace/caveman/1/.codex-plugin/plugin.json").mkdir(parents=True)
 
         output, _ = self.recommend(program="rtk")
 
-        self.assertIn("https://github.com/DietrichGebert/ponytail", output)
+        self.assertIn("https://github.com/JuliusBrussee/caveman", output)
         self.assertEqual(output.count("https://"), 1)
+        self.write(cache / "custom-marketplace/caveman/2/.codex-plugin/plugin.json")
+        self.assertEqual(self.recommend(program="rtk"), ("", 0))
 
     @unittest.skipUnless(os.name == "nt", "Windows console input")
     def test_windows_nul_device_is_not_a_console(self):
