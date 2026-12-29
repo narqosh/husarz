@@ -6,6 +6,8 @@
 - Updated how Husarz selects subagents and reasoning effort, verifies changes and requests approval.
 - Updated coding, testing, review, and documentation rules across Husarz modes. Method names must start with a verb and describe the action or result.
 - Require a separate user decision before adding legacy support and define feature folders and a dedicated `tests/` directory for dashboard frontends.
+- Require repository implementations and contracts to use the owning feature's `Repositories` folder. Plans and reviews identify the matching path in each layer.
+- Name read interfaces backed by an internal cache with the `Reader` suffix.
 
 ## 1.2.0 - 2026-12-07
 

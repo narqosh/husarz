@@ -7,6 +7,8 @@
 - Added approval before the first review and before substantial corrections.
 - Refined development and verification rules for code, tests, and documentation. Reviews now reject names like `Fingerprint` and suggest replacements like `GetFingerprint`.
 - Require a separate user decision before adding legacy support and define feature folders and a dedicated `tests/` directory for dashboard frontends.
+- Require repository implementations and contracts to use the owning feature's `Repositories` folder. Plans and reviews identify the matching path in each layer.
+- Name read interfaces backed by an internal cache with the `Reader` suffix.
 
 ## 1.2.0 - 2026-12-07
 
