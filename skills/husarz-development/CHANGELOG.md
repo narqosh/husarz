@@ -5,7 +5,7 @@
 - Shared project rules, task tracking and verification across Husarz modes.
 - Updated model selection and reasoning effort for delegated tasks.
 - Added approval before the first review and before substantial corrections.
-- Refined development and verification rules for code, tests, and documentation.
+- Refined development and verification rules for code, tests, and documentation. Reviews now reject names like `Fingerprint` and suggest replacements like `GetFingerprint`.
 - Require a separate user decision before adding legacy support and define feature folders and a dedicated `tests/` directory for dashboard frontends.
 
 ## 1.2.0 - 2026-12-07

@@ -4,7 +4,7 @@
 
 - Added Husarz Fix for direct tasks, Clean code for approved cleanup and two review modes with optional fixes.
 - Updated how Husarz selects subagents and reasoning effort, verifies changes and requests approval.
-- Updated coding, testing, review, and documentation rules across Husarz modes.
+- Updated coding, testing, review, and documentation rules across Husarz modes. Method names must start with a verb and describe the action or result.
 - Require a separate user decision before adding legacy support and define feature folders and a dedicated `tests/` directory for dashboard frontends.
 
 ## 1.2.0 - 2026-12-07

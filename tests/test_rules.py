@@ -129,7 +129,7 @@ class ProjectRulesTest(unittest.TestCase):
                 self.assertNotIn("## Project rules", rules)
                 for key in (
                     "API-CLIENTS", "DRY", "RESPONSIBILITY", "COMPLEXITY", "METHOD-LENGTH", "LINE-LENGTH",
-                    "LOCALITY", "SERVICE-FOLDERS", "CLASS-NAMES", "CALL-SITE", "CONVERSIONS", "REFACTORING",
+                    "LOCALITY", "SERVICE-FOLDERS", "CLASS-NAMES", "METHODS", "CALL-SITE", "CONVERSIONS", "REFACTORING",
                 ):
                     self.assertIn(f"`GLOBAL-{key}`", clean_code)
                 self.assertIn("`GLOBAL-CLASS-LENGTH`", clean_code)

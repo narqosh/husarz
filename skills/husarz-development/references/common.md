@@ -55,6 +55,8 @@ Record the exact inputs to an approval or review. Identify the snapshot by commi
 
 Compare the code to each applicable saved rule. Look for misplaced models, mixed responsibilities, naming, dependencies, redundant logic, missing separations and formatting. Trace state changes through persistence and failure paths. Identify affected imports, project entries, registrations and tests. Respect project overrides and exclusions. Keep unrelated defects separate.
 
+Apply the saved `GLOBAL-METHODS` rule to every new or changed method, including extracted helpers. Check the name against the implementation and its call sites. During review, report violations as required corrections and suggest a specific replacement.
+
 When `GLOBAL-COMMENTS` applies, read the affected comments as a separate pass. Check what a reader would expect to happen, then trace the condition and result in code. Include tests and unchanged comments beside changed logic. In review, cite the location, the likely misunderstanding and a simpler wording. Respect the rule’s limits on editing existing text.
 
 Apply the saved `GLOBAL-METHOD-LENGTH` rule to every changed method, function, UI component, test and extracted helper after formatting. Inspect the full body even when only a few lines changed. Check each exception against that rule. Treat class size and nesting thresholds as review prompts where applicable. Check test grouping against the saved `GLOBAL-TEST-CLASSES` rule when present. For proposed and implemented refactorings, check the saved `GLOBAL-REFACTORING` rule when applicable. Distinguish required corrections from preferences. Pass the saved rules to formatting and test skills so they respect overrides and disabled rules.
