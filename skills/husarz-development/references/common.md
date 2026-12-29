@@ -39,6 +39,14 @@ Save the selected IDs and full operative text atomically in the task directory. 
 
 In each assignment, give Pudzian or the assigned reviewer (Kopernik or Małysz) the path to those rules and require them to read it. Use the same source through implementation, tests, review rounds, fixes, and cleanup. Pudzian records the relevant evidence as work proceeds and includes it with the diff. Each reviewer cites each applicable rule ID and marks it `verified` with supporting evidence, `violated` with evidence of a breach, or `unverified` when evidence is missing or inconclusive, including for a claimed exception. For an unverified rule, name the missing evidence and the smallest check that could resolve it. For a qualitative judgment, cite the affected code and explain the impact.
 
+### Legacy support decisions
+
+Apply `GLOBAL-LEGACY-APPROVAL` in every Husarz mode before authorizing a plan, assigning edits, or writing code that adds or expands legacy support. This workflow checkpoint applies regardless of project rule overrides. A subagent that discovers a need for legacy support reports it to the lead and leaves that part untouched.
+
+Use the [user question workflow](#user-questions-at-every-stage) to ask whether to include the specific support. Explain which inputs or consumers depend on it and what each choice means. In Development, resolve this choice before presenting the plan that includes it. If the need emerges after plan approval, pause the affected work and obtain a new decision before updating the plan. In other editing modes, resolve the choice before assigning or making the change.
+
+Reuse the recorded answer to the dedicated legacy question when resuming the same scope. Ask again if the proposed support changes. Silence and general task, plan, or implementation approval leave the legacy decision pending. If the user declines, omit that support and continue independent work. Ask how to proceed if the decision conflicts with another requirement.
+
 ## Snapshot
 
 Record the exact inputs to an approval or review. Identify the snapshot by commit for committed changes, or by base commit and a digest covering all reviewed changes, including new files, for a dirty checkout. Record the scope and how the digest was computed so the comparison can be repeated after an interruption. Include both index and working tree changes, paths and contents of new files and any unchanged files covered by an explicit scope.
