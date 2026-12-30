@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Updated code formatting guidance.
+- Check spacing before `try`, `while` and `foreach` after formatting, including loops after local declarations.
 
 ## 1.1.0 - 2026-12-06
 

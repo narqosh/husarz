@@ -53,6 +53,12 @@ Set the plan to pending and refresh the report. Send the **complete plan** in on
 
 Only explicit approval of the current plan authorizes implementation. A preselected option, a skipped prompt, silence, a timeout, or leaving Plan mode keeps the plan pending. Record approval against the exact version. On a request for changes, collect any missing feedback, revise the plan, and repeat the same presentation and decision sequence for the next version.
 
+## Formatting before verification
+
+At stage 6, include the bundled [`$clean-code-separations`](../clean-code-separations/SKILL.md) and the approved rules in Pudzian’s brief. Have Pudzian apply it as the last code edit before stage 7 builds and tests. Cover the entire eligible task diff, including new files and tests. Respect project overrides and exclusions. Repeat after corrections and any later edits before presenting the implementation again. The stage 10 cleanup still applies.
+
+Verify the formatting pass on the tested snapshot, including spacing before `try`, `while` and `foreach` after local declarations. Record the skill, scope, sites checked and exceptions alongside the plan version, rule file, snapshot and outcome in the journal. If the formatting pass is missing or stale, repeat it and rerun affected checks before requesting approval.
+
 ## Approval before first review
 
 After stage 7 checks, identify the tested snapshot using the same snapshot identity as the [review rounds](references/review.md#parallel-review). Repeat affected checks if their inputs changed. Present the changed files and check results, including any outstanding checks, so the user can inspect the implementation. Record the current plan version and tested snapshot as pending in `First review approval` in the journal. Mark stage 7 waiting and refresh the report. Ask in the task language, “Do you approve this implementation and agree to start the review by Małysz and Kopernik?” Offer options to approve and start review or request corrections using the normal question workflow.

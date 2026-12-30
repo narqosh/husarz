@@ -152,7 +152,7 @@ The agents keep these names in every language.
 | 3. Planning | Map requirements to proposed changes and checks. |
 | 4. Risk assessment | Identify failure consequences and choices that need a user decision. |
 | 5. Approval | Present the full plan in chat and wait for approval of that version. |
-| 6. Implementation | Pudzian makes the approved changes. |
+| 6. Implementation | Pudzian makes the approved changes and applies `$clean-code-separations` before testing, including after corrections. |
 | 7. Testing | Pudzian builds the project, writes and runs tests within the approved scope, and checks startup where applicable. Husarz presents the tested changes for approval before the first review. |
 | 8. Independent review | Kopernik and Małysz independently check the same snapshot in parallel. Husarz reconciles their findings against code and tests. |
 | 9. Fixes | Pudzian fixes defects, reruns tests, and repeats applicable startup checks when a fix can affect startup. Both reviewers verify the fixes. |
@@ -234,7 +234,7 @@ The repository includes five entry skills, four supporting skills, subagent prof
 | Select test scenarios | `$test-case-designer` when requested or when scenario selection is unclear, according to the project rules |
 | Implement changes and write tests | Pudzian uses the saved rules for the affected language and project |
 | Verify changed unit tests | `$verify-simplify-unit-tests` applies the same approved rules through fixes and rechecks |
-| Format changed code before completion | `$clean-code-separations` |
+| Format changed code before Development testing and at final cleanup | `$clean-code-separations` |
 | Write or review technical documentation | [`$simple-documentation`](#writing-documentation) |
 | Keep code changes focused | [Built-in clean code rules](skills/husarz-development/references/clean-code-rules.md) |
 | Communication style | `$caveman` according to user preferences |

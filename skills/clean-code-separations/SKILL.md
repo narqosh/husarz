@@ -21,7 +21,7 @@ In Husarz, use the saved layout and line length rules, including project overrid
 
 ## Formatting
 
-- Leave one blank line before a `try` block, `while` loop, or `foreach` loop only when it follows another statement in the same block. When it is the first statement, start on the next line after `{`. Keep any introductory comment directly above the statement it describes.
+- Always leave exactly one blank line before a `try` block, `while` loop or `foreach` loop when it follows another statement in the same block. A local declaration counts, including a collection initialized immediately before the loop. When it is the first statement, start on the next line after `{`. Keep any introductory comment directly above the statement it describes.
 - Separate preparation, validation, I/O, processing and return steps where a blank line makes the flow easier to follow. Keep related operations together.
 - Format analogous statements consistently across a method. When wrapping a long call or declaration, put each argument or parameter on its own line. Break long conditions and fluent chains at natural boundaries. Keep short calls together when readable.
 - In positional C# records, start the first parameter on the line after the opening parenthesis. Put each parameter on its own indented line, even when the declaration fits on one line. Keep attributes with their parameters.
@@ -31,6 +31,17 @@ In Husarz, use the saved layout and line length rules, including project overrid
 - Follow project conventions. Keep existing configuration, imports and unrelated files intact. Inspect layout manually even when a formatter is available.
 
 ## Verification
+
+After the last edit and formatter pass, inspect each in-scope `try`, `while` and `foreach` separately. Include unchanged loops immediately after changed declarations. Check the line before the statement or its introductory comment. Exclude the trailing `while` of a `do … while` statement. Fix spacing and repeat the check. Report the number of sites checked and any remaining exceptions.
+
+```csharp
+var entries = new List<LokiLogEntry>();
+
+foreach (var entry in sample.Entries)
+{
+    entries.Add(entry);
+}
+```
 
 Preserve prior user edits. Reread files changed during the task. Avoid staging, resetting or committing. Compare with the starting diff and check for lost comments, behavior changes and edits outside scope. A whitespace-ignoring diff alone cannot establish equivalence.
 
