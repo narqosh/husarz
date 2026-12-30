@@ -153,14 +153,14 @@ The agents keep these names in every language.
 | 4. Risk assessment | Identify failure consequences and choices that need a user decision. |
 | 5. Approval | Present the full plan in chat and wait for approval of that version. |
 | 6. Implementation | Pudzian makes the approved changes and applies `$clean-code-separations` before testing, including after corrections. |
-| 7. Testing | Pudzian builds the project, writes and runs tests within the approved scope, and checks startup where applicable. Husarz presents the tested changes for approval before the first review. |
+| 7. Testing | Pudzian builds the project, writes and runs tests within the approved scope, and checks startup where applicable. Husarz checks the tested changes against the saved rules before requesting approval. |
 | 8. Independent review | Kopernik and Małysz independently check the same snapshot in parallel. Husarz reconciles their findings against code and tests. |
 | 9. Fixes | Pudzian fixes defects, reruns tests, and repeats applicable startup checks when a fix can affect startup. Both reviewers verify the fixes. |
 | 10. Completion | Format changed code, excluding Markdown. If formatting changes code, rebuild, rerun checks, and have both reviewers verify the result. |
 
 The default startup rule requires the plan to identify a startup command and an existing readiness signal for the affected application. After the build and tests, Pudzian checks a fresh local or test instance before review. The check looks for expected visible content, such as a Swagger UI operation or a dashboard panel, or an app-specific signal such as a readiness endpoint for an application without a UI. Reviewers receive the startup command, the check attempted, and the result, including any prerequisite that prevented verification.
 
-Before the first Development review, Husarz lists the changed files and summarizes the checks. The user can request corrections or explicitly approve the tested snapshot and agree to start both reviews. Corrections return to implementation and testing before Husarz asks for approval again. Husarz reserves the first round only after confirming approval for the current snapshot.
+Before requesting approval in Development, Husarz checks the tested snapshot against every rule saved with the approved plan. The journal records the evidence for each rule. Violations return to implementation. Missing evidence requires further verification. Once all applicable rules pass, Husarz lists the changed files and summarizes the results. The user can request corrections or explicitly approve the tested snapshot and agree to start both reviews. Corrections return to implementation and testing before Husarz asks for approval again. Husarz reserves the first round only after confirming approval for the current snapshot.
 
 Development and Review (with fixes) allow three automatic review rounds, including checks after fixes or formatting. If findings or required checks remain open after the third round, Husarz pauses. The user can authorize one extra round, revise the scope, or close the task with documented limitations.
 

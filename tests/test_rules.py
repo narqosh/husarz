@@ -154,6 +154,24 @@ class ProjectRulesTest(unittest.TestCase):
             self.assertNotIn("- `NET-", global_rules)
             self.assertNotIn("- `CS-", global_rules)
 
+    def test_dotnet_projects_get_the_entity_base_rule_with_explicit_exceptions(self):
+        rule = "- `CS-ENTITY-BASE`"
+        entries = [line for line in self.resolve("--dotnet").stdout.splitlines() if rule in line]
+
+        self.assertEqual(len(entries), 1)
+        self.assertIn("derive every application-owned persistent entity from `BaseGuid7EntityModel`", entries[0])
+        self.assertIn("Require explicit user agreement for any exception.", entries[0])
+        self.assertNotIn(rule, self.resolve().stdout)
+
+    def test_dbcontext_rule_limits_query_access_to_dbsets_for_dotnet_only(self):
+        rule = "`EF-DBCONTEXT`"
+        entries = [line for line in self.resolve("--dotnet").stdout.splitlines() if rule in line]
+
+        self.assertEqual(len(entries), 1)
+        self.assertIn("`DbSet<TEntity>` properties", entries[0])
+        self.assertIn("Do not add `IQueryable` fields or properties", entries[0])
+        self.assertNotIn(rule, self.resolve().stdout)
+
     def test_test_stack_overrides_apply_only_to_dotnet_work(self):
         defaults = self.resolve("--dotnet", "--read-only").stdout
         self.assertIn("xUnit", defaults)

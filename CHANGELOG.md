@@ -3,9 +3,10 @@
 ## Unreleased
 
 - Added Husarz Fix for direct tasks, Clean code for approved cleanup and two review modes with optional fixes.
-- Updated subagent selection and reasoning effort. Development applies `$clean-code-separations` before testing and verifies formatting before requesting implementation approval.
-- Updated coding, testing, review, and documentation rules across Husarz modes. Method names must start with a verb and describe the action or result.
+- Updated subagent selection and reasoning effort. Development applies `$clean-code-separations` before testing and verifies formatting and each saved rule before requesting implementation approval.
+- Updated coding, testing, review, and documentation rules across Husarz modes. Method names must describe the domain action, and bare names such as `Run` are reserved for externally required entry points. Log messages must explain actions and outcomes in plain language.
 - Require a separate user decision before adding legacy support and define feature folders and a dedicated `tests/` directory for dashboard frontends.
+- Require the common entity base in .NET projects that use it, with explicit agreement for exceptions. Limit EF Core context data access to `DbSet` properties and keep queries in repositories.
 - Require repository implementations and contracts to use the owning feature's `Repositories` folder. Plans and reviews identify the matching path in each layer.
 - Name read interfaces backed by an internal cache with the `Reader` suffix.
 

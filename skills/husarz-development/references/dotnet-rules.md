@@ -20,6 +20,8 @@
 
 ## EF Core mappings and queries
 
+- `CS-ENTITY-BASE` — In projects using `BaseGuid7EntityModel`, derive every application-owned persistent entity from `BaseGuid7EntityModel`. Require explicit user agreement for any exception.
+- `EF-DBCONTEXT` — Keep the data access surface of each application `DbContext` limited to `DbSet<TEntity>` properties. Do not add `IQueryable` fields or properties, query methods, or feature-specific query logic to the context. Compose queries in the owning feature’s repositories. Keep EF Core model configuration and required persistence overrides in the context. Check the context and its callers when changing data access.
 - `EF-ENUM-CONVERSION` — Apply `GLOBAL-ENUM-STORAGE` to every mapped enum property, including nullable enums. Use `.HasConversion<string>()` or an equivalent model-wide convention. Keep the property typed as an enum in C#.
 - `EF-LINQ` — Write database queries in LINQ whenever EF Core and the project's provider can translate the required operation. Use raw SQL only when the required operation cannot be expressed as translatable LINQ. Include evidence of the provider's specific translation limitation in the handoff, such as a translation error or provider documentation for the version in use.
 - `EF-SERVER-QUERY` — Keep filtering, grouping and aggregation on the server when the result should be bounded.

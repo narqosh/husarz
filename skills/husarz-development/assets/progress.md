@@ -13,6 +13,7 @@
 | Husarz skills and versions | |
 | Stage and status | |
 | Approved plan version and user decision | |
+| Implementation rule check | |
 | First review approval | |
 | Last completed step | |
 | Work in progress, assignee, and relevant files | |
